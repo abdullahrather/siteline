@@ -56,6 +56,18 @@ it('checks customer details', function () {
         ->assertJsonValidationErrors(['name', 'email']);
 });
 
+it('keeps a billing address, whole or not at all', function () {
+    member(Role::Office);
+
+    $this->postJson('/api/customers', ['name' => 'Café Nordlicht', 'street' => 'Oranienstraße 88', 'postal_code' => '10999', 'city' => 'Berlin', 'country' => 'DE'])
+        ->assertCreated()
+        ->assertJsonPath('data.street', 'Oranienstraße 88')
+        ->assertJsonPath('data.country', 'DE');
+    $this->postJson('/api/customers', ['name' => 'Half an address', 'street' => 'Oranienstraße 88', 'country' => 'de'])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['postal_code', 'city', 'country']);
+});
+
 it('shows and updates a customer with its sites', function () {
     $office = member(Role::Office);
     $customer = Customer::factory()->for($office->company)->create();

@@ -486,4 +486,108 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get pushBlocked =>
       'Benachrichtigungen sind für Siteline auf diesem Gerät blockiert. Erlaube sie in den Einstellungen des Geräts, um sie auch bei geschlossener App zu erhalten.';
+
+  @override
+  String get materials => 'Verwendetes Material';
+
+  @override
+  String get noMaterialsYet => 'Noch kein Material erfasst.';
+
+  @override
+  String get addMaterial => 'Material hinzufügen';
+
+  @override
+  String get editMaterial => 'Material bearbeiten';
+
+  @override
+  String get deleteMaterial => 'Material löschen';
+
+  @override
+  String get materialDescription => 'Bezeichnung';
+
+  @override
+  String get materialDescriptionRequired => 'Geben Sie an, was verwendet wurde.';
+
+  @override
+  String get quantity => 'Menge';
+
+  @override
+  String get quantityInvalid =>
+      'Geben Sie eine Zahl über 0 mit höchstens drei Nachkommastellen ein.';
+
+  @override
+  String get unit => 'Einheit';
+
+  @override
+  String get unitPiece => 'Stk.';
+
+  @override
+  String get unitMetre => 'm';
+
+  @override
+  String get unitSquareMetre => 'm²';
+
+  @override
+  String get unitCubicMetre => 'm³';
+
+  @override
+  String get unitKilogram => 'kg';
+
+  @override
+  String get unitLitre => 'l';
+
+  @override
+  String get billingAddress => 'Rechnungsadresse';
+
+  @override
+  String get billingAddressIncomplete =>
+      'Füllen Sie die ganze Adresse aus oder lassen Sie sie leer.';
+
+  @override
+  String get companyDetails => 'Firmendaten';
+
+  @override
+  String get companyDetailsHint => 'Erscheinen auf Angeboten und Rechnungen.';
+
+  @override
+  String get address => 'Anschrift';
+
+  @override
+  String get taxAndBank => 'Steuer und Bank';
+
+  @override
+  String get invoiceDefaults => 'Rechnungen';
+
+  @override
+  String get currency => 'Währungscode';
+
+  @override
+  String get currencyInvalid => 'Verwenden Sie einen Code aus drei Buchstaben, z. B. EUR.';
+
+  @override
+  String get vatId => 'USt-IdNr.';
+
+  @override
+  String get taxNumber => 'Steuernummer';
+
+  @override
+  String get iban => 'IBAN';
+
+  @override
+  String get bic => 'BIC';
+
+  @override
+  String get hourlyRate => 'Stundensatz, netto';
+
+  @override
+  String get vatRate => 'Umsatzsteuersatz in %';
+
+  @override
+  String get paymentDays => 'Zahlungsziel in Tagen';
+
+  @override
+  String get numberInvalid => 'Geben Sie eine Zahl ein.';
+
+  @override
+  String get saved => 'Gespeichert.';
 }

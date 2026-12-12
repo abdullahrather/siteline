@@ -67,6 +67,13 @@ enum ChangeKind {
 
   /// Uploads the customer's signature, a PNG in the change's file: `{"name": "…", "signed_at": "…"}`.
   signature,
+
+  /// Saves material used on the job:
+  /// `{"id": "…", "user": {…}, "description": "…", "quantity": 2.5, "unit": "metre"}`.
+  material,
+
+  /// Deletes material: `{"id": "…"}`.
+  deleteMaterial,
 }
 
 /// Changes made on the device, waiting to be sent, oldest first.
@@ -291,6 +298,16 @@ class AppDatabase extends _$AppDatabase {
           ];
         case ChangeKind.signature:
           job.signature = Signature.fromJson(payload);
+        case ChangeKind.material:
+          final material = JobMaterial.fromJson(payload)!;
+          final index = job.materials.indexWhere((other) => other.id == material.id);
+          job.materials = [...job.materials];
+          index < 0 ? job.materials.add(material) : job.materials[index] = material;
+        case ChangeKind.deleteMaterial:
+          job.materials = [
+            for (final material in job.materials)
+              if (material.id != payload['id']) material,
+          ];
       }
     }
     await into(localJobs).insertOnConflictUpdate(_row(job));

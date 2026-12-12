@@ -105,6 +105,14 @@ class CustomerScreen extends ConsumerWidget {
                 ListTile(leading: const Icon(Icons.email_outlined), title: Text(email)),
               if (customer.phone case final phone?)
                 ListTile(leading: const Icon(Icons.phone_outlined), title: Text(phone)),
+              if (customer.street case final street?)
+                ListTile(
+                  leading: const Icon(Icons.receipt_long_outlined),
+                  title: Text(t.billingAddress),
+                  subtitle: Text(
+                    '$street\n${customer.postalCode} ${customer.city}, ${customer.country}',
+                  ),
+                ),
               if (customer.notes case final notes? when notes.isNotEmpty)
                 ListTile(leading: const Icon(Icons.notes), title: Text(notes)),
               Padding(

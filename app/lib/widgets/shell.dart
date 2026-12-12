@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../api/api.dart';
 import '../auth/auth_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../live/live.dart';
@@ -130,6 +131,12 @@ class AccountButton extends ConsumerWidget {
             ],
           ),
         ),
+        if (user.role == Role.owner)
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.business_outlined),
+            onPressed: () => context.push('/company'),
+            child: Text(t.companyDetails),
+          ),
         MenuItemButton(
           leadingIcon: const Icon(Icons.logout),
           onPressed: () => _signOut(context, ref),

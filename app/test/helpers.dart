@@ -107,13 +107,48 @@ class FakeServer {
     leo,
   ];
   final customers = <Map<String, Object?>>[];
+
+  /// The company with its billing details, as GET /api/company shows it.
+  final companyDetails = <String, Object?>{
+    ...company,
+    for (final field in [
+      'street',
+      'postal_code',
+      'city',
+      'email',
+      'phone',
+      'vat_id',
+      'tax_number',
+      'iban',
+      'bic',
+      'hourly_rate',
+      'vat_rate',
+      'payment_days',
+    ])
+      field: null,
+  };
+
+  /// The company as /me shows it, without the billing details.
+  Map<String, Object?> get _company => {
+    for (final field in company.keys) field: companyDetails[field],
+  };
+
   final sites = <Map<String, Object?>>[];
   final jobs = <Map<String, Object?>>[];
 
   static const _tokens = {'token-1': mara, 'token-2': leo};
 
-  void addCustomer(String name, {required String id, String? email}) =>
-      customers.add({'id': id, 'name': name, 'email': email, 'phone': null, 'notes': null});
+  void addCustomer(String name, {required String id, String? email}) => customers.add({
+    'id': id,
+    'name': name,
+    'email': email,
+    'phone': null,
+    'notes': null,
+    'street': null,
+    'postal_code': null,
+    'city': null,
+    'country': null,
+  });
 
   void addSite(
     String customerId, {
@@ -164,6 +199,7 @@ class FakeServer {
           {'id': '$id-item-${index + 1}', 'label': label, 'done': false},
       ],
       'time_entries': <Object>[],
+      'materials': <Object>[],
       'photos': <Object>[],
       'signature': null,
     });
@@ -198,7 +234,7 @@ class FakeServer {
 
     return switch ((request.method, segments)) {
       ('GET', ['me']) => _json({
-        'user': {...user, 'company': company},
+        'user': {...user, 'company': _company},
       }),
       ('POST', ['logout']) => http.Response('', 204),
       ('GET', ['team']) => _json({'data': team}),
@@ -211,6 +247,10 @@ class FakeServer {
       ('POST', ['checklist-items', final id, 'check']) => _check(id, body, user),
       ('PUT', ['time-entries', final id]) => _saveTime(id, body, user),
       ('DELETE', ['time-entries', final id]) => _deleteTime(id),
+      ('PUT', ['materials', final id]) => _saveMaterial(id, body, user),
+      ('DELETE', ['materials', final id]) => _deleteMaterial(id),
+      ('GET', ['company']) when user['role'] != 'worker' => _json({'data': companyDetails}),
+      ('PUT', ['company']) when user['role'] == 'owner' => _saveCompany(body),
       ('POST', ['jobs', final id, 'photos']) => _savePhoto(id, body, user),
       ('GET', ['photos', final id]) => _file(files['photo-$id']),
       ('DELETE', ['photos', final id]) => _deletePhoto(id),
@@ -257,7 +297,7 @@ class FakeServer {
     }
     return _json({
       'token': token,
-      'user': {..._tokens[token]!, 'company': company},
+      'user': {..._tokens[token]!, 'company': _company},
     });
   }
 
@@ -379,6 +419,47 @@ class FakeServer {
       (job['time_entries']! as List).removeWhere((entry) => (entry as Map)['id'] == id);
     }
     return http.Response('', 204);
+  }
+
+  http.Response _saveMaterial(String id, Map<String, dynamic> body, Map<String, Object?> user) {
+    final job = jobs.where((each) => each['id'] == body['job_id']).firstOrNull;
+    if (job == null || !_visibleTo(job, user)) return _json({'message': 'Not found.'}, 404);
+    final materials = (job['materials']! as List).cast<Map>();
+    final material = {
+      'id': id,
+      'user': {'id': user['id'], 'name': user['name']},
+      'description': body['description'],
+      'quantity': body['quantity'],
+      'unit': body['unit'],
+    };
+    final index = materials.indexWhere((each) => each['id'] == id);
+    index < 0 ? materials.add(material) : materials[index] = material;
+    job['materials'] = materials;
+    return _json({'data': job});
+  }
+
+  http.Response _deleteMaterial(String id) {
+    for (final job in jobs) {
+      (job['materials']! as List).removeWhere((material) => (material as Map)['id'] == id);
+    }
+    return http.Response('', 204);
+  }
+
+  /// Saves the company's details like the server: IBAN in capitals without spaces.
+  http.Response _saveCompany(Map<String, dynamic> body) {
+    if (body['iban'] case final String iban when iban.length < 15) {
+      return _json({
+        'message': 'Invalid.',
+        'errors': {
+          'iban': ['The iban field format is invalid.'],
+        },
+      }, 422);
+    }
+    companyDetails.addAll({
+      ...body,
+      if (body['iban'] case final String iban) 'iban': iban.replaceAll(' ', '').toUpperCase(),
+    });
+    return _json({'data': companyDetails});
   }
 
   /// The PDFs the app handed to the platform to share or save, with their file names.
@@ -505,6 +586,10 @@ class FakeServer {
       'email': body['email'],
       'phone': body['phone'],
       'notes': body['notes'],
+      'street': body['street'],
+      'postal_code': body['postal_code'],
+      'city': body['city'],
+      'country': body['country'],
     });
     return _customer(id);
   }
@@ -558,6 +643,7 @@ class FakeServer {
           },
       ],
       'time_entries': before?['time_entries'] ?? <Object>[],
+      'materials': before?['materials'] ?? <Object>[],
       'photos': before?['photos'] ?? <Object>[],
       'signature': before?['signature'],
     };

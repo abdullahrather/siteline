@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\JobStatus;
 use App\Enums\Role;
+use App\Enums\Unit;
 use App\Models\Company;
 use App\Models\Site;
 use App\Models\User;
@@ -20,7 +21,14 @@ class DatabaseSeeder extends Seeder
     {
         $company = Company::firstOrCreate(
             ['name' => 'Lindqvist Electrical'],
-            ['country' => 'DE', 'currency' => 'EUR', 'timezone' => 'Europe/Berlin'],
+            [
+                'country' => 'DE', 'currency' => 'EUR', 'timezone' => 'Europe/Berlin',
+                'street' => 'Gneisenaustraße 44', 'postal_code' => '10961', 'city' => 'Berlin',
+                'email' => 'office@lindqvist-electrical.example', 'phone' => '+49 30 5550 1234',
+                'vat_id' => 'DE999999999', 'tax_number' => '11/222/33333',
+                'iban' => 'DE89370400440532013000', 'bic' => 'LINDDEB1XXX',
+                'hourly_rate' => '68.00', 'vat_rate' => '19.00', 'payment_days' => 14,
+            ],
         );
 
         $team = collect([
@@ -49,7 +57,9 @@ class DatabaseSeeder extends Seeder
         /** @var Collection<int, Site> $sites */
         $sites = collect();
         foreach ($customers as [$name, $email, $addresses]) {
-            $customer = $company->customers()->create(['name' => $name, 'email' => $email]);
+            // Invoices go to the first site's address.
+            [, $street, $postalCode, $city] = $addresses[0];
+            $customer = $company->customers()->create(['name' => $name, 'email' => $email, 'street' => $street, 'postal_code' => $postalCode, 'city' => $city, 'country' => 'DE']);
             // Coordinates are set here, so seeding needs no geocoder.
             foreach ($addresses as [$siteName, $street, $postalCode, $city, $latitude, $longitude]) {
                 $site = $customer->sites()->make(['name' => $siteName, 'street' => $street, 'postal_code' => $postalCode, 'city' => $city, 'country' => 'DE']);
@@ -81,6 +91,11 @@ class DatabaseSeeder extends Seeder
             'Wallbox for an electric car' => ['Check the main fuse rating', 'Mount the wallbox', 'Fit the RCD', 'Commission and test'],
         ];
 
+        $materials = [
+            'Replace kitchen sockets' => [['Socket outlet, white', '4', Unit::Piece], ['Installation cable 3 × 1.5 mm²', '6', Unit::Metre]],
+            'Install lights in the dining room' => [['LED downlight 7 W', '6', Unit::Piece], ['Installation cable 3 × 1.5 mm²', '12.5', Unit::Metre], ['Junction box', '2', Unit::Piece]],
+        ];
+
         foreach ($jobs as [$siteIndex, $title, $day, $hour, $hours, $assignees, $status]) {
             $site = $sites[$siteIndex];
             $start = $monday->copy()->addDays($day)->setTime($hour, 0);
@@ -99,6 +114,10 @@ class DatabaseSeeder extends Seeder
             // Finished jobs come with everything ticked off and the time the team spent.
             if ($status === JobStatus::Done) {
                 $job->checklistItems()->update(['done' => true, 'done_changed_at' => $start->copy()->addHours($hours)]);
+                $worker = $team->only($assignees)->firstOrFail();
+                foreach ($materials[$title] as [$description, $quantity, $unit]) {
+                    $job->materials()->forceCreate(['user_id' => $worker->id, 'description' => $description, 'quantity' => $quantity, 'unit' => $unit]);
+                }
                 foreach ($team->only($assignees) as $person) {
                     $job->timeEntries()->forceCreate([
                         'user_id' => $person->id,

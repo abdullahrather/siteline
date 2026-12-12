@@ -61,6 +61,9 @@ String parameterToString(dynamic value) {
   if (value is Role) {
     return RoleTypeTransformer().encode(value).toString();
   }
+  if (value is Unit) {
+    return UnitTypeTransformer().encode(value).toString();
+  }
   return value.toString();
 }
 

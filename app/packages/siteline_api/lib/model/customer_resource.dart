@@ -18,6 +18,10 @@ class CustomerResource {
     required this.email,
     required this.phone,
     required this.notes,
+    required this.street,
+    required this.postalCode,
+    required this.city,
+    required this.country,
     this.sitesCount,
     this.sites = const [],
   });
@@ -31,6 +35,14 @@ class CustomerResource {
   String? phone;
 
   String? notes;
+
+  String? street;
+
+  String? postalCode;
+
+  String? city;
+
+  String? country;
 
   ///
   /// Please note: This property should have been non-nullable! Since the specification file
@@ -49,6 +61,10 @@ class CustomerResource {
     other.email == email &&
     other.phone == phone &&
     other.notes == notes &&
+    other.street == street &&
+    other.postalCode == postalCode &&
+    other.city == city &&
+    other.country == country &&
     other.sitesCount == sitesCount &&
     _deepEquality.equals(other.sites, sites);
 
@@ -60,11 +76,15 @@ class CustomerResource {
     (email == null ? 0 : email!.hashCode) +
     (phone == null ? 0 : phone!.hashCode) +
     (notes == null ? 0 : notes!.hashCode) +
+    (street == null ? 0 : street!.hashCode) +
+    (postalCode == null ? 0 : postalCode!.hashCode) +
+    (city == null ? 0 : city!.hashCode) +
+    (country == null ? 0 : country!.hashCode) +
     (sitesCount == null ? 0 : sitesCount!.hashCode) +
     (sites.hashCode);
 
   @override
-  String toString() => 'CustomerResource[id=$id, name=$name, email=$email, phone=$phone, notes=$notes, sitesCount=$sitesCount, sites=$sites]';
+  String toString() => 'CustomerResource[id=$id, name=$name, email=$email, phone=$phone, notes=$notes, street=$street, postalCode=$postalCode, city=$city, country=$country, sitesCount=$sitesCount, sites=$sites]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -84,6 +104,26 @@ class CustomerResource {
       json[r'notes'] = this.notes;
     } else {
       json[r'notes'] = null;
+    }
+    if (this.street != null) {
+      json[r'street'] = this.street;
+    } else {
+      json[r'street'] = null;
+    }
+    if (this.postalCode != null) {
+      json[r'postal_code'] = this.postalCode;
+    } else {
+      json[r'postal_code'] = null;
+    }
+    if (this.city != null) {
+      json[r'city'] = this.city;
+    } else {
+      json[r'city'] = null;
+    }
+    if (this.country != null) {
+      json[r'country'] = this.country;
+    } else {
+      json[r'country'] = null;
     }
     if (this.sitesCount != null) {
       json[r'sites_count'] = this.sitesCount;
@@ -112,6 +152,10 @@ class CustomerResource {
         assert(json.containsKey(r'email'), 'Required key "CustomerResource[email]" is missing from JSON.');
         assert(json.containsKey(r'phone'), 'Required key "CustomerResource[phone]" is missing from JSON.');
         assert(json.containsKey(r'notes'), 'Required key "CustomerResource[notes]" is missing from JSON.');
+        assert(json.containsKey(r'street'), 'Required key "CustomerResource[street]" is missing from JSON.');
+        assert(json.containsKey(r'postal_code'), 'Required key "CustomerResource[postal_code]" is missing from JSON.');
+        assert(json.containsKey(r'city'), 'Required key "CustomerResource[city]" is missing from JSON.');
+        assert(json.containsKey(r'country'), 'Required key "CustomerResource[country]" is missing from JSON.');
         return true;
       }());
 
@@ -121,6 +165,10 @@ class CustomerResource {
         email: mapValueOfType<String>(json, r'email'),
         phone: mapValueOfType<String>(json, r'phone'),
         notes: mapValueOfType<String>(json, r'notes'),
+        street: mapValueOfType<String>(json, r'street'),
+        postalCode: mapValueOfType<String>(json, r'postal_code'),
+        city: mapValueOfType<String>(json, r'city'),
+        country: mapValueOfType<String>(json, r'country'),
         sitesCount: mapValueOfType<int>(json, r'sites_count'),
         sites: SiteResource.listFromJson(json[r'sites']),
       );
@@ -175,6 +223,10 @@ class CustomerResource {
     'email',
     'phone',
     'notes',
+    'street',
+    'postal_code',
+    'city',
+    'country',
   };
 }
 

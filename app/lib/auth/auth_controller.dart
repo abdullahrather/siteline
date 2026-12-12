@@ -77,6 +77,16 @@ class AuthController extends AsyncNotifier<Session?> {
     state = AsyncData(Session(token: result.token, user: result.user));
   }
 
+  /// Fetches the signed-in person again, such as after their company's details changed.
+  Future<void> refresh() async {
+    final session = state.value;
+    if (session == null) return;
+    final me = await Api.call(_api.auth.authMe);
+    if (state.value?.token != session.token) return; // Signed out meanwhile.
+    await _tokens.writeUser(jsonEncode(me.user.toJson()));
+    state = AsyncData(Session(token: session.token, user: me.user));
+  }
+
   /// Signs out this device. The token and the jobs kept offline go even if the server can't
   /// be reached; so do changes not sent yet, which is why the app asks first.
   Future<void> signOut() async {
