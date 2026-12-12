@@ -38,21 +38,24 @@ class DatabaseSeeder extends Seeder
         }
 
         $customers = [
-            ['Hoffmann Bakery', 'orders@hoffmann-bakery.example', [['Main shop', 'Lindenstraße 12', '10969', 'Berlin'], ['Warehouse', 'Am Speicher 3', '12435', 'Berlin']]],
-            ['Greta Schulz', 'greta.schulz@example.com', [[null, 'Birkenweg 7', '14167', 'Berlin']]],
-            ['Café Nordlicht', 'hallo@cafe-nordlicht.example', [[null, 'Oranienstraße 88', '10999', 'Berlin']]],
-            ['Peter and Ines Wolf', 'wolf.family@example.com', [[null, 'Kastanienallee 41', '10435', 'Berlin']]],
-            ['Spree Dental Practice', 'praxis@spree-dental.example', [[null, 'Friedrichstraße 150', '10117', 'Berlin']]],
-            ['Kaya Property Management', 'service@kaya-properties.example', [['Block A', 'Weserstraße 20', '12047', 'Berlin'], ['Block B', 'Weserstraße 24', '12047', 'Berlin']]],
+            ['Hoffmann Bakery', 'orders@hoffmann-bakery.example', [['Main shop', 'Lindenstraße 12', '10969', 'Berlin', 52.5045, 13.3980], ['Warehouse', 'Am Speicher 3', '12435', 'Berlin', 52.4930, 13.4600]]],
+            ['Greta Schulz', 'greta.schulz@example.com', [[null, 'Birkenweg 7', '14167', 'Berlin', 52.4270, 13.2600]]],
+            ['Café Nordlicht', 'hallo@cafe-nordlicht.example', [[null, 'Oranienstraße 88', '10999', 'Berlin', 52.5010, 13.4190]]],
+            ['Peter and Ines Wolf', 'wolf.family@example.com', [[null, 'Kastanienallee 41', '10435', 'Berlin', 52.5375, 13.4100]]],
+            ['Spree Dental Practice', 'praxis@spree-dental.example', [[null, 'Friedrichstraße 150', '10117', 'Berlin', 52.5180, 13.3885]]],
+            ['Kaya Property Management', 'service@kaya-properties.example', [['Block A', 'Weserstraße 20', '12047', 'Berlin', 52.4880, 13.4330], ['Block B', 'Weserstraße 24', '12047', 'Berlin', 52.4877, 13.4340]]],
         ];
 
         /** @var Collection<int, Site> $sites */
         $sites = collect();
         foreach ($customers as [$name, $email, $addresses]) {
             $customer = $company->customers()->create(['name' => $name, 'email' => $email]);
-            foreach ($addresses as [$siteName, $street, $postalCode, $city]) {
+            // Coordinates are set here, so seeding needs no geocoder.
+            foreach ($addresses as [$siteName, $street, $postalCode, $city, $latitude, $longitude]) {
                 $site = $customer->sites()->make(['name' => $siteName, 'street' => $street, 'postal_code' => $postalCode, 'city' => $city, 'country' => 'DE']);
                 $site->company_id = $company->id;
+                $site->latitude = $latitude;
+                $site->longitude = $longitude;
                 $site->save();
                 $sites->push($site);
             }

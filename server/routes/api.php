@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ChecklistItemController;
 use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\JobPhotoController;
+use App\Http\Controllers\Api\JobReportController;
 use App\Http\Controllers\Api\JobSignatureController;
 use App\Http\Controllers\Api\JobStatusController;
 use App\Http\Controllers\Api\SiteController;
@@ -27,6 +28,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::apiResource('jobs', WorkOrderController::class)->parameters(['jobs' => 'job']);
     Route::post('/jobs/{job}/status', JobStatusController::class);
+    Route::get('/jobs/{job}/report', JobReportController::class);
     Route::post('/jobs/{job}/photos', [JobPhotoController::class, 'store']);
     Route::apiResource('photos', JobPhotoController::class)->only(['show', 'destroy']);
     Route::post('/jobs/{job}/signature', [JobSignatureController::class, 'store']);

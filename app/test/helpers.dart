@@ -16,6 +16,7 @@ import 'package:siteline/auth/token_store.dart';
 import 'package:siteline/data/providers.dart';
 import 'package:siteline/local/database.dart';
 import 'package:siteline/main.dart';
+import 'package:siteline/screens/map_screen.dart';
 
 /// Keeps the token in memory instead of the platform's secure storage.
 class MemoryTokenStore extends TokenStore {
@@ -65,6 +66,8 @@ class FakeServer {
       name: 'Shop',
       street: 'Lindenstraße 12',
       city: 'Berlin',
+      latitude: 52.5045,
+      longitude: 13.398,
     );
     addSite('cust-wolf', id: 'site-flat', street: 'Oranienstraße 5', city: 'Berlin');
     addJob(
@@ -113,6 +116,8 @@ class FakeServer {
     String? name,
     required String street,
     required String city,
+    double? latitude,
+    double? longitude,
   }) => sites.add({
     'id': id,
     'customer_id': customerId,
@@ -122,6 +127,8 @@ class FakeServer {
     'city': city,
     'country': 'DE',
     'notes': null,
+    'latitude': latitude,
+    'longitude': longitude,
   });
 
   void addJob(
@@ -204,6 +211,11 @@ class FakeServer {
       ('DELETE', ['photos', final id]) => _deletePhoto(id),
       ('POST', ['jobs', final id, 'signature']) => _sign(id, body),
       ('GET', ['jobs', final id, 'signature']) => _file(files['signature-$id']),
+      ('GET', ['jobs', final id, 'report']) => http.Response.bytes(
+        utf8.encode('%PDF-1.7 report of $id'),
+        200,
+        headers: {'content-type': 'application/pdf'},
+      ),
       ('GET', ['sync']) => _sync(user),
       ('GET', ['customers']) => _customers(request.url.queryParameters),
       ('GET', ['customers', final id]) => _customer(id),
@@ -298,6 +310,9 @@ class FakeServer {
     }
     return http.Response('', 204);
   }
+
+  /// The PDFs the app handed to the platform to share or save, with their file names.
+  final sharedPdfs = <(Uint8List, String)>[];
 
   /// Uploaded photos (`photo-<id>`) and signatures (`signature-<job id>`).
   final files = <String, Uint8List>{};
@@ -428,7 +443,14 @@ class FakeServer {
     customerId ??= sites.firstWhere((each) => each['id'] == id)['customer_id']! as String;
     id ??= 'site-${sites.length + 1}';
     sites.removeWhere((each) => each['id'] == id);
-    final site = {'id': id, 'customer_id': customerId, 'notes': null, ...body};
+    final site = {
+      'id': id,
+      'customer_id': customerId,
+      'notes': null,
+      'latitude': null,
+      'longitude': null,
+      ...body,
+    };
     sites.add(site);
     return _json({'data': site}, 201);
   }
@@ -561,6 +583,10 @@ Future<void> pumpApp(
         tokenStoreProvider.overrideWithValue(tokens),
         clockProvider.overrideWithValue(() => today),
         databaseProvider.overrideWithValue(database ?? memoryDatabase()),
+        mapTilesProvider.overrideWithValue(() => const SizedBox.shrink()),
+        sharePdfProvider.overrideWithValue(
+          (pdf, fileName) async => server.sharedPdfs.add((pdf, fileName)),
+        ),
         pickPhotoProvider.overrideWithValue(
           (source) async => XFile.fromData(onePixelPng, name: 'board.png'),
         ),

@@ -33,6 +33,20 @@ class JobScreen extends ConsumerWidget {
     if (context.mounted) context.pop();
   }
 
+  /// Fetches the job report, a PDF in the app's language, and hands it to the platform.
+  Future<void> _report(BuildContext context, WidgetRef ref, Job job) async {
+    final t = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
+    try {
+      final pdf = await Api.bytes(
+        () => ref.read(apiProvider).report.jobReportWithHttpInfo(job.id, locale: locale),
+      );
+      await ref.read(sharePdfProvider)(pdf, '${t.jobReport} ${job.title}.pdf');
+    } on ApiException catch (error) {
+      if (context.mounted) showMessage(context, failureMessage(t, error));
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
@@ -54,6 +68,12 @@ class JobScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         actions: [
+          if (job.value != null)
+            IconButton(
+              tooltip: t.jobReport,
+              icon: const Icon(Icons.picture_as_pdf_outlined),
+              onPressed: () => _report(context, ref, job.value!),
+            ),
           if (managesWork && job.value != null) ...[
             IconButton(
               tooltip: t.edit,

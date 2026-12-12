@@ -52,7 +52,14 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(managesWork ? t.jobs : t.myJobs),
-        actions: const [AccountButton()],
+        actions: [
+          IconButton(
+            tooltip: t.mapOfTheDay,
+            icon: const Icon(Icons.map_outlined),
+            onPressed: () => context.push('/map'),
+          ),
+          const AccountButton(),
+        ],
       ),
       floatingActionButton: managesWork
           ? FloatingActionButton.extended(

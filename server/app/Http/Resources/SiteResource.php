@@ -21,6 +21,9 @@ class SiteResource extends JsonResource
             'city' => $this->city,
             'country' => $this->country,
             'notes' => $this->notes,
+            // Where the address is on the map; null when it wasn't found.
+            'latitude' => $this->latitude,
+            'longitude' => $this->longitude,
         ];
     }
 }

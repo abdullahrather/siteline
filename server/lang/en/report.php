@@ -1,0 +1,33 @@
+<?php
+
+return [
+    'title' => 'Job report',
+    'customer' => 'Customer',
+    'site' => 'Site',
+    'scheduled' => 'Scheduled',
+    'not_scheduled' => 'Not scheduled',
+    'status' => 'Status',
+    'assignees' => 'Done by',
+    'nobody' => 'Nobody assigned',
+    'description' => 'Description',
+    'checklist' => 'Checklist',
+    'time' => 'Time worked',
+    'person' => 'Person',
+    'date' => 'Date',
+    'from_to' => 'From – to',
+    'duration' => 'Duration',
+    'total' => 'Total',
+    'running' => 'running',
+    'hours_minutes' => ':hours h :minutes min',
+    'photos' => 'Photos',
+    'signature' => 'Customer\'s signature',
+    'signed_by' => 'Signed by :name, :when',
+    'not_signed' => 'Not signed.',
+    'created' => 'Created :when',
+    'statuses' => [
+        'planned' => 'Planned',
+        'in_progress' => 'In progress',
+        'done' => 'Done',
+        'cancelled' => 'Cancelled',
+    ],
+];

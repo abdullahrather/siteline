@@ -1,0 +1,33 @@
+<?php
+
+return [
+    'title' => 'Arbeitsbericht',
+    'customer' => 'Kunde',
+    'site' => 'Einsatzort',
+    'scheduled' => 'Geplant',
+    'not_scheduled' => 'Nicht eingeplant',
+    'status' => 'Status',
+    'assignees' => 'Ausgeführt von',
+    'nobody' => 'Niemand zugewiesen',
+    'description' => 'Beschreibung',
+    'checklist' => 'Checkliste',
+    'time' => 'Arbeitszeit',
+    'person' => 'Person',
+    'date' => 'Datum',
+    'from_to' => 'Von – bis',
+    'duration' => 'Dauer',
+    'total' => 'Gesamt',
+    'running' => 'läuft',
+    'hours_minutes' => ':hours Std. :minutes Min.',
+    'photos' => 'Fotos',
+    'signature' => 'Unterschrift des Kunden',
+    'signed_by' => 'Unterschrieben von :name, :when',
+    'not_signed' => 'Nicht unterschrieben.',
+    'created' => 'Erstellt :when',
+    'statuses' => [
+        'planned' => 'Geplant',
+        'in_progress' => 'In Arbeit',
+        'done' => 'Erledigt',
+        'cancelled' => 'Abgesagt',
+    ],
+];

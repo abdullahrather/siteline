@@ -197,5 +197,12 @@
   "signerName": "Name of the person signing",
   "signHere": "Sign here",
   "clearSignature": "Clear",
-  "signatureRequired": "Please sign first."
+  "signatureRequired": "Please sign first.",
+  "map": "Map",
+  "mapOfTheDay": "Map of the day",
+  "previousDay": "Previous day",
+  "nextDay": "Next day",
+  "noJobsThisDay": "No jobs on this day.",
+  "notOnTheMap": "Not on the map",
+  "jobReport": "Job report"
 }

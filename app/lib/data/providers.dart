@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:printing/printing.dart';
 import 'package:siteline_api/api.dart' as sl;
 
 import '../api/api.dart';
@@ -56,6 +57,13 @@ final pickPhotoProvider = Provider<Future<XFile?> Function(ImageSource source)>(
         maxHeight: 2000,
         imageQuality: 85,
       ),
+);
+
+/// Hands a PDF to the platform: the share sheet on phones, a download on the web, a save
+/// dialog on desktops. Tests replace it.
+final sharePdfProvider = Provider<Future<void> Function(Uint8List pdf, String fileName)>(
+  (ref) =>
+      (pdf, fileName) => Printing.sharePdf(bytes: pdf, filename: fileName),
 );
 
 final customerProvider = FutureProvider.autoDispose.family<CustomerDetail, String>((ref, id) async {

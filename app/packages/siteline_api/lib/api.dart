@@ -32,6 +32,7 @@ part 'api/auth_api.dart';
 part 'api/checklist_item_api.dart';
 part 'api/customer_api.dart';
 part 'api/job_photo_api.dart';
+part 'api/job_report_api.dart';
 part 'api/job_signature_api.dart';
 part 'api/job_status_api.dart';
 part 'api/site_api.dart';

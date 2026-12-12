@@ -21,6 +21,8 @@ class SiteResource {
     required this.city,
     required this.country,
     required this.notes,
+    required this.latitude,
+    required this.longitude,
   });
 
   String id;
@@ -39,6 +41,11 @@ class SiteResource {
 
   String? notes;
 
+  /// Where the address is on the map; null when it wasn't found.
+  num? latitude;
+
+  num? longitude;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is SiteResource &&
     other.id == id &&
@@ -48,7 +55,9 @@ class SiteResource {
     other.postalCode == postalCode &&
     other.city == city &&
     other.country == country &&
-    other.notes == notes;
+    other.notes == notes &&
+    other.latitude == latitude &&
+    other.longitude == longitude;
 
   @override
   int get hashCode =>
@@ -60,10 +69,12 @@ class SiteResource {
     (postalCode.hashCode) +
     (city.hashCode) +
     (country.hashCode) +
-    (notes == null ? 0 : notes!.hashCode);
+    (notes == null ? 0 : notes!.hashCode) +
+    (latitude == null ? 0 : latitude!.hashCode) +
+    (longitude == null ? 0 : longitude!.hashCode);
 
   @override
-  String toString() => 'SiteResource[id=$id, customerId=$customerId, name=$name, street=$street, postalCode=$postalCode, city=$city, country=$country, notes=$notes]';
+  String toString() => 'SiteResource[id=$id, customerId=$customerId, name=$name, street=$street, postalCode=$postalCode, city=$city, country=$country, notes=$notes, latitude=$latitude, longitude=$longitude]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -82,6 +93,16 @@ class SiteResource {
       json[r'notes'] = this.notes;
     } else {
       json[r'notes'] = null;
+    }
+    if (this.latitude != null) {
+      json[r'latitude'] = this.latitude;
+    } else {
+      json[r'latitude'] = null;
+    }
+    if (this.longitude != null) {
+      json[r'longitude'] = this.longitude;
+    } else {
+      json[r'longitude'] = null;
     }
     return json;
   }
@@ -111,6 +132,8 @@ class SiteResource {
         assert(json.containsKey(r'country'), 'Required key "SiteResource[country]" is missing from JSON.');
         assert(json[r'country'] != null, 'Required key "SiteResource[country]" has a null value in JSON.');
         assert(json.containsKey(r'notes'), 'Required key "SiteResource[notes]" is missing from JSON.');
+        assert(json.containsKey(r'latitude'), 'Required key "SiteResource[latitude]" is missing from JSON.');
+        assert(json.containsKey(r'longitude'), 'Required key "SiteResource[longitude]" is missing from JSON.');
         return true;
       }());
 
@@ -123,6 +146,12 @@ class SiteResource {
         city: mapValueOfType<String>(json, r'city')!,
         country: mapValueOfType<String>(json, r'country')!,
         notes: mapValueOfType<String>(json, r'notes'),
+        latitude: json[r'latitude'] == null
+            ? null
+            : num.parse('${json[r'latitude']}'),
+        longitude: json[r'longitude'] == null
+            ? null
+            : num.parse('${json[r'longitude']}'),
       );
     }
     return null;
@@ -178,6 +207,8 @@ class SiteResource {
     'city',
     'country',
     'notes',
+    'latitude',
+    'longitude',
   };
 }
 

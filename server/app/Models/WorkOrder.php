@@ -28,6 +28,7 @@ use Illuminate\Support\Facades\Storage;
  * @property string|null $signed_by
  * @property CarbonImmutable|null $signed_at
  * @property CarbonImmutable $updated_at
+ * @property-read Company $company
  * @property-read Customer $customer
  * @property-read Site $site
  * @property-read Collection<int, ChecklistItem> $checklistItems
@@ -90,6 +91,12 @@ class WorkOrder extends Model
     public function checklistItems(): HasMany
     {
         return $this->hasMany(ChecklistItem::class)->orderBy('position');
+    }
+
+    /** @return BelongsTo<Company, $this> */
+    public function company(): BelongsTo
+    {
+        return $this->belongsTo(Company::class);
     }
 
     /** @return HasMany<TimeEntry, $this> */

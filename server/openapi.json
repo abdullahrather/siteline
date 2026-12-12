@@ -841,6 +841,67 @@
                 }
             }
         },
+        "/jobs/{job}/report": {
+            "get": {
+                "operationId": "jobReport",
+                "summary": "The report as a PDF, with times in the company's time zone",
+                "tags": [
+                    "JobReport"
+                ],
+                "parameters": [
+                    {
+                        "name": "job",
+                        "in": "path",
+                        "required": true,
+                        "description": "The job ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "locale",
+                        "in": "query",
+                        "description": "The report's language; the app sends its own.",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "en",
+                                "de",
+                                null
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/jobs/{job}/signature": {
             "post": {
                 "operationId": "jobSignature.store",
@@ -2100,6 +2161,19 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "latitude": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "description": "Where the address is on the map; null when it wasn't found."
+                    },
+                    "longitude": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
                     }
                 },
                 "required": [
@@ -2110,7 +2184,9 @@
                     "postal_code",
                     "city",
                     "country",
-                    "notes"
+                    "notes",
+                    "latitude",
+                    "longitude"
                 ],
                 "title": "SiteResource"
             },
