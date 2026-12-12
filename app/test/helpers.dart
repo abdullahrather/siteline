@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
@@ -155,6 +156,7 @@ class FakeServer {
     if (offline) throw http.ClientException('No route to host');
     if (forceStatus != null) return http.Response('{}', forceStatus!);
     if (answers['${request.method} ${request.url.path}'] case final answer?) return answer;
+    if (request.url.path == '/api/sync') await holdSync?.future;
     return _route(request);
   });
 
@@ -216,6 +218,9 @@ class FakeServer {
 
   /// Status changes the server keeps; when false it answers that a later change already won.
   bool acceptStatusChanges = true;
+
+  /// While set, `GET /api/sync` waits for it before answering.
+  Completer<void>? holdSync;
 
   /// What `GET /api/sync` hands out as its cursor.
   String cursor = '2026-12-14T08:00:00.000000Z';

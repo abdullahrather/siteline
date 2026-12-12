@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -179,5 +180,25 @@ void main() {
 
     expect(find.text('Outdoor lights'), findsOneWidget);
     expect(server.requests.where((request) => request.url.path == '/api/sync'), isEmpty);
+  });
+
+  appTest('leaves nothing behind when signing out during a sync', (tester) async {
+    await pumpSignedIn(tester, server, worker: true, database: database);
+    server.holdSync = Completer();
+    await tester.pump(SyncController.interval); // A sync starts and waits for the server.
+
+    await tester.tap(find.byTooltip('Account'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    server.holdSync!.complete(); // Its answer arrives after signing out.
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sign in'), findsWidgets);
+    expect(
+      await tester.runAsync(() => database.watchJobsBetween(DateTime(2026), DateTime(2027)).first),
+      isEmpty,
+    );
+    expect(await tester.runAsync(database.cursor), isNull);
   });
 }

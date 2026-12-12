@@ -56,11 +56,15 @@ class SyncController extends Notifier<SyncState> {
   }
 
   Future<void> _sync() async {
-    if (ref.read(authProvider).value == null) return;
+    final token = ref.read(authProvider).value?.token;
+    if (token == null) return;
+    // Signing out clears the device while a request may still be on its way: whatever it brings
+    // back afterwards belongs to nobody, so each write first checks the same session is still in.
+    bool signedIn() => ref.read(authProvider).value?.token == token;
     state = state.copyWith(status: SyncStatus.syncing);
     try {
-      await _sendOutbox();
-      await _fetchChanges();
+      await _sendOutbox(signedIn);
+      await _fetchChanges(signedIn);
       state = state.copyWith(status: SyncStatus.idle, lastSynced: DateTime.now());
     } on ApiException catch (error) {
       state = state.copyWith(
@@ -69,7 +73,7 @@ class SyncController extends Notifier<SyncState> {
     }
   }
 
-  Future<void> _sendOutbox() async {
+  Future<void> _sendOutbox(bool Function() signedIn) async {
     for (final change in await _db.pendingChanges()) {
       try {
         final result = await Api.call(
@@ -81,10 +85,12 @@ class SyncController extends Notifier<SyncState> {
             ),
           ),
         );
+        if (!signedIn()) return;
         await _db.removeChange(change.id);
         await _db.saveJob(result.data);
       } on ApiException catch (error) {
         // Deleted, reassigned or no longer allowed: the change can't ever go through.
+        if (!signedIn()) return;
         if (const [
           ApiFailure.notFound,
           ApiFailure.forbidden,
@@ -99,11 +105,12 @@ class SyncController extends Notifier<SyncState> {
     }
   }
 
-  Future<void> _fetchChanges() async {
+  Future<void> _fetchChanges(bool Function() signedIn) async {
     final since = await _db.cursor();
     final result = await Api.call(
       () => _api.sync.callSync(since: since == null ? null : DateTime.parse(since)),
     );
+    if (!signedIn()) return;
     await _db.saveSync(jobs: result.jobs, keep: result.jobIds, cursor: result.cursor);
   }
 }
