@@ -60,6 +60,7 @@ class InvoiceController extends Controller
         $this->ensureDraft($invoice);
 
         DB::transaction(function () use ($request, $invoice) {
+            $this->ensureStillDraft($invoice);
             $invoice->update(['title' => $request->string('title')->trim()->toString(), 'currency' => $request->string('currency')->toString()]);
             $invoice->lines()->delete();
             foreach ($request->lines() as $position => $line) {
@@ -76,7 +77,10 @@ class InvoiceController extends Controller
         Gate::authorize('delete', $invoice);
         $this->ensureDraft($invoice);
 
-        $invoice->delete();
+        DB::transaction(function () use ($invoice) {
+            $this->ensureStillDraft($invoice);
+            $invoice->delete();
+        });
 
         return response()->noContent();
     }
@@ -95,7 +99,11 @@ class InvoiceController extends Controller
         if ($missing = $invoice->missingForIssue()) {
             throw ValidationException::withMessages($missing);
         }
-        $invoice->issue(CarbonImmutable::now($invoice->company->timezone)->startOfDay());
+        abort_unless(
+            $invoice->issue(CarbonImmutable::now($invoice->company->timezone)->startOfDay()),
+            409,
+            'This invoice is issued, so it can\'t be changed.',
+        );
 
         return new InvoiceResource($invoice);
     }
@@ -120,5 +128,11 @@ class InvoiceController extends Controller
     private function ensureDraft(Invoice $invoice): void
     {
         abort_if($invoice->status !== InvoiceStatus::Draft, 409, 'This invoice is issued, so it can\'t be changed.');
+    }
+
+    /** Checks again inside the transaction, with the row locked: it may have been issued meanwhile. */
+    private function ensureStillDraft(Invoice $invoice): void
+    {
+        abort_unless($invoice->lockDraft(), 409, 'This invoice is issued, so it can\'t be changed.');
     }
 }

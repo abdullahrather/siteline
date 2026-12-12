@@ -201,14 +201,28 @@ class Invoice extends Model
     }
 
     /**
-     * Gives the invoice the next number of the year, dates it and keeps who it's from and to.
-     * Numbers run without gaps per company and year, such as 2026-0001.
+     * Locks the invoice's row until the transaction ends, and says whether it's still a draft
+     * there. Call it inside a transaction, so a request that comes in at the same moment and
+     * issues it can't slip in between the check and the change.
      */
-    public function issue(CarbonImmutable $today): void
+    public function lockDraft(): bool
     {
-        DB::transaction(function () use ($today) {
+        return self::query()->whereKey($this->id)->lockForUpdate()->first(['id', 'status'])?->status === InvoiceStatus::Draft;
+    }
+
+    /**
+     * Gives the invoice the next number of the year, dates it and keeps who it's from and to.
+     * Numbers run without gaps per company and year, such as 2026-0001. False if it was issued
+     * already, by another request.
+     */
+    public function issue(CarbonImmutable $today): bool
+    {
+        return DB::transaction(function () use ($today) {
             // One at a time per company, so two invoices never get the same number.
             Company::query()->whereKey($this->company_id)->lockForUpdate()->first();
+            if (! $this->lockDraft()) {
+                return false;
+            }
             $next = 1 + (int) self::query()
                 ->where('company_id', $this->company_id)
                 ->where('number', 'like', $today->year.'-%')
@@ -223,6 +237,8 @@ class Invoice extends Model
             $this->buyer = $this->buyer();
             $this->status = InvoiceStatus::Issued;
             $this->save();
+
+            return true;
         });
     }
 

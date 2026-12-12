@@ -7,6 +7,7 @@ use App\Models\Invoice;
 use App\Models\Site;
 use App\Models\User;
 use App\Models\WorkOrder;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Smalot\PdfParser\Parser;
@@ -175,6 +176,20 @@ it('issues with the next number, dated in the company\'s time zone, and fixes it
     $this->postJson("/api/invoices/{$first->id}/issue")->assertConflict();
     $this->deleteJson("/api/invoices/{$first->id}")->assertConflict();
     $this->deleteJson("/api/jobs/{$first->work_order_id}")->assertConflict();
+});
+
+it('issues an invoice once, even when two requests issue it at the same moment', function () {
+    $office = member(Role::Office);
+    $invoice = Invoice::startFor(invoiceJob($office));
+    // Both requests loaded the draft before either issued it.
+    $first = Invoice::with('lines', 'company', 'customer')->findOrFail($invoice->id);
+    $second = Invoice::with('lines', 'company', 'customer')->findOrFail($invoice->id);
+    $today = CarbonImmutable::parse('2026-12-14');
+
+    expect($first->issue($today))->toBeTrue()
+        ->and($second->issue($today))->toBeFalse()
+        ->and($invoice->fresh()->number)->toBe('2026-0001')
+        ->and($second->lockDraft())->toBeFalse();
 });
 
 it('starts numbering again each year, and per company', function () {
