@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    // Nominatim, for finding sites on the map. Point it at your own server for heavy use.
+    'geocoder' => [
+        'url' => env('GEOCODER_URL', 'https://nominatim.openstreetmap.org'),
+    ],
+
 ];

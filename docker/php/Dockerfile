@@ -3,7 +3,7 @@
 FROM php:8.5-cli-bookworm
 
 COPY --from=mlocati/php-extension-installer:2 /usr/bin/install-php-extensions /usr/local/bin/
-RUN install-php-extensions pdo_pgsql intl zip bcmath pcntl opcache \
+RUN install-php-extensions pdo_pgsql intl zip bcmath pcntl opcache gd \
     && apt-get update && apt-get install -y --no-install-recommends git unzip \
     && rm -rf /var/lib/apt/lists/*
 

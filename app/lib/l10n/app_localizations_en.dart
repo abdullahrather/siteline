@@ -417,4 +417,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signatureRequired => 'Please sign first.';
+
+  @override
+  String get map => 'Map';
+
+  @override
+  String get mapOfTheDay => 'Map of the day';
+
+  @override
+  String get previousDay => 'Previous day';
+
+  @override
+  String get nextDay => 'Next day';
+
+  @override
+  String get noJobsThisDay => 'No jobs on this day.';
+
+  @override
+  String get notOnTheMap => 'Not on the map';
+
+  @override
+  String get jobReport => 'Job report';
 }

@@ -420,4 +420,25 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get signatureRequired => 'Bitte zuerst unterschreiben.';
+
+  @override
+  String get map => 'Karte';
+
+  @override
+  String get mapOfTheDay => 'Karte des Tages';
+
+  @override
+  String get previousDay => 'Vorheriger Tag';
+
+  @override
+  String get nextDay => 'Nächster Tag';
+
+  @override
+  String get noJobsThisDay => 'Keine Aufträge an diesem Tag.';
+
+  @override
+  String get notOnTheMap => 'Nicht auf der Karte';
+
+  @override
+  String get jobReport => 'Arbeitsbericht';
 }

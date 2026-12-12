@@ -122,5 +122,12 @@
   "signerName": "Name der unterschreibenden Person",
   "signHere": "Hier unterschreiben",
   "clearSignature": "Zurücksetzen",
-  "signatureRequired": "Bitte zuerst unterschreiben."
+  "signatureRequired": "Bitte zuerst unterschreiben.",
+  "map": "Karte",
+  "mapOfTheDay": "Karte des Tages",
+  "previousDay": "Vorheriger Tag",
+  "nextDay": "Nächster Tag",
+  "noJobsThisDay": "Keine Aufträge an diesem Tag.",
+  "notOnTheMap": "Nicht auf der Karte",
+  "jobReport": "Arbeitsbericht"
 }

@@ -824,6 +824,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please sign first.'**
   String get signatureRequired;
+
+  /// No description provided for @map.
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get map;
+
+  /// No description provided for @mapOfTheDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Map of the day'**
+  String get mapOfTheDay;
+
+  /// No description provided for @previousDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous day'**
+  String get previousDay;
+
+  /// No description provided for @nextDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Next day'**
+  String get nextDay;
+
+  /// No description provided for @noJobsThisDay.
+  ///
+  /// In en, this message translates to:
+  /// **'No jobs on this day.'**
+  String get noJobsThisDay;
+
+  /// No description provided for @notOnTheMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on the map'**
+  String get notOnTheMap;
+
+  /// No description provided for @jobReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Job report'**
+  String get jobReport;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

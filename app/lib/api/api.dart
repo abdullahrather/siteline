@@ -67,6 +67,7 @@ class Api {
   late final timeEntries = sl.TimeEntryApi(client);
   late final photos = sl.JobPhotoApi(client);
   late final signature = sl.JobSignatureApi(client);
+  late final report = sl.JobReportApi(client);
   late final sync = sl.SyncApi(client);
 
   /// Sends a form with one file to [path], such as a photo, and returns the job it was added to.
