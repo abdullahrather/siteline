@@ -2,12 +2,16 @@
 
 namespace Database\Seeders;
 
+use App\Enums\InvoiceStatus;
 use App\Enums\JobStatus;
 use App\Enums\Role;
 use App\Enums\Unit;
 use App\Models\Company;
+use App\Models\Invoice;
 use App\Models\Site;
 use App\Models\User;
+use App\Models\WorkOrder;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -96,6 +100,8 @@ class DatabaseSeeder extends Seeder
             'Install lights in the dining room' => [['LED downlight 7 W', '6', Unit::Piece], ['Installation cable 3 × 1.5 mm²', '12.5', Unit::Metre], ['Junction box', '2', Unit::Piece]],
         ];
 
+        /** @var array<string, WorkOrder> $done */
+        $done = [];
         foreach ($jobs as [$siteIndex, $title, $day, $hour, $hours, $assignees, $status]) {
             $site = $sites[$siteIndex];
             $start = $monday->copy()->addDays($day)->setTime($hour, 0);
@@ -113,6 +119,7 @@ class DatabaseSeeder extends Seeder
 
             // Finished jobs come with everything ticked off and the time the team spent.
             if ($status === JobStatus::Done) {
+                $done[$title] = $job;
                 $job->checklistItems()->update(['done' => true, 'done_changed_at' => $start->copy()->addHours($hours)]);
                 $worker = $team->only($assignees)->firstOrFail();
                 foreach ($materials[$title] as [$description, $quantity, $unit]) {
@@ -125,6 +132,21 @@ class DatabaseSeeder extends Seeder
                         'ended_at' => $start->copy()->addHours($hours)->subMinutes(10),
                     ]);
                 }
+            }
+        }
+
+        // The first job is invoiced and paid; the second waits as a draft with its materials priced.
+        $prices = ['Socket outlet, white' => '8.90', 'Installation cable 3 × 1.5 mm²' => '1.20', 'LED downlight 7 W' => '24.50', 'Junction box' => '3.40'];
+        foreach ($done as $title => $job) {
+            $invoice = Invoice::startFor($job->fresh() ?? $job);
+            foreach ($invoice->lines as $line) {
+                if (isset($prices[$line->description])) {
+                    $line->update(['unit_price' => $prices[$line->description]]);
+                }
+            }
+            if ($title === 'Replace kitchen sockets') {
+                $invoice->load('lines', 'company', 'customer')->issue(CarbonImmutable::now($company->timezone)->startOfDay());
+                $invoice->forceFill(['status' => InvoiceStatus::Paid, 'paid_on' => $invoice->issued_on])->save();
             }
         }
     }

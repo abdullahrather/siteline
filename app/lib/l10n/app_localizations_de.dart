@@ -590,4 +590,128 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get saved => 'Gespeichert.';
+
+  @override
+  String get invoices => 'Rechnungen';
+
+  @override
+  String get invoice => 'Rechnung';
+
+  @override
+  String get noInvoices => 'Hier gibt es keine Rechnungen. Erstellen Sie eine aus einem Auftrag.';
+
+  @override
+  String get filterAll => 'Alle';
+
+  @override
+  String get filterDrafts => 'Entwürfe';
+
+  @override
+  String get filterUnpaid => 'Offen';
+
+  @override
+  String get filterPaid => 'Bezahlt';
+
+  @override
+  String get invoiceDraft => 'Entwurf';
+
+  @override
+  String get invoiceUnpaid => 'Offen';
+
+  @override
+  String get invoicePaid => 'Bezahlt';
+
+  @override
+  String get invoiceOverdue => 'Überfällig';
+
+  @override
+  String issuedOn(String date) {
+    return 'Ausgestellt am $date';
+  }
+
+  @override
+  String dueOn(String date) {
+    return 'Fällig am $date';
+  }
+
+  @override
+  String paidOn(String date) {
+    return 'Bezahlt am $date';
+  }
+
+  @override
+  String get billTo => 'Rechnung an';
+
+  @override
+  String get editInvoice => 'Rechnung bearbeiten';
+
+  @override
+  String get deleteInvoice => 'Entwurf löschen';
+
+  @override
+  String get issueInvoice => 'Rechnung ausstellen';
+
+  @override
+  String get issueConfirmTitle => 'Diese Rechnung ausstellen?';
+
+  @override
+  String get issueConfirmBody =>
+      'Sie erhält die nächste Nummer und das heutige Datum. Danach lässt sie sich nicht mehr ändern oder löschen.';
+
+  @override
+  String get issue => 'Ausstellen';
+
+  @override
+  String get issueNeedsCompany =>
+      'Ergänzen Sie zuerst in den Firmendaten die Anschrift und die USt-IdNr. oder Steuernummer.';
+
+  @override
+  String get issueNeedsCustomer => 'Ergänzen Sie zuerst die Rechnungsadresse des Kunden.';
+
+  @override
+  String get issueNeedsLines => 'Fügen Sie zuerst mindestens eine Position hinzu.';
+
+  @override
+  String get markPaid => 'Als bezahlt markieren';
+
+  @override
+  String get markUnpaid => 'Als offen markieren';
+
+  @override
+  String get invoiceLines => 'Positionen';
+
+  @override
+  String get addLine => 'Position hinzufügen';
+
+  @override
+  String get removeLine => 'Position entfernen';
+
+  @override
+  String get unitPrice => 'Einzelpreis, netto';
+
+  @override
+  String get vatPercent => 'USt. %';
+
+  @override
+  String get vat => 'USt.';
+
+  @override
+  String get unitHour => 'Std.';
+
+  @override
+  String get netTotal => 'Summe netto';
+
+  @override
+  String vatAt(String rate) {
+    return 'USt. $rate %';
+  }
+
+  @override
+  String get grossTotal => 'Rechnungsbetrag';
+
+  @override
+  String get priceInvalid => 'Geben Sie einen Betrag mit höchstens zwei Nachkommastellen ein.';
+
+  @override
+  String get vatInvalid => 'Geben Sie einen Satz von 0 bis 100 ein.';
 }

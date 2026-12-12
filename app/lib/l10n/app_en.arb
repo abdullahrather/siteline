@@ -284,5 +284,71 @@
   "vatRate": "VAT rate in %",
   "paymentDays": "Payment term in days",
   "numberInvalid": "Enter a number.",
-  "saved": "Saved."
+  "saved": "Saved.",
+  "invoices": "Invoices",
+  "invoice": "Invoice",
+  "noInvoices": "No invoices here. Start one from a job.",
+  "filterAll": "All",
+  "filterDrafts": "Drafts",
+  "filterUnpaid": "Unpaid",
+  "filterPaid": "Paid",
+  "invoiceDraft": "Draft",
+  "invoiceUnpaid": "Unpaid",
+  "invoicePaid": "Paid",
+  "invoiceOverdue": "Overdue",
+  "issuedOn": "Issued {date}",
+  "@issuedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dueOn": "Due {date}",
+  "@dueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "paidOn": "Paid {date}",
+  "@paidOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billTo": "Bill to",
+  "editInvoice": "Edit invoice",
+  "deleteInvoice": "Delete draft",
+  "issueInvoice": "Issue invoice",
+  "issueConfirmTitle": "Issue this invoice?",
+  "issueConfirmBody": "It gets the next number and today's date. After that, it can't be changed or deleted.",
+  "issue": "Issue",
+  "issueNeedsCompany": "Add the company's address and its VAT ID or tax number first, in the company details.",
+  "issueNeedsCustomer": "Add the customer's billing address first.",
+  "issueNeedsLines": "Add at least one line first.",
+  "markPaid": "Mark as paid",
+  "markUnpaid": "Mark as unpaid",
+  "invoiceLines": "Lines",
+  "addLine": "Add line",
+  "removeLine": "Remove line",
+  "unitPrice": "Unit price, net",
+  "vatPercent": "VAT %",
+  "vat": "VAT",
+  "unitHour": "h",
+  "netTotal": "Total net",
+  "vatAt": "VAT {rate} %",
+  "@vatAt": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "grossTotal": "Total due",
+  "priceInvalid": "Enter an amount with up to two decimals.",
+  "vatInvalid": "Enter a rate from 0 to 100."
 }

@@ -41,7 +41,7 @@ class WorkOrderResource {
 
   DateTime? endsAt;
 
-  WorkOrderResourceCustomer customer;
+  InvoiceResourceCustomer customer;
 
   SiteResource site;
 
@@ -176,7 +176,7 @@ class WorkOrderResource {
         status: JobStatus.fromJson(json[r'status'])!,
         startsAt: mapDateTime(json, r'starts_at', r''),
         endsAt: mapDateTime(json, r'ends_at', r''),
-        customer: WorkOrderResourceCustomer.fromJson(json[r'customer'])!,
+        customer: InvoiceResourceCustomer.fromJson(json[r'customer'])!,
         site: SiteResource.fromJson(json[r'site'])!,
         assignees: WorkOrderResourceAssigneesInner.listFromJson(json[r'assignees']),
         checklist: WorkOrderResourceChecklistInner.listFromJson(json[r'checklist']),

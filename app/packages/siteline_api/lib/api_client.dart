@@ -223,6 +223,34 @@ class ApiClient {
           return CustomersStore201ResponseData.fromJson(value);
         case 'InlineObject':
           return InlineObject.fromJson(value);
+        case 'InvoicePaymentRequest':
+          return InvoicePaymentRequest.fromJson(value);
+        case 'InvoiceRequest':
+          return InvoiceRequest.fromJson(value);
+        case 'InvoiceRequestLinesInner':
+          return InvoiceRequestLinesInner.fromJson(value);
+        case 'InvoiceResource':
+          return InvoiceResource.fromJson(value);
+        case 'InvoiceResourceBuyer':
+          return InvoiceResourceBuyer.fromJson(value);
+        case 'InvoiceResourceCustomer':
+          return InvoiceResourceCustomer.fromJson(value);
+        case 'InvoiceResourceJob':
+          return InvoiceResourceJob.fromJson(value);
+        case 'InvoiceResourceLinesInner':
+          return InvoiceResourceLinesInner.fromJson(value);
+        case 'InvoiceResourceSeller':
+          return InvoiceResourceSeller.fromJson(value);
+        case 'InvoiceResourceVatRatesInner':
+          return InvoiceResourceVatRatesInner.fromJson(value);
+        case 'InvoiceStatus':
+          return InvoiceStatusTypeTransformer().decode(value);
+        case 'InvoicesIndex200Response':
+          return InvoicesIndex200Response.fromJson(value);
+        case 'InvoicesShow200Response':
+          return InvoicesShow200Response.fromJson(value);
+        case 'JobInvoiceRequest':
+          return JobInvoiceRequest.fromJson(value);
         case 'JobPhotoStore200Response':
           return JobPhotoStore200Response.fromJson(value);
         case 'JobStatus':
@@ -269,8 +297,6 @@ class ApiClient {
           return WorkOrderResourceAssigneesInner.fromJson(value);
         case 'WorkOrderResourceChecklistInner':
           return WorkOrderResourceChecklistInner.fromJson(value);
-        case 'WorkOrderResourceCustomer':
-          return WorkOrderResourceCustomer.fromJson(value);
         case 'WorkOrderResourceMaterialsInner':
           return WorkOrderResourceMaterialsInner.fromJson(value);
         case 'WorkOrderResourcePhotosInner':

@@ -16,7 +16,10 @@ class WorkOrderApi {
 
   final ApiClient apiClient;
 
-  /// Performs an HTTP 'DELETE /jobs/{job}' operation and returns the [Response].
+  /// Jobs with an invoice stay, so the invoice keeps its job
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
   /// Parameters:
   ///
   /// * [String] job (required):
@@ -48,6 +51,8 @@ class WorkOrderApi {
     );
   }
 
+  /// Jobs with an invoice stay, so the invoice keeps its job
+  ///
   /// Parameters:
   ///
   /// * [String] job (required):

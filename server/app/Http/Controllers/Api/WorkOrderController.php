@@ -106,9 +106,11 @@ class WorkOrderController extends Controller
         return new WorkOrderResource($job->load(WorkOrder::DETAILS));
     }
 
+    /** Jobs with an invoice stay, so the invoice keeps its job. */
     public function destroy(WorkOrder $job): Response
     {
         Gate::authorize('delete', $job);
+        abort_if($job->invoice()->exists(), 409, 'This job has an invoice, so it can\'t be deleted.');
 
         $job->delete();
 

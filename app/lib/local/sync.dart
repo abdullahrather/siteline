@@ -244,7 +244,7 @@ class SyncController extends Notifier<SyncState> {
           jobId: change.jobId,
           description: material.description,
           quantity: material.quantity,
-          unit: material.unit,
+          unit: sl.MaterialsUpdateRequestUnitEnum.fromJson(material.unit.toJson())!,
         );
         return (await Api.call(() => _api.materials.materialsUpdate(material.id, request))).data;
       case ChangeKind.deleteMaterial:

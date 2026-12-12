@@ -27,7 +27,7 @@ class MaterialController extends Controller
             'job_id' => ['required', 'uuid'],
             'description' => ['required', 'string', 'max:255'],
             'quantity' => ['required', 'numeric', 'gt:0', 'max:999999999', 'decimal:0,3'],
-            'unit' => ['required', Rule::enum(Unit::class)],
+            'unit' => ['required', Rule::enum(Unit::class)->except(Unit::Hour)],
         ]);
         $job = WorkOrder::find($request->string('job_id')->toString());
         abort_if($job === null, 404);

@@ -10,7 +10,7 @@
 
 part of openapi.api;
 
-/// How material is counted. 
+/// How material and work are counted. | | |---| | `piece` <br/>  | | `metre` <br/>  | | `square_metre` <br/>  | | `cubic_metre` <br/>  | | `kilogram` <br/>  | | `litre` <br/>  | | `hour` <br/> For work on invoices, not for material. |
 enum Unit {
   piece._(r'piece'),
   metre._(r'metre'),
@@ -18,6 +18,7 @@ enum Unit {
   cubicMetre._(r'cubic_metre'),
   kilogram._(r'kilogram'),
   litre._(r'litre'),
+  hour._(r'hour'),
   ;
 
   /// Instantiate a new enum with the provided value.
@@ -83,6 +84,7 @@ class UnitTypeTransformer {
         case r'cubic_metre': return Unit.cubicMetre;
         case r'kilogram': return Unit.kilogram;
         case r'litre': return Unit.litre;
+        case r'hour': return Unit.hour;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
