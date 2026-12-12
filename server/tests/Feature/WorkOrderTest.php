@@ -88,7 +88,7 @@ it('creates a job with its assignees', function () {
         ->assertCreated()
         ->assertJsonPath('data.title', 'Replace fuse board')
         ->assertJsonPath('data.status', 'planned')
-        ->assertJsonPath('data.starts_at', '2026-12-14T07:00:00+00:00')
+        ->assertJsonPath('data.starts_at', '2026-12-14T07:00:00.000000Z')
         ->assertJsonPath('data.assignees', [['id' => $worker->id, 'name' => 'Leo']]);
 
     expect(WorkOrder::sole()->company_id)->toBe($office->company_id);

@@ -34,13 +34,12 @@ class SiteController extends Controller
     }
 
     /** Sites with jobs stay, so the job history keeps its address. */
-    public function destroy(Site $site): Response|JsonResponse
+    public function destroy(Site $site): Response
     {
         Gate::authorize('delete', $site);
 
-        if ($site->workOrders()->exists()) {
-            return response()->json(['message' => 'This site has jobs, so it can\'t be deleted.'], 409);
-        }
+        abort_if($site->workOrders()->exists(), 409, 'This site has jobs, so it can\'t be deleted.');
+
         $site->delete();
 
         return response()->noContent();
