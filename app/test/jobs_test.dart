@@ -8,7 +8,7 @@ void main() {
 
   setUp(() => server = FakeServer());
 
-  testWidgets('shows this week\'s jobs by day, with customer, place and team', (tester) async {
+  appTest('shows this week\'s jobs by day, with customer, place and team', (tester) async {
     await pumpSignedIn(tester, server);
 
     expect(find.text('Dec 14 – Dec 20, 2026'), findsOneWidget);
@@ -23,7 +23,7 @@ void main() {
     expect(DateTime.parse(query['to']!).toLocal(), DateTime(2026, 12, 21));
   });
 
-  testWidgets('moves between weeks and back to this one', (tester) async {
+  appTest('moves between weeks and back to this one', (tester) async {
     await pumpSignedIn(tester, server);
 
     await tester.tap(find.byTooltip('Next week'));
@@ -40,7 +40,7 @@ void main() {
     expect(find.text('Replace fuse board'), findsOneWidget);
   });
 
-  testWidgets('shows workers only their jobs, without office screens', (tester) async {
+  appTest('shows workers only their jobs, without office screens', (tester) async {
     await pumpSignedIn(tester, server, worker: true);
 
     expect(find.text('My jobs'), findsOneWidget);
@@ -55,7 +55,7 @@ void main() {
     expect(find.byTooltip('Delete job'), findsNothing);
   });
 
-  testWidgets('opens a job with its time, place and team', (tester) async {
+  appTest('opens a job with its time, place and team', (tester) async {
     await pumpSignedIn(tester, server);
 
     await tester.tap(find.text('Replace fuse board'));
@@ -68,7 +68,7 @@ void main() {
     expect(find.text('Leo Brandt'), findsOneWidget);
   });
 
-  testWidgets('deletes a job after asking', (tester) async {
+  appTest('deletes a job after asking', (tester) async {
     await pumpSignedIn(tester, server);
     await tester.tap(find.text('Outdoor lights'));
     await tester.pumpAndSettle();
@@ -87,7 +87,7 @@ void main() {
     expect(find.text('Replace fuse board'), findsOneWidget);
   });
 
-  testWidgets('plans a new job for a customer\'s site and the team', (tester) async {
+  appTest('plans a new job for a customer\'s site and the team', (tester) async {
     await pumpSignedIn(tester, server);
     await tester.tap(find.text('New job'));
     await tester.pumpAndSettle();
@@ -124,7 +124,7 @@ void main() {
     expect(find.text('Install wallbox'), findsOneWidget);
   });
 
-  testWidgets('edits a job and shows what the server rejected', (tester) async {
+  appTest('edits a job and shows what the server rejected', (tester) async {
     await pumpSignedIn(tester, server);
     await tester.tap(find.text('Outdoor lights'));
     await tester.pumpAndSettle();
@@ -149,7 +149,7 @@ void main() {
     expect(find.text('Garden lights'), findsWidgets);
   });
 
-  testWidgets('says when the jobs can not be loaded, and tries again', (tester) async {
+  appTest('says when the jobs can not be loaded, and tries again', (tester) async {
     server.answers['GET /api/jobs'] = FakeServer.serverError();
     await pumpSignedIn(tester, server);
 

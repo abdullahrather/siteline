@@ -14,7 +14,7 @@ void main() {
 
   setUp(() => server = FakeServer());
 
-  testWidgets('lists customers with their sites and searches them', (tester) async {
+  appTest('lists customers with their sites and searches them', (tester) async {
     await openCustomers(tester, server);
 
     expect(find.text('Greta Wolf'), findsOneWidget);
@@ -33,7 +33,7 @@ void main() {
     expect(find.text('No customers match.'), findsOneWidget);
   });
 
-  testWidgets('loads more customers a page at a time', (tester) async {
+  appTest('loads more customers a page at a time', (tester) async {
     server.customersPerPage = 1;
     await openCustomers(tester, server);
 
@@ -46,7 +46,7 @@ void main() {
     expect(find.text('Load more'), findsNothing);
   });
 
-  testWidgets('adds a customer, then opens it', (tester) async {
+  appTest('adds a customer, then opens it', (tester) async {
     await openCustomers(tester, server);
     await tester.tap(find.text('New customer'));
     await tester.pumpAndSettle();
@@ -67,7 +67,7 @@ void main() {
     expect(find.text('No sites yet.'), findsOneWidget);
   });
 
-  testWidgets('adds, edits and deletes sites', (tester) async {
+  appTest('adds, edits and deletes sites', (tester) async {
     await openCustomers(tester, server);
     await tester.tap(find.text('Greta Wolf'));
     await tester.pumpAndSettle();
@@ -103,7 +103,7 @@ void main() {
     expect(find.text('Gartenweg 3'), findsNothing);
   });
 
-  testWidgets('explains why a site or customer with jobs stays', (tester) async {
+  appTest('explains why a site or customer with jobs stays', (tester) async {
     await openCustomers(tester, server);
     await tester.tap(find.text('Greta Wolf'));
     await tester.pumpAndSettle();
@@ -122,7 +122,7 @@ void main() {
     expect(find.text("This customer has jobs, so it can't be deleted."), findsOneWidget);
   });
 
-  testWidgets('edits a customer', (tester) async {
+  appTest('edits a customer', (tester) async {
     await openCustomers(tester, server);
     await tester.tap(find.text('Greta Wolf'));
     await tester.pumpAndSettle();

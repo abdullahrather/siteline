@@ -1,8 +1,11 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:siteline_api/api.dart' as sl;
 
 import '../api/api.dart';
 import '../config.dart';
+import '../local/database.dart';
 import 'token_store.dart';
 
 final apiProvider = Provider<Api>((ref) => Api(baseUrl: apiBaseUrl));
@@ -26,7 +29,8 @@ class AuthController extends AsyncNotifier<Session?> {
   Api get _api => ref.read(apiProvider);
   TokenStore get _tokens => ref.read(tokenStoreProvider);
 
-  /// Restores the saved session. A token the server no longer accepts is thrown away.
+  /// Restores the saved session. A token the server no longer accepts is thrown away; without
+  /// a connection the app carries on as the person saved last time, with the jobs on the device.
   @override
   Future<Session?> build() async {
     final token = await _tokens.read();
@@ -34,10 +38,15 @@ class AuthController extends AsyncNotifier<Session?> {
     _api.token = token;
     try {
       final me = await Api.call(_api.auth.authMe);
+      await _tokens.writeUser(jsonEncode(me.user.toJson()));
       return Session(token: token, user: me.user);
     } on ApiException catch (error) {
+      final saved = await _tokens.readUser();
+      if (error.failure != ApiFailure.unauthorized && saved != null) {
+        return Session(token: token, user: Me.fromJson(jsonDecode(saved))!);
+      }
       _api.token = null;
-      if (error.failure == ApiFailure.unauthorized) await _tokens.clear();
+      if (error.failure == ApiFailure.unauthorized) await signOutLocally();
       return null;
     }
   }
@@ -62,19 +71,27 @@ class AuthController extends AsyncNotifier<Session?> {
       rethrow;
     }
     await _tokens.write(result.token);
+    await _tokens.writeUser(jsonEncode(result.user.toJson()));
     _api.token = result.token;
     state = AsyncData(Session(token: result.token, user: result.user));
   }
 
-  /// Signs out this device. The local token goes even if the server can't be reached.
+  /// Signs out this device. The token and the jobs kept offline go even if the server can't
+  /// be reached; so do changes not sent yet, which is why the app asks first.
   Future<void> signOut() async {
     state = const AsyncData(null);
-    await _tokens.clear();
+    await signOutLocally();
     try {
       await Api.send(_api.auth.authLogout);
     } on ApiException {
       // Signed out here. Without the server, its copy of the token stays valid until revoked.
     }
     _api.token = null;
+  }
+
+  /// Forgets the token, the profile and everything kept offline on this device.
+  Future<void> signOutLocally() async {
+    await _tokens.clear();
+    await ref.read(databaseProvider).clear();
   }
 }

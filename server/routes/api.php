@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CustomerController;
+use App\Http\Controllers\Api\JobStatusController;
 use App\Http\Controllers\Api\SiteController;
+use App\Http\Controllers\Api\SyncController;
 use App\Http\Controllers\Api\TeamController;
 use App\Http\Controllers\Api\WorkOrderController;
 use Illuminate\Support\Facades\Route;
@@ -20,4 +22,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('sites', SiteController::class)->only(['update', 'destroy']);
 
     Route::apiResource('jobs', WorkOrderController::class)->parameters(['jobs' => 'job']);
+    Route::post('/jobs/{job}/status', JobStatusController::class);
+    Route::get('/sync', SyncController::class);
 });

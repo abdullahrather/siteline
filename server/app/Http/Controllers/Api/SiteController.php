@@ -29,6 +29,7 @@ class SiteController extends Controller
         Gate::authorize('update', $site);
 
         $site->update($request->validated());
+        $site->workOrders()->touch(); // Their jobs carry the address, so devices fetch them again.
 
         return new SiteResource($site);
     }

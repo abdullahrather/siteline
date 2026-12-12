@@ -282,4 +282,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String weekOf(String start, String end) {
     return '$start – $end';
   }
+
+  @override
+  String get offlineBanner =>
+      'You\'re offline. These are the jobs saved on this device; your changes are sent when you\'re back online.';
+
+  @override
+  String get syncFailed => 'Couldn\'t sync with the server. Trying again shortly.';
+
+  @override
+  String get changeRejected =>
+      'A change couldn\'t be saved because the job was removed or reassigned.';
+
+  @override
+  String get startJob => 'Start job';
+
+  @override
+  String get finishJob => 'Mark as done';
+
+  @override
+  String get waitingToSend => 'Waiting to send';
+
+  @override
+  String get notSentTitle => 'Changes not sent yet';
+
+  @override
+  String get signOutAnyway => 'Sign out anyway';
+
+  @override
+  String pendingChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes waiting to be sent',
+      one: '1 change waiting to be sent',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notSentBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes haven\'t reached the server yet. If you sign out now, they\'re lost.',
+      one: '1 change hasn\'t reached the server yet. If you sign out now, it\'s lost.',
+    );
+    return '$_temp0';
+  }
 }

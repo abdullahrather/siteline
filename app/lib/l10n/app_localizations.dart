@@ -602,6 +602,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{start} – {end}'**
   String weekOf(String start, String end);
+
+  /// No description provided for @offlineBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. These are the jobs saved on this device; your changes are sent when you\'re back online.'**
+  String get offlineBanner;
+
+  /// No description provided for @syncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sync with the server. Trying again shortly.'**
+  String get syncFailed;
+
+  /// No description provided for @changeRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'A change couldn\'t be saved because the job was removed or reassigned.'**
+  String get changeRejected;
+
+  /// No description provided for @startJob.
+  ///
+  /// In en, this message translates to:
+  /// **'Start job'**
+  String get startJob;
+
+  /// No description provided for @finishJob.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as done'**
+  String get finishJob;
+
+  /// No description provided for @waitingToSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to send'**
+  String get waitingToSend;
+
+  /// No description provided for @notSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes not sent yet'**
+  String get notSentTitle;
+
+  /// No description provided for @signOutAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out anyway'**
+  String get signOutAnyway;
+
+  /// No description provided for @pendingChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change waiting to be sent} other{{count} changes waiting to be sent}}'**
+  String pendingChanges(int count);
+
+  /// No description provided for @notSentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change hasn\'t reached the server yet. If you sign out now, it\'s lost.} other{{count} changes haven\'t reached the server yet. If you sign out now, they\'re lost.}}'**
+  String notSentBody(int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

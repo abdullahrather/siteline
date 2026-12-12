@@ -56,6 +56,8 @@ class Api {
   late final sites = sl.SiteApi(client);
   late final jobs = sl.WorkOrderApi(client);
   late final team = sl.TeamApi(client);
+  late final jobStatus = sl.JobStatusApi(client);
+  late final sync = sl.SyncApi(client);
 
   /// Runs [request] and returns its result. Failures become an [ApiException].
   static Future<T> call<T extends Object>(Future<T?> Function() request) async {

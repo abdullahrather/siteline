@@ -7,6 +7,8 @@ import '../api/api.dart';
 import '../auth/auth_controller.dart';
 import '../data/providers.dart';
 import '../l10n/app_localizations.dart';
+import '../local/database.dart';
+import '../local/sync.dart';
 import '../widgets/async_view.dart';
 import '../widgets/messages.dart';
 import '../widgets/shell.dart';
@@ -30,7 +32,20 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
     final t = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toString();
     final managesWork = ref.watch(authProvider).value?.managesWork ?? false;
-    final jobs = ref.watch(weekJobsProvider(_monday));
+    // The office works online; workers from the device, which syncs in the background.
+    final jobs = managesWork
+        ? ref.watch(weekJobsProvider(_monday))
+        : ref.watch(localWeekJobsProvider(_monday));
+    final sync = managesWork ? null : ref.watch(syncProvider);
+    final pending = managesWork ? const <String>[] : ref.watch(pendingJobIdsProvider).value ?? [];
+    Future<void> refresh() => managesWork
+        ? ref.refresh(weekJobsProvider(_monday).future)
+        : ref.read(syncProvider.notifier).sync();
+    if (!managesWork) {
+      ref.listen(syncProvider.select((state) => state.rejected), (before, after) {
+        if (after > (before ?? 0)) showMessage(context, t.changeRejected);
+      });
+    }
     final sunday = DateTime(_monday.year, _monday.month, _monday.day + 6);
     final thisWeek = weekStart(ref.read(clockProvider)());
 
@@ -82,16 +97,21 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
               ),
             ),
             const Divider(height: 1),
+            if (sync != null) SyncBanner(sync: sync, pending: pending.length),
             Expanded(
               child: AsyncView(
                 value: jobs,
                 onRetry: () => ref.invalidate(weekJobsProvider(_monday)),
-                builder: (jobs) => jobs.isEmpty
-                    ? Center(child: Text(t.noJobsThisWeek))
-                    : RefreshIndicator(
-                        onRefresh: () => ref.refresh(weekJobsProvider(_monday).future),
-                        child: _JobList(jobs: jobs, showAssignees: managesWork),
-                      ),
+                builder: (jobs) => switch (jobs) {
+                  // A worker's first sync on this device is still on its way.
+                  [] when sync?.lastSynced == null && sync?.status == SyncStatus.syncing =>
+                    const Center(child: CircularProgressIndicator()),
+                  [] => Center(child: Text(t.noJobsThisWeek)),
+                  _ => RefreshIndicator(
+                    onRefresh: refresh,
+                    child: _JobList(jobs: jobs, showAssignees: managesWork, pending: pending),
+                  ),
+                },
               ),
             ),
           ],
@@ -102,10 +122,11 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
 }
 
 class _JobList extends StatelessWidget {
-  const _JobList({required this.jobs, required this.showAssignees});
+  const _JobList({required this.jobs, required this.showAssignees, required this.pending});
 
   final List<Job> jobs;
   final bool showAssignees;
+  final List<String> pending;
 
   @override
   Widget build(BuildContext context) {
@@ -128,7 +149,8 @@ class _JobList extends StatelessWidget {
                   ?.copyWith(color: Theme.of(context).colorScheme.primary),
             ),
           ),
-          for (final job in jobs) JobTile(job: job, showAssignees: showAssignees),
+          for (final job in jobs)
+            JobTile(job: job, showAssignees: showAssignees, waiting: pending.contains(job.id)),
         ],
       ],
     );
@@ -136,10 +158,13 @@ class _JobList extends StatelessWidget {
 }
 
 class JobTile extends StatelessWidget {
-  const JobTile({super.key, required this.job, required this.showAssignees});
+  const JobTile({super.key, required this.job, required this.showAssignees, this.waiting = false});
 
   final Job job;
   final bool showAssignees;
+
+  /// A change to this job is still waiting to be sent.
+  final bool waiting;
 
   @override
   Widget build(BuildContext context) {
@@ -155,7 +180,17 @@ class JobTile extends StatelessWidget {
       title: Text(job.title),
       subtitle: Text(showAssignees && who.isNotEmpty ? '$where\n$who' : where),
       isThreeLine: showAssignees && who.isNotEmpty,
-      trailing: StatusChip(status: job.status, label: statusLabel(t, job.status)),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (waiting)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Icon(Icons.cloud_upload_outlined, size: 18, semanticLabel: t.waitingToSend),
+            ),
+          StatusChip(status: job.status, label: statusLabel(t, job.status)),
+        ],
+      ),
       onTap: () => context.push('/jobs/${job.id}'),
     );
   }
@@ -190,6 +225,47 @@ class StatusChip extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         child: Text(label, style: TextStyle(color: foreground, fontSize: 12)),
+      ),
+    );
+  }
+}
+
+/// Tells a worker when they're offline, when syncing failed, and what's still to be sent.
+class SyncBanner extends StatelessWidget {
+  const SyncBanner({super.key, required this.sync, required this.pending});
+
+  final SyncState sync;
+  final int pending;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final message = [
+      if (sync.status == SyncStatus.offline) t.offlineBanner,
+      if (sync.status == SyncStatus.failed) t.syncFailed,
+      if (pending > 0) t.pendingChanges(pending),
+    ].join(' ');
+    if (message.isEmpty) return const SizedBox.shrink();
+
+    final colors = Theme.of(context).colorScheme;
+    return Material(
+      color: colors.secondaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        child: Row(
+          children: [
+            Icon(
+              sync.status == SyncStatus.offline
+                  ? Icons.cloud_off_outlined
+                  : Icons.sync_problem_outlined,
+              color: colors.onSecondaryContainer,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(message, style: TextStyle(color: colors.onSecondaryContainer)),
+            ),
+          ],
+        ),
       ),
     );
   }
