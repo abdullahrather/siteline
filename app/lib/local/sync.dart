@@ -42,6 +42,7 @@ class SyncController extends Notifier<SyncState> {
   AppDatabase get _db => ref.read(databaseProvider);
   Api get _api => ref.read(apiProvider);
   Future<void>? _running;
+  bool _again = false;
 
   @override
   SyncState build() {
@@ -51,8 +52,22 @@ class SyncController extends Notifier<SyncState> {
     return const SyncState(SyncStatus.idle);
   }
 
-  /// Sends waiting changes, then fetches what changed. Runs once at a time.
-  Future<void> sync() => _running ??= _sync().whenComplete(() => _running = null);
+  /// Sends waiting changes, then fetches what changed. Runs once at a time; asked again while
+  /// it runs, it goes once more afterwards, so news that came in meanwhile isn't missed.
+  Future<void> sync() {
+    if (_running case final running?) {
+      _again = true;
+      return running;
+    }
+    return _running = _syncUntilDone().whenComplete(() => _running = null);
+  }
+
+  Future<void> _syncUntilDone() async {
+    do {
+      _again = false;
+      await _sync();
+    } while (_again);
+  }
 
   /// Changes a job's status on the device now, and on the server as soon as it can be reached.
   Future<void> changeStatus(Job job, JobStatus status) =>

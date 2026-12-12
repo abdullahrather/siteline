@@ -129,5 +129,48 @@
   "nextDay": "Nächster Tag",
   "noJobsThisDay": "Keine Aufträge an diesem Tag.",
   "notOnTheMap": "Nicht auf der Karte",
-  "jobReport": "Arbeitsbericht"
+  "jobReport": "Arbeitsbericht",
+  "notifications": "Benachrichtigungen",
+  "markAllRead": "Alle als gelesen markieren",
+  "noNotifications": "Nichts Neues.",
+  "noticeAssigned": "Dir zugeteilt: {job}",
+  "@noticeAssigned": {
+    "placeholders": {
+      "job": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeUnassigned": "Dir nicht mehr zugeteilt: {job}",
+  "@noticeUnassigned": {
+    "placeholders": {
+      "job": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeCancelled": "Abgesagt: {job}",
+  "@noticeCancelled": {
+    "placeholders": {
+      "job": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeFinished": "Erledigt: {job}",
+  "@noticeFinished": {
+    "placeholders": {
+      "job": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeStarts": "Beginnt {when}",
+  "@noticeStarts": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  }
 }

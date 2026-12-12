@@ -866,6 +866,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Job report'**
   String get jobReport;
+
+  /// No description provided for @notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// No description provided for @markAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all read'**
+  String get markAllRead;
+
+  /// No description provided for @noNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing new.'**
+  String get noNotifications;
+
+  /// No description provided for @noticeAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned to you: {job}'**
+  String noticeAssigned(String job);
+
+  /// No description provided for @noticeUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer assigned to you: {job}'**
+  String noticeUnassigned(String job);
+
+  /// No description provided for @noticeCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled: {job}'**
+  String noticeCancelled(String job);
+
+  /// No description provided for @noticeFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished: {job}'**
+  String noticeFinished(String job);
+
+  /// No description provided for @noticeStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {when}'**
+  String noticeStarts(String when);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -8,6 +8,7 @@ use App\Http\Requests\WorkOrderRequest;
 use App\Http\Resources\WorkOrderResource;
 use App\Models\User;
 use App\Models\WorkOrder;
+use App\Services\JobNotifier;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -51,7 +52,7 @@ class WorkOrderController extends Controller
         return WorkOrderResource::collection($jobs);
     }
 
-    public function store(WorkOrderRequest $request, #[CurrentUser] User $user): JsonResponse
+    public function store(WorkOrderRequest $request, #[CurrentUser] User $user, JobNotifier $notifier): JsonResponse
     {
         Gate::authorize('create', WorkOrder::class);
 
@@ -67,6 +68,7 @@ class WorkOrderController extends Controller
 
             return $job;
         });
+        $notifier->assignmentsChanged($job, ['attached' => $request->array('assignee_ids')], $user);
 
         return (new WorkOrderResource($job->load(WorkOrder::DETAILS)))->response()->setStatusCode(201);
     }
@@ -78,21 +80,28 @@ class WorkOrderController extends Controller
         return new WorkOrderResource($job->load(WorkOrder::DETAILS));
     }
 
-    public function update(WorkOrderRequest $request, WorkOrder $job): WorkOrderResource
+    public function update(WorkOrderRequest $request, WorkOrder $job, #[CurrentUser] User $user, JobNotifier $notifier): WorkOrderResource
     {
         Gate::authorize('update', $job);
 
-        DB::transaction(function () use ($request, $job) {
+        [$assignments, $statusChanged] = DB::transaction(function () use ($request, $job) {
             $job->fill($request->jobFields());
             $job->customer_id = $request->string('customer_id')->value();
             $job->site_id = $request->string('site_id')->value();
             $job->save();
-            $job->assignees()->sync($request->array('assignee_ids'));
+            $statusChanged = $job->wasChanged('status');
+            $assignments = $job->assignees()->sync($request->array('assignee_ids'));
             if ($request->has('checklist')) {
                 $job->replaceChecklist($request->checklist());
             }
             $job->touch(); // A change of assignees alone is a change to sync too.
+
+            return [$assignments, $statusChanged];
         });
+        $notifier->assignmentsChanged($job, $assignments, $user);
+        if ($statusChanged) {
+            $notifier->statusChanged($job, $user);
+        }
 
         return new WorkOrderResource($job->load(WorkOrder::DETAILS));
     }

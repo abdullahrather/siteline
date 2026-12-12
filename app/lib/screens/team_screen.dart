@@ -6,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import '../widgets/async_view.dart';
 import '../widgets/messages.dart';
 import '../widgets/shell.dart';
+import 'notifications_screen.dart';
 
 /// Everyone in the company and their role.
 class TeamScreen extends ConsumerWidget {
@@ -15,7 +16,7 @@ class TeamScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(t.team), actions: const [AccountButton()]),
+      appBar: AppBar(title: Text(t.team), actions: const [NotificationsButton(), AccountButton()]),
       body: AsyncView(
         value: ref.watch(teamProvider),
         onRetry: () => ref.invalidate(teamProvider),

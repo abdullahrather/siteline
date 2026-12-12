@@ -4,7 +4,7 @@ Siteline is a job-site app for trade and field-service businesses. The office pl
 
 It's one Flutter codebase for Android, iOS, web, Windows, macOS and Linux, with a Laravel API behind it.
 
-> Early development. What works today: signing in on every platform, planning jobs for customers and their sites, and each worker's own job list with checklists, time tracking, photos and the customer's signature, which works offline, a map of the day's jobs and a PDF job report, in English and German.
+> Early development. What works today: signing in on every platform, planning jobs for customers and their sites, and each worker's own job list with checklists, time tracking, photos and the customer's signature, which works offline, a map of the day's jobs, a PDF job report, and live updates with in-app notifications, in English and German.
 
 ## Features
 
@@ -16,6 +16,8 @@ It's one Flutter codebase for Android, iOS, web, Windows, macOS and Linux, with 
 - **Customer's signature.** The customer writes their name and signs on the screen when the work is done.
 - **Map of the day.** The day's jobs as numbered pins on an OpenStreetMap map, in the order they start, with the list below. Sites are found on the map from their address.
 - **Job report.** A PDF of the job for the customer: the details, the checklist, the time, the photos and the signature, in the app's language. Share it from a phone, download it on the web, or save it on a desktop.
+- **Live updates.** The office's screens show changes as they happen, without reloading, and a worker's device fetches a job as soon as it's assigned or changed. Runs on Laravel Reverb, a WebSocket server that comes with the server.
+- **Notifications.** A bell with the number of unread notifications. Workers hear when they're put on or taken off a job and when a job of theirs is cancelled; the office hears when a job is finished. Tap one to open the job.
 - **Customers and sites.** Search customers, page through them, and keep each customer's sites (a house, a shop, a building site).
 - **Works offline.** Workers' jobs from a week ago to a month ahead are kept on the device, so they open without a connection, also after restarting the app. Starting and finishing a job, ticking off the checklist, recording time, taking photos and getting the signature work offline too; each change waits in an outbox and is sent when the connection is back. See [Offline and sync](#offline-and-sync).
 - **Roles.** Owners and the office plan the work; workers see only the jobs they're assigned to. Each company sees only its own data.
@@ -29,7 +31,7 @@ It's one Flutter codebase for Android, iOS, web, Windows, macOS and Linux, with 
 | Part | Technology |
 |---|---|
 | Apps | Flutter 3.50 (Dart), Riverpod, go_router, Drift (SQLite) for offline data, flutter_secure_storage, a client generated with OpenAPI Generator |
-| Server | Laravel 13 (PHP 8.5), PostgreSQL 18, Sanctum tokens, Scramble (OpenAPI), dompdf for PDFs |
+| Server | Laravel 13 (PHP 8.5), PostgreSQL 18, Sanctum tokens, Reverb for live updates, Scramble (OpenAPI), dompdf for PDFs |
 | Maps | flutter_map with OpenStreetMap tiles, Nominatim for addresses |
 | Quality | Pest, Larastan (max level), Pint, `flutter analyze`, `flutter test` |
 | CI | GitHub Actions: server and app checks, plus a build for all six platforms on every change |
@@ -54,7 +56,7 @@ The apps connect to `http://localhost:8100`, so they need the server from [Run i
 
 You need Docker and the [Flutter SDK](https://docs.flutter.dev/get-started/install).
 
-**Server** (answers on http://localhost:8100):
+**Server** (answers on http://localhost:8100, with live updates on port 8180):
 
 ```bash
 cp server/.env.example server/.env
@@ -88,6 +90,8 @@ flutter run --dart-define=SITELINE_API=http://192.168.1.20:8100
 ```
 
 Debug builds allow plain HTTP to a development server; release builds expect HTTPS.
+
+**Live updates:** `docker compose up` also starts Reverb on port 8180, on the same host as the API. The app asks the API where to connect (`GET /api/live`) and signs its private channels at `/api/broadcasting/auth`. If the connection drops, it connects again after a pause and catches up. Workers' devices also sync every 30 seconds, so nothing is lost while Reverb is down. The `REVERB_APP_*` values in `.env.example` are for local use; a real installation sets its own random ones.
 
 **Maps:** the app loads map tiles from `tile.openstreetmap.org`, and the server looks up new or changed site addresses with the public Nominatim server, both free under the [OpenStreetMap tile](https://operations.osmfoundation.org/policies/tiles/) and [Nominatim usage policies](https://operations.osmfoundation.org/policies/nominatim/) for light use. A busy installation runs its own Nominatim and sets `GEOCODER_URL` in `server/.env`. A site whose address isn't found stays off the map and shows "Not on the map" in the list. The seed data has its coordinates already.
 

@@ -21,6 +21,13 @@ services:
     ports:
       - '8100:8100'
 
+  # Live updates over WebSockets; the apps connect on port 8180.
+  reverb:
+    <<: *php
+    command: php artisan reverb:start --host=0.0.0.0 --port=8180
+    ports:
+      - '8180:8180'
+
   postgres:
     image: postgres:18-alpine
     environment:

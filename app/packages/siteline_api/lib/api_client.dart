@@ -225,6 +225,12 @@ class ApiClient {
           return JobStatusRequest.fromJson(value);
         case 'JobsIndex200Response':
           return JobsIndex200Response.fromJson(value);
+        case 'Live200Response':
+          return Live200Response.fromJson(value);
+        case 'NotificationIndex200Response':
+          return NotificationIndex200Response.fromJson(value);
+        case 'NotificationResource':
+          return NotificationResource.fromJson(value);
         case 'Role':
           return RoleTypeTransformer().decode(value);
         case 'SiteRequest':
