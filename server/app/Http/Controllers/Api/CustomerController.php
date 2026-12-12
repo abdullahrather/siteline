@@ -61,6 +61,7 @@ class CustomerController extends Controller
         Gate::authorize('update', $customer);
 
         $customer->update($request->validated());
+        $customer->workOrders()->touch(); // Their jobs carry the name, so devices fetch them again.
 
         return new CustomerResource($customer->load('sites'));
     }

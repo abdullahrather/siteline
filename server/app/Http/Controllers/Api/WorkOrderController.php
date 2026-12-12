@@ -85,6 +85,7 @@ class WorkOrderController extends Controller
             $job->site_id = $request->string('site_id')->value();
             $job->save();
             $job->assignees()->sync($request->array('assignee_ids'));
+            $job->touch(); // A change of assignees alone is a change to sync too.
         });
 
         return new WorkOrderResource($job->load(['customer', 'site', 'assignees']));

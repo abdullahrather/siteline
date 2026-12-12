@@ -20,6 +20,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property JobStatus $status
  * @property CarbonImmutable|null $starts_at
  * @property CarbonImmutable|null $ends_at
+ * @property CarbonImmutable|null $status_changed_at
+ * @property CarbonImmutable $updated_at
  * @property-read Customer $customer
  * @property-read Site $site
  */
@@ -35,7 +37,29 @@ class WorkOrder extends Model
             'status' => JobStatus::class,
             'starts_at' => 'immutable_datetime',
             'ends_at' => 'immutable_datetime',
+            'status_changed_at' => 'immutable_datetime',
+            'updated_at' => 'immutable_datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // A status changed in the office counts from now, unless the time it was made is given.
+        static::updating(function (self $job) {
+            if ($job->isDirty('status') && ! $job->isDirty('status_changed_at')) {
+                $job->status_changed_at = CarbonImmutable::now();
+            }
+        });
+    }
+
+    /**
+     * The jobs a device keeps offline: from a week ago to a month ahead.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeInOfflineWindow(Builder $query): void
+    {
+        $query->whereBetween('starts_at', [now()->subWeek(), now()->addMonth()]);
     }
 
     /** @return BelongsTo<Customer, $this> */
