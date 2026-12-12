@@ -1,10 +1,13 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:siteline_api/api.dart' as sl;
 
 import '../api/api.dart';
 import '../auth/auth_controller.dart';
+import '../data/providers.dart';
 import 'database.dart';
 
 enum SyncStatus { idle, syncing, offline, failed }
@@ -50,8 +53,35 @@ class SyncController extends Notifier<SyncState> {
   Future<void> sync() => _running ??= _sync().whenComplete(() => _running = null);
 
   /// Changes a job's status on the device now, and on the server as soon as it can be reached.
-  Future<void> changeStatus(Job job, JobStatus status) async {
-    await _db.changeStatus(job.id, status, DateTime.now());
+  Future<void> changeStatus(Job job, JobStatus status) =>
+      _change(job, ChangeKind.status, {'status': status.toJson()});
+
+  /// Ticks a checklist item off or back on.
+  Future<void> check(Job job, ChecklistItem item, bool done) =>
+      _change(job, ChangeKind.check, {'item_id': item.id, 'done': done});
+
+  /// Starts a timer for the signed-in person, or stops their running one.
+  Future<void> startOrStopTimer(Job job) async {
+    final me = ref.read(authProvider).value!.user;
+    final running = runningEntry(job, me.id);
+    final now = ref.read(clockProvider)();
+    final entry =
+        running ??
+        TimeEntry(
+          id: _uuid(),
+          user: sl.WorkOrderResourceAssigneesInner(id: me.id, name: me.name),
+          startedAt: now,
+          endedAt: null,
+        );
+    if (running != null) entry.endedAt = now.isBefore(running.startedAt) ? running.startedAt : now;
+    await _change(job, ChangeKind.time, entry.toJson());
+  }
+
+  Future<void> deleteTimeEntry(Job job, TimeEntry entry) =>
+      _change(job, ChangeKind.deleteTime, {'id': entry.id});
+
+  Future<void> _change(Job job, ChangeKind kind, Map<String, Object?> payload) async {
+    await _db.addChange(job.id, kind, jsonDecode(jsonEncode(payload)), DateTime.now());
     unawaited(sync());
   }
 
@@ -76,18 +106,10 @@ class SyncController extends Notifier<SyncState> {
   Future<void> _sendOutbox(bool Function() signedIn) async {
     for (final change in await _db.pendingChanges()) {
       try {
-        final result = await Api.call(
-          () => _api.jobStatus.jobStatus(
-            change.jobId,
-            sl.JobStatusRequest(
-              status: JobStatus.fromJson(change.status)!,
-              changedAt: change.changedAt,
-            ),
-          ),
-        );
+        final job = await _send(change);
         if (!signedIn()) return;
         await _db.removeChange(change.id);
-        await _db.saveJob(result.data);
+        if (job != null) await _db.saveJob(job);
       } on ApiException catch (error) {
         // Deleted, reassigned or no longer allowed: the change can't ever go through.
         if (!signedIn()) return;
@@ -95,6 +117,7 @@ class SyncController extends Notifier<SyncState> {
           ApiFailure.notFound,
           ApiFailure.forbidden,
           ApiFailure.invalid,
+          ApiFailure.conflict,
         ].contains(error.failure)) {
           await _db.removeChange(change.id);
           state = state.copyWith(rejected: state.rejected + 1);
@@ -102,6 +125,38 @@ class SyncController extends Notifier<SyncState> {
           rethrow; // Offline or a server problem: keep it and the ones after it for later.
         }
       }
+    }
+  }
+
+  /// Sends one change; returns the job as the server has it now, if it says.
+  Future<Job?> _send(OutboxData change) async {
+    final payload = jsonDecode(change.payload) as Map<String, Object?>;
+    switch (change.kind) {
+      case ChangeKind.status:
+        final request = sl.JobStatusRequest(
+          status: JobStatus.fromJson(payload['status'])!,
+          changedAt: change.changedAt,
+        );
+        return (await Api.call(() => _api.jobStatus.jobStatus(change.jobId, request))).data;
+      case ChangeKind.check:
+        final request = sl.ChecklistItemRequest(
+          done: payload['done']! as bool,
+          changedAt: change.changedAt,
+        );
+        final itemId = payload['item_id']! as String;
+        return (await Api.call(() => _api.checklist.checklistItem(itemId, request))).data;
+      case ChangeKind.time:
+        final entry = TimeEntry.fromJson(payload)!;
+        final request = sl.TimeEntriesUpdateRequest(
+          jobId: change.jobId,
+          startedAt: entry.startedAt,
+          endedAt: entry.endedAt,
+        );
+        return (await Api.call(() => _api.timeEntries.timeEntriesUpdate(entry.id, request))).data;
+      case ChangeKind.deleteTime:
+        final id = payload['id']! as String;
+        await Api.send(() => _api.timeEntries.timeEntriesDestroy(id));
+        return null;
     }
   }
 
@@ -113,4 +168,19 @@ class SyncController extends Notifier<SyncState> {
     if (!signedIn()) return;
     await _db.saveSync(jobs: result.jobs, keep: result.jobIds, cursor: result.cursor);
   }
+}
+
+/// [userId]'s timer on [job] that is still running, if any.
+TimeEntry? runningEntry(Job job, int userId) =>
+    job.timeEntries.where((entry) => entry.user.id == userId && entry.endedAt == null).firstOrNull;
+
+/// A random (version 4) UUID, so entries made offline already have their final ID.
+String _uuid() {
+  final random = Random.secure();
+  final bytes = [for (var i = 0; i < 16; i++) random.nextInt(256)];
+  bytes[6] = bytes[6] & 0x0f | 0x40;
+  bytes[8] = bytes[8] & 0x3f | 0x80;
+  final hex = [for (final byte in bytes) byte.toRadixString(16).padLeft(2, '0')].join();
+  return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-${hex.substring(12, 16)}-'
+      '${hex.substring(16, 20)}-${hex.substring(20)}';
 }

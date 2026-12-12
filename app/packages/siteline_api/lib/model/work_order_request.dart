@@ -21,6 +21,7 @@ class WorkOrderRequest {
     this.startsAt,
     this.endsAt,
     this.assigneeIds = const {},
+    this.checklist = const [],
   });
 
   String customerId;
@@ -40,6 +41,9 @@ class WorkOrderRequest {
 
   Set<int> assigneeIds;
 
+  /// Left out, the checklist stays as it is (apps from before checklists don't send it).
+  List<WorkOrderRequestChecklistInner> checklist;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is WorkOrderRequest &&
     other.customerId == customerId &&
@@ -49,7 +53,8 @@ class WorkOrderRequest {
     other.status == status &&
     other.startsAt == startsAt &&
     other.endsAt == endsAt &&
-    _deepEquality.equals(other.assigneeIds, assigneeIds);
+    _deepEquality.equals(other.assigneeIds, assigneeIds) &&
+    _deepEquality.equals(other.checklist, checklist);
 
   @override
   int get hashCode =>
@@ -61,10 +66,11 @@ class WorkOrderRequest {
     (status.hashCode) +
     (startsAt == null ? 0 : startsAt!.hashCode) +
     (endsAt == null ? 0 : endsAt!.hashCode) +
-    (assigneeIds.hashCode);
+    (assigneeIds.hashCode) +
+    (checklist.hashCode);
 
   @override
-  String toString() => 'WorkOrderRequest[customerId=$customerId, siteId=$siteId, title=$title, description=$description, status=$status, startsAt=$startsAt, endsAt=$endsAt, assigneeIds=$assigneeIds]';
+  String toString() => 'WorkOrderRequest[customerId=$customerId, siteId=$siteId, title=$title, description=$description, status=$status, startsAt=$startsAt, endsAt=$endsAt, assigneeIds=$assigneeIds, checklist=$checklist]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -88,6 +94,7 @@ class WorkOrderRequest {
       json[r'ends_at'] = null;
     }
       json[r'assignee_ids'] = this.assigneeIds.toList(growable: false);
+      json[r'checklist'] = this.checklist;
     return json;
   }
 
@@ -126,6 +133,7 @@ class WorkOrderRequest {
         assigneeIds: json[r'assignee_ids'] is Iterable
             ? (json[r'assignee_ids'] as Iterable).cast<int>().toSet()
             : const {},
+        checklist: WorkOrderRequestChecklistInner.listFromJson(json[r'checklist']),
       );
     }
     return null;

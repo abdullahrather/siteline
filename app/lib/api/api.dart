@@ -14,6 +14,9 @@ typedef Site = sl.SiteResource;
 typedef SiteInput = sl.SiteRequest;
 typedef Job = sl.WorkOrderResource;
 typedef JobInput = sl.WorkOrderRequest;
+typedef ChecklistItem = sl.WorkOrderResourceChecklistInner;
+typedef ChecklistItemInput = sl.WorkOrderRequestChecklistInner;
+typedef TimeEntry = sl.WorkOrderResourceTimeEntriesInner;
 
 /// Why a request failed, in terms the screens can explain to people.
 enum ApiFailure {
@@ -57,6 +60,8 @@ class Api {
   late final jobs = sl.WorkOrderApi(client);
   late final team = sl.TeamApi(client);
   late final jobStatus = sl.JobStatusApi(client);
+  late final checklist = sl.ChecklistItemApi(client);
+  late final timeEntries = sl.TimeEntryApi(client);
   late final sync = sl.SyncApi(client);
 
   /// Runs [request] and returns its result. Failures become an [ApiException].

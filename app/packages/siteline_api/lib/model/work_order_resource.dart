@@ -22,6 +22,8 @@ class WorkOrderResource {
     required this.customer,
     required this.site,
     this.assignees = const [],
+    this.checklist = const [],
+    this.timeEntries = const [],
   });
 
   String id;
@@ -42,6 +44,10 @@ class WorkOrderResource {
 
   List<WorkOrderResourceAssigneesInner> assignees;
 
+  List<WorkOrderResourceChecklistInner> checklist;
+
+  List<WorkOrderResourceTimeEntriesInner> timeEntries;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is WorkOrderResource &&
     other.id == id &&
@@ -52,7 +58,9 @@ class WorkOrderResource {
     other.endsAt == endsAt &&
     other.customer == customer &&
     other.site == site &&
-    _deepEquality.equals(other.assignees, assignees);
+    _deepEquality.equals(other.assignees, assignees) &&
+    _deepEquality.equals(other.checklist, checklist) &&
+    _deepEquality.equals(other.timeEntries, timeEntries);
 
   @override
   int get hashCode =>
@@ -65,10 +73,12 @@ class WorkOrderResource {
     (endsAt == null ? 0 : endsAt!.hashCode) +
     (customer.hashCode) +
     (site.hashCode) +
-    (assignees.hashCode);
+    (assignees.hashCode) +
+    (checklist.hashCode) +
+    (timeEntries.hashCode);
 
   @override
-  String toString() => 'WorkOrderResource[id=$id, title=$title, description=$description, status=$status, startsAt=$startsAt, endsAt=$endsAt, customer=$customer, site=$site, assignees=$assignees]';
+  String toString() => 'WorkOrderResource[id=$id, title=$title, description=$description, status=$status, startsAt=$startsAt, endsAt=$endsAt, customer=$customer, site=$site, assignees=$assignees, checklist=$checklist, timeEntries=$timeEntries]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -93,6 +103,8 @@ class WorkOrderResource {
       json[r'customer'] = this.customer;
       json[r'site'] = this.site;
       json[r'assignees'] = this.assignees;
+      json[r'checklist'] = this.checklist;
+      json[r'time_entries'] = this.timeEntries;
     return json;
   }
 
@@ -122,6 +134,10 @@ class WorkOrderResource {
         assert(json[r'site'] != null, 'Required key "WorkOrderResource[site]" has a null value in JSON.');
         assert(json.containsKey(r'assignees'), 'Required key "WorkOrderResource[assignees]" is missing from JSON.');
         assert(json[r'assignees'] != null, 'Required key "WorkOrderResource[assignees]" has a null value in JSON.');
+        assert(json.containsKey(r'checklist'), 'Required key "WorkOrderResource[checklist]" is missing from JSON.');
+        assert(json[r'checklist'] != null, 'Required key "WorkOrderResource[checklist]" has a null value in JSON.');
+        assert(json.containsKey(r'time_entries'), 'Required key "WorkOrderResource[time_entries]" is missing from JSON.');
+        assert(json[r'time_entries'] != null, 'Required key "WorkOrderResource[time_entries]" has a null value in JSON.');
         return true;
       }());
 
@@ -135,6 +151,8 @@ class WorkOrderResource {
         customer: WorkOrderResourceCustomer.fromJson(json[r'customer'])!,
         site: SiteResource.fromJson(json[r'site'])!,
         assignees: WorkOrderResourceAssigneesInner.listFromJson(json[r'assignees']),
+        checklist: WorkOrderResourceChecklistInner.listFromJson(json[r'checklist']),
+        timeEntries: WorkOrderResourceTimeEntriesInner.listFromJson(json[r'time_entries']),
       );
     }
     return null;
@@ -191,6 +209,8 @@ class WorkOrderResource {
     'customer',
     'site',
     'assignees',
+    'checklist',
+    'time_entries',
   };
 }
 

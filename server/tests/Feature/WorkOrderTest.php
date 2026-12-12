@@ -106,6 +106,14 @@ it('updates a job and replaces its assignees', function () {
         ->assertJsonPath('data.assignees.*.id', [$second->id]);
 });
 
+it('asks for a customer instead of failing without one', function () {
+    $office = member(Role::Office);
+
+    $this->postJson('/api/jobs', jobPayload($office->company, ['customer_id' => null]))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['customer_id', 'site_id']);
+});
+
 it('needs a site of the chosen customer', function () {
     $office = member(Role::Office);
     $otherSite = Site::factory()->for(Customer::factory()->for($office->company))->create();

@@ -140,5 +140,37 @@
         "type": "int"
       }
     }
-  }
+  },
+  "checklist": "Checklist",
+  "checklistProgress": "{done} of {total} done",
+  "@checklistProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "checklistItem": "Item",
+  "addChecklistItem": "Add item",
+  "removeChecklistItem": "Remove item",
+  "timeWorked": "Time worked",
+  "noTimeYet": "No time recorded yet.",
+  "startTimer": "Start timer",
+  "stopTimer": "Stop timer",
+  "timerRunning": "running",
+  "hoursMinutes": "{hours} h {minutes} min",
+  "@hoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteTimeEntry": "Delete time entry"
 }

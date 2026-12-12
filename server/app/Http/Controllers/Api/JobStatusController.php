@@ -41,7 +41,7 @@ class JobStatusController extends Controller
 
         return response()->json([
             'applied' => $applied,
-            'data' => new WorkOrderResource($job->load(['customer', 'site', 'assignees'])),
+            'data' => new WorkOrderResource($job->load(WorkOrder::DETAILS)),
         ]);
     }
 }

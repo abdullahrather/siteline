@@ -40,11 +40,29 @@ class LocalJobs extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-/// Status changes made on the device, waiting to be sent, oldest first.
+/// What a change made on the device does.
+enum ChangeKind {
+  /// Sets the job's status: `{"status": "done"}`.
+  status,
+
+  /// Ticks a checklist item off or back on: `{"item_id": "…", "done": true}`.
+  check,
+
+  /// Saves a time entry: `{"id": "…", "user": {"id": 1, "name": "…"}, "started_at": "…", "ended_at": null}`.
+  time,
+
+  /// Deletes a time entry: `{"id": "…"}`.
+  deleteTime,
+}
+
+/// Changes made on the device, waiting to be sent, oldest first.
 class Outbox extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get jobId => text()();
-  TextColumn get status => text()();
+  TextColumn get kind => textEnum<ChangeKind>()();
+
+  /// What changed, as JSON; its shape depends on [kind].
+  TextColumn get payload => text()();
   DateTimeColumn get changedAt => dateTime()();
 }
 
@@ -74,7 +92,26 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (m, from, to) async {
+      // Version 1 only knew status changes; keep the ones still waiting to be sent.
+      if (from < 2) {
+        await m.alterTable(
+          TableMigration(
+            outbox,
+            columnTransformer: {
+              outbox.kind: Constant(ChangeKind.status.name),
+              outbox.payload: const CustomExpression<String>("json_object('status', status)"),
+            },
+            newColumns: [outbox.kind, outbox.payload],
+          ),
+        );
+      }
+    },
+  );
 
   static const _cursor = 'cursor';
 
@@ -99,14 +136,23 @@ class AppDatabase extends _$AppDatabase {
   Future<List<OutboxData>> pendingChanges() =>
       (select(outbox)..orderBy([(change) => OrderingTerm(expression: change.id)])).get();
 
-  /// Records a status change made on the device and shows it straight away.
-  Future<void> changeStatus(String jobId, JobStatus status, DateTime changedAt) =>
-      transaction(() async {
-        await into(outbox).insert(
-          OutboxCompanion.insert(jobId: jobId, status: status.toJson(), changedAt: changedAt),
-        );
-        await _applyPending(jobId);
-      });
+  /// Records a change made on the device and shows it straight away.
+  Future<void> addChange(
+    String jobId,
+    ChangeKind kind,
+    Map<String, Object?> payload,
+    DateTime changedAt,
+  ) => transaction(() async {
+    await into(outbox).insert(
+      OutboxCompanion.insert(
+        jobId: jobId,
+        kind: kind,
+        payload: jsonEncode(payload),
+        changedAt: changedAt,
+      ),
+    );
+    await _applyPending(jobId);
+  });
 
   Future<void> removeChange(int id) =>
       (delete(outbox)..where((change) => change.id.equals(id))).go();
@@ -141,17 +187,39 @@ class AppDatabase extends _$AppDatabase {
     }
   });
 
-  /// Shows the latest change waiting to be sent for [jobId] in the stored job.
+  /// Shows the changes waiting to be sent for [jobId] in the stored job, oldest first.
   Future<void> _applyPending(String jobId) async {
-    final latest =
+    final changes =
         await (select(outbox)
               ..where((change) => change.jobId.equals(jobId))
-              ..orderBy([(change) => OrderingTerm.desc(change.id)])
-              ..limit(1))
-            .getSingleOrNull();
+              ..orderBy([(change) => OrderingTerm(expression: change.id)]))
+            .get();
     final row = await (select(localJobs)..where((job) => job.id.equals(jobId))).getSingleOrNull();
-    if (latest == null || row == null) return;
-    final job = _job(row)..status = JobStatus.fromJson(latest.status)!;
+    if (changes.isEmpty || row == null) return;
+    final job = _job(row);
+    for (final change in changes) {
+      final payload = jsonDecode(change.payload) as Map<String, Object?>;
+      switch (change.kind) {
+        case ChangeKind.status:
+          job.status = JobStatus.fromJson(payload['status'])!;
+        case ChangeKind.check:
+          for (final item in job.checklist.where((item) => item.id == payload['item_id'])) {
+            item.done = payload['done']! as bool;
+          }
+        case ChangeKind.time:
+          final entry = TimeEntry.fromJson(payload)!;
+          job.timeEntries = [
+            for (final other in job.timeEntries)
+              if (other.id != entry.id) other,
+            entry,
+          ]..sort((a, b) => a.startedAt.compareTo(b.startedAt));
+        case ChangeKind.deleteTime:
+          job.timeEntries = [
+            for (final entry in job.timeEntries)
+              if (entry.id != payload['id']) entry,
+          ];
+      }
+    }
     await into(localJobs).insertOnConflictUpdate(_row(job));
   }
 

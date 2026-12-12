@@ -71,6 +71,7 @@ class FakeServer {
       site: 'site-shop',
       start: DateTime(2026, 12, 14, 8),
       assignees: [3],
+      checklist: ['Switch off mains', 'Fit new board'],
     );
     addJob('job-lights', 'Outdoor lights', site: 'site-flat', start: DateTime(2026, 12, 16, 13));
     addJob(
@@ -127,6 +128,7 @@ class FakeServer {
     required String site,
     required DateTime start,
     List<int> assignees = const [],
+    List<String> checklist = const [],
   }) {
     final place = sites.firstWhere((each) => each['id'] == site);
     final customer = customers.firstWhere((each) => each['id'] == place['customer_id']);
@@ -143,6 +145,11 @@ class FakeServer {
         for (final person in team)
           if (assignees.contains(person['id'])) {'id': person['id'], 'name': person['name']},
       ],
+      'checklist': [
+        for (final (index, label) in checklist.indexed)
+          {'id': '$id-item-${index + 1}', 'label': label, 'done': false},
+      ],
+      'time_entries': <Object>[],
     });
   }
 
@@ -182,6 +189,9 @@ class FakeServer {
       ('PUT', ['jobs', final id]) => _saveJob(body, id: id),
       ('DELETE', ['jobs', final id]) => _delete(jobs, id),
       ('POST', ['jobs', final id, 'status']) => _status(id, body, user),
+      ('POST', ['checklist-items', final id, 'check']) => _check(id, body, user),
+      ('PUT', ['time-entries', final id]) => _saveTime(id, body, user),
+      ('DELETE', ['time-entries', final id]) => _deleteTime(id),
       ('GET', ['sync']) => _sync(user),
       ('GET', ['customers']) => _customers(request.url.queryParameters),
       ('GET', ['customers', final id]) => _customer(id),
@@ -243,6 +253,38 @@ class FakeServer {
     if (job == null || !_visibleTo(job, user)) return _json({'message': 'Not found.'}, 404);
     if (acceptStatusChanges) job['status'] = body['status'];
     return _json({'applied': acceptStatusChanges, 'data': job});
+  }
+
+  http.Response _check(String id, Map<String, dynamic> body, Map<String, Object?> user) {
+    final job = jobs
+        .where((each) => (each['checklist']! as List).any((item) => (item as Map)['id'] == id))
+        .firstOrNull;
+    if (job == null || !_visibleTo(job, user)) return _json({'message': 'Not found.'}, 404);
+    final item = (job['checklist']! as List).cast<Map>().firstWhere((item) => item['id'] == id);
+    item['done'] = body['done'];
+    return _json({'applied': true, 'data': job});
+  }
+
+  http.Response _saveTime(String id, Map<String, dynamic> body, Map<String, Object?> user) {
+    final job = jobs.where((each) => each['id'] == body['job_id']).firstOrNull;
+    if (job == null || !_visibleTo(job, user)) return _json({'message': 'Not found.'}, 404);
+    final entries = (job['time_entries']! as List).cast<Map>()
+      ..removeWhere((entry) => entry['id'] == id)
+      ..add({
+        'id': id,
+        'user': {'id': user['id'], 'name': user['name']},
+        'started_at': body['started_at'],
+        'ended_at': body['ended_at'],
+      });
+    job['time_entries'] = entries;
+    return _json({'data': job});
+  }
+
+  http.Response _deleteTime(String id) {
+    for (final job in jobs) {
+      (job['time_entries']! as List).removeWhere((entry) => (entry as Map)['id'] == id);
+    }
+    return http.Response('', 204);
   }
 
   http.Response _jobs(Map<String, String> query, Map<String, Object?> user) {
@@ -320,6 +362,11 @@ class FakeServer {
     final customer = customers.firstWhere((each) => each['id'] == body['customer_id']);
     final assigneeIds = (body['assignee_ids'] as List).cast<int>();
     id ??= 'job-${jobs.length + 1}';
+    final before = jobs.where((each) => each['id'] == id).firstOrNull;
+    final ticked = {
+      for (final item in (before?['checklist'] as List? ?? []).cast<Map>())
+        item['id']: item['done'],
+    };
     jobs.removeWhere((each) => each['id'] == id);
     final job = {
       'id': id,
@@ -334,6 +381,15 @@ class FakeServer {
         for (final person in team)
           if (assigneeIds.contains(person['id'])) {'id': person['id'], 'name': person['name']},
       ],
+      'checklist': [
+        for (final (index, item) in (body['checklist'] as List).cast<Map>().indexed)
+          {
+            'id': item['id'] ?? '$id-new-${index + 1}',
+            'label': item['label'],
+            'done': ticked[item['id']] ?? false,
+          },
+      ],
+      'time_entries': before?['time_entries'] ?? <Object>[],
     };
     jobs.add(job);
     return _json({'data': job}, 201);

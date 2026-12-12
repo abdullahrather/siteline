@@ -68,6 +68,11 @@ class _JobFormState extends ConsumerState<_JobForm> {
   late DateTime _start;
   late DateTime _end;
   late final Set<int> _assignees = {...?widget.job?.assignees.map((person) => person.id)};
+  // Items keep their ID, so ticks made on site stay with them.
+  late final List<({String? id, TextEditingController label})> _checklist = [
+    for (final item in widget.job?.checklist ?? <ChecklistItem>[])
+      (id: item.id, label: TextEditingController(text: item.label)),
+  ];
   final _errors = <String, String>{}; // Updated in place: the validators read it.
   bool _busy = false;
 
@@ -83,6 +88,9 @@ class _JobFormState extends ConsumerState<_JobForm> {
   void dispose() {
     _title.dispose();
     _description.dispose();
+    for (final item in _checklist) {
+      item.label.dispose();
+    }
     super.dispose();
   }
 
@@ -138,6 +146,11 @@ class _JobFormState extends ConsumerState<_JobForm> {
       startsAt: _start,
       endsAt: _end,
       assigneeIds: _assignees,
+      checklist: [
+        for (final item in _checklist)
+          if (item.label.text.trim().isNotEmpty)
+            ChecklistItemInput(id: item.id, label: item.label.text.trim()),
+      ],
     );
     final jobs = ref.read(apiProvider).jobs;
     setState(() => _busy = true);
@@ -173,100 +186,140 @@ class _JobFormState extends ConsumerState<_JobForm> {
       key: _form,
       child: Readable(
         maxWidth: 640,
-        child: ListView(
+        // Not a ListView: fields scrolled far out of view would be dropped, with their errors.
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
-          children: [
-            TextFormField(
-              controller: _title,
-              decoration: InputDecoration(labelText: t.title),
-              validator: serverChecked(
-                _errors,
-                'title',
-                (value) => (value ?? '').trim().isEmpty ? t.titleRequired : null,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextFormField(
+                controller: _title,
+                decoration: InputDecoration(labelText: t.title),
+                validator: serverChecked(
+                  _errors,
+                  'title',
+                  (value) => (value ?? '').trim().isEmpty ? t.titleRequired : null,
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.person_outline),
-              title: Text(_customer?.name ?? t.chooseCustomer),
-              subtitle: _errors['customer_id'] == null
-                  ? Text(t.customer)
-                  : Text(_errors['customer_id']!, style: error),
-              trailing: const Icon(Icons.search),
-              onTap: _chooseCustomer,
-            ),
-            if (_customer case final customer?)
-              _SitePicker(
-                customerId: customer.id,
-                siteId: _siteId,
-                error: _errors['site_id'],
-                onChanged: (id) => setState(() => _siteId = id),
+              const SizedBox(height: 16),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.person_outline),
+                title: Text(_customer?.name ?? t.chooseCustomer),
+                subtitle: _errors['customer_id'] == null
+                    ? Text(t.customer)
+                    : Text(_errors['customer_id']!, style: error),
+                trailing: const Icon(Icons.search),
+                onTap: _chooseCustomer,
               ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<JobStatus>(
-              initialValue: _status,
-              decoration: InputDecoration(labelText: t.status),
-              items: [
-                for (final status in JobStatus.values)
-                  DropdownMenuItem(value: status, child: Text(statusLabel(t, status))),
-              ],
-              onChanged: (status) => setState(() => _status = status!),
-            ),
-            const SizedBox(height: 8),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.play_arrow_outlined),
-              title: Text(format.format(_start)),
-              subtitle: Text(t.starts),
-              onTap: () async {
-                final picked = await _pick(_start);
-                if (picked == null) return;
-                setState(() {
-                  _end = picked.add(_end.difference(_start));
-                  _start = picked;
-                });
-              },
-            ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.stop_outlined),
-              title: Text(format.format(_end)),
-              subtitle: _errors['ends_at'] == null
-                  ? Text(t.ends)
-                  : Text(_errors['ends_at']!, style: error),
-              onTap: () async {
-                final picked = await _pick(_end);
-                if (picked != null) setState(() => _end = picked);
-              },
-            ),
-            const SizedBox(height: 8),
-            Text(t.assignees, style: Theme.of(context).textTheme.titleSmall),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final member in widget.team)
-                  FilterChip(
-                    label: Text(member.name),
-                    selected: _assignees.contains(member.id),
-                    onSelected: (on) => setState(
-                      () => on ? _assignees.add(member.id) : _assignees.remove(member.id),
+              if (_customer case final customer?)
+                _SitePicker(
+                  customerId: customer.id,
+                  siteId: _siteId,
+                  error: _errors['site_id'],
+                  onChanged: (id) => setState(() => _siteId = id),
+                ),
+              const SizedBox(height: 16),
+              DropdownButtonFormField<JobStatus>(
+                initialValue: _status,
+                decoration: InputDecoration(labelText: t.status),
+                items: [
+                  for (final status in JobStatus.values)
+                    DropdownMenuItem(value: status, child: Text(statusLabel(t, status))),
+                ],
+                onChanged: (status) => setState(() => _status = status!),
+              ),
+              const SizedBox(height: 8),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.play_arrow_outlined),
+                title: Text(format.format(_start)),
+                subtitle: Text(t.starts),
+                onTap: () async {
+                  final picked = await _pick(_start);
+                  if (picked == null) return;
+                  setState(() {
+                    _end = picked.add(_end.difference(_start));
+                    _start = picked;
+                  });
+                },
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.stop_outlined),
+                title: Text(format.format(_end)),
+                subtitle: _errors['ends_at'] == null
+                    ? Text(t.ends)
+                    : Text(_errors['ends_at']!, style: error),
+                onTap: () async {
+                  final picked = await _pick(_end);
+                  if (picked != null) setState(() => _end = picked);
+                },
+              ),
+              const SizedBox(height: 8),
+              Text(t.assignees, style: Theme.of(context).textTheme.titleSmall),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final member in widget.team)
+                    FilterChip(
+                      label: Text(member.name),
+                      selected: _assignees.contains(member.id),
+                      onSelected: (on) => setState(
+                        () => on ? _assignees.add(member.id) : _assignees.remove(member.id),
+                      ),
                     ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _description,
-              decoration: InputDecoration(labelText: t.description, alignLabelWithHint: true),
-              minLines: 3,
-              maxLines: 8,
-            ),
-            const SizedBox(height: 24),
-            FilledButton(onPressed: _busy ? null : _save, child: Text(t.save)),
-          ],
+                ],
+              ),
+              const SizedBox(height: 16),
+              Text(t.checklist, style: Theme.of(context).textTheme.titleSmall),
+              for (final (index, item) in _checklist.indexed)
+                Row(
+                  key: ObjectKey(item),
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: item.label,
+                        maxLength: 255,
+                        decoration: InputDecoration(
+                          labelText: '${t.checklistItem} ${index + 1}',
+                          counterText: '',
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: t.removeChecklistItem,
+                      icon: const Icon(Icons.close),
+                      onPressed: () {
+                        setState(() => _checklist.remove(item));
+                        // The field still uses it until the next frame is built.
+                        WidgetsBinding.instance.addPostFrameCallback((_) => item.label.dispose());
+                      },
+                    ),
+                  ],
+                ),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  onPressed: () =>
+                      setState(() => _checklist.add((id: null, label: TextEditingController()))),
+                  icon: const Icon(Icons.add),
+                  label: Text(t.addChecklistItem),
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _description,
+                decoration: InputDecoration(labelText: t.description, alignLabelWithHint: true),
+                minLines: 3,
+                maxLines: 8,
+              ),
+              const SizedBox(height: 24),
+              FilledButton(onPressed: _busy ? null : _save, child: Text(t.save)),
+            ],
+          ),
         ),
       ),
     );

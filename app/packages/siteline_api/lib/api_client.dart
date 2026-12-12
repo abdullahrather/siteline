@@ -193,6 +193,10 @@ class ApiClient {
           return AuthLoginRequest.fromJson(value);
         case 'AuthMe200Response':
           return AuthMe200Response.fromJson(value);
+        case 'ChecklistItem200Response':
+          return ChecklistItem200Response.fromJson(value);
+        case 'ChecklistItemRequest':
+          return ChecklistItemRequest.fromJson(value);
         case 'CompanyResource':
           return CompanyResource.fromJson(value);
         case 'CustomerRequest':
@@ -215,14 +219,10 @@ class ApiClient {
           return InlineObject.fromJson(value);
         case 'JobStatus':
           return JobStatusTypeTransformer().decode(value);
-        case 'JobStatus200Response':
-          return JobStatus200Response.fromJson(value);
         case 'JobStatusRequest':
           return JobStatusRequest.fromJson(value);
         case 'JobsIndex200Response':
           return JobsIndex200Response.fromJson(value);
-        case 'JobsStore201Response':
-          return JobsStore201Response.fromJson(value);
         case 'Role':
           return RoleTypeTransformer().decode(value);
         case 'SiteRequest':
@@ -235,16 +235,26 @@ class ApiClient {
           return Sync200Response.fromJson(value);
         case 'TeamIndex200Response':
           return TeamIndex200Response.fromJson(value);
+        case 'TimeEntriesUpdate200Response':
+          return TimeEntriesUpdate200Response.fromJson(value);
+        case 'TimeEntriesUpdateRequest':
+          return TimeEntriesUpdateRequest.fromJson(value);
         case 'UserResource':
           return UserResource.fromJson(value);
         case 'WorkOrderRequest':
           return WorkOrderRequest.fromJson(value);
+        case 'WorkOrderRequestChecklistInner':
+          return WorkOrderRequestChecklistInner.fromJson(value);
         case 'WorkOrderResource':
           return WorkOrderResource.fromJson(value);
         case 'WorkOrderResourceAssigneesInner':
           return WorkOrderResourceAssigneesInner.fromJson(value);
+        case 'WorkOrderResourceChecklistInner':
+          return WorkOrderResourceChecklistInner.fromJson(value);
         case 'WorkOrderResourceCustomer':
           return WorkOrderResourceCustomer.fromJson(value);
+        case 'WorkOrderResourceTimeEntriesInner':
+          return WorkOrderResourceTimeEntriesInner.fromJson(value);
         default:
           dynamic match;
           if (value is List && (match = _regList.firstMatch(targetType)?.group(1)) != null) {

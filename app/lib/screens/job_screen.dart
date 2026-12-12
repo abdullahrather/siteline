@@ -71,7 +71,7 @@ class JobScreen extends ConsumerWidget {
         value: job,
         onRetry: () => ref.invalidate(managesWork ? jobProvider(id) : localJobProvider(id)),
         builder: (job) => Readable(
-          child: _Details(job: job, linkCustomer: managesWork, waiting: waiting),
+          child: _Details(job: job, worker: !managesWork, waiting: waiting),
         ),
       ),
       bottomNavigationBar: switch (job.value) {
@@ -82,15 +82,16 @@ class JobScreen extends ConsumerWidget {
   }
 }
 
-class _Details extends StatelessWidget {
-  const _Details({required this.job, required this.linkCustomer, this.waiting = false});
+/// The job's details. Workers also tick off the checklist and record their time here.
+class _Details extends ConsumerWidget {
+  const _Details({required this.job, required this.worker, this.waiting = false});
 
   final Job job;
-  final bool linkCustomer;
+  final bool worker;
   final bool waiting;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toString();
     final site = job.site;
@@ -120,7 +121,7 @@ class _Details extends StatelessWidget {
         ListTile(
           leading: const Icon(Icons.person_outline),
           title: Text(job.customer.name),
-          onTap: linkCustomer ? () => context.push('/customers/${job.customer.id}') : null,
+          onTap: worker ? null : () => context.push('/customers/${job.customer.id}'),
         ),
         ListTile(
           leading: const Icon(Icons.place_outlined),
@@ -140,10 +141,131 @@ class _Details extends StatelessWidget {
         ),
         if (job.description case final description? when description.isNotEmpty)
           Padding(padding: const EdgeInsets.all(16), child: Text(description)),
+        if (job.checklist.isNotEmpty) ...[
+          _Heading(
+            title: t.checklist,
+            trailing: t.checklistProgress(
+              job.checklist.where((item) => item.done).length,
+              job.checklist.length,
+            ),
+          ),
+          for (final item in job.checklist)
+            CheckboxListTile(
+              value: item.done,
+              title: Text(item.label),
+              controlAffinity: ListTileControlAffinity.leading,
+              onChanged: worker
+                  ? (done) => ref.read(syncProvider.notifier).check(job, item, done!)
+                  : null,
+            ),
+        ],
+        _TimeEntries(job: job, worker: worker),
       ],
     );
   }
 }
+
+class _Heading extends StatelessWidget {
+  const _Heading({required this.title, this.trailing});
+
+  final String title;
+  final String? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
+      child: Row(
+        children: [
+          Expanded(child: Text(title, style: theme.titleMedium)),
+          if (trailing != null) Text(trailing!, style: theme.bodyMedium),
+        ],
+      ),
+    );
+  }
+}
+
+/// Everyone's time on the job and the total. Workers start and stop their own timer here.
+class _TimeEntries extends ConsumerWidget {
+  const _TimeEntries({required this.job, required this.worker});
+
+  final Job job;
+  final bool worker;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toString();
+    final day = DateFormat.MMMEd(locale);
+    final time = DateFormat.Hm(locale);
+    final me = ref.watch(authProvider).value?.user.id;
+    final sync = ref.read(syncProvider.notifier);
+    final finished = job.timeEntries.where((entry) => entry.endedAt != null);
+    final total = finished.fold(
+      Duration.zero,
+      (sum, entry) => sum + entry.endedAt!.difference(entry.startedAt),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Heading(title: t.timeWorked, trailing: duration(t, total)),
+        if (job.timeEntries.isEmpty)
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Text(t.noTimeYet)),
+        for (final entry in job.timeEntries)
+          ListTile(
+            leading: const Icon(Icons.timer_outlined),
+            title: Text(entry.user.name),
+            subtitle: Text(
+              '${day.format(entry.startedAt.toLocal())}, '
+              '${time.format(entry.startedAt.toLocal())} – '
+              '${entry.endedAt == null ? t.timerRunning : time.format(entry.endedAt!.toLocal())}',
+            ),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (entry.endedAt case final end?)
+                  Text(duration(t, end.difference(entry.startedAt))),
+                if (worker && entry.user.id == me && entry.endedAt != null)
+                  IconButton(
+                    tooltip: t.deleteTimeEntry,
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: () async {
+                      final name =
+                          '${day.format(entry.startedAt.toLocal())}, '
+                          '${time.format(entry.startedAt.toLocal())}';
+                      if (await confirmDelete(context, title: t.deleteTimeEntry, name: name)) {
+                        await sync.deleteTimeEntry(job, entry);
+                      }
+                    },
+                  ),
+              ],
+            ),
+          ),
+        if (worker && me != null)
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: runningEntry(job, me) == null
+                ? OutlinedButton.icon(
+                    onPressed: () => sync.startOrStopTimer(job),
+                    icon: const Icon(Icons.timer_outlined),
+                    label: Text(t.startTimer),
+                  )
+                : FilledButton.tonalIcon(
+                    onPressed: () => sync.startOrStopTimer(job),
+                    icon: const Icon(Icons.stop),
+                    label: Text(t.stopTimer),
+                  ),
+          ),
+      ],
+    );
+  }
+}
+
+/// "1 h 05 min", rounded down to the minute.
+String duration(AppLocalizations t, Duration duration) =>
+    t.hoursMinutes(duration.inHours, '${duration.inMinutes % 60}'.padLeft(2, '0'));
 
 /// The next step for a worker: start a planned job, finish one in progress. Works offline.
 class _StatusAction extends ConsumerWidget {

@@ -36,7 +36,7 @@ class WorkOrderController extends Controller
         ]);
 
         $jobs = $user->company->workOrders()
-            ->with(['customer', 'site', 'assignees'])
+            ->with(WorkOrder::DETAILS)
             ->when(! $user->role->managesWork(), fn (Builder $query) => $query->assignedTo($user))
             ->when($filters['from'] ?? null, fn (Builder $query, $from) => $query->where('starts_at', '>=', $from))
             ->when($filters['to'] ?? null, fn (Builder $query, $to) => $query->where('starts_at', '<', $to))
@@ -61,18 +61,21 @@ class WorkOrderController extends Controller
             $job->site_id = $request->string('site_id')->value();
             $job->save();
             $job->assignees()->sync($request->array('assignee_ids'));
+            if ($request->has('checklist')) {
+                $job->replaceChecklist($request->checklist());
+            }
 
             return $job;
         });
 
-        return (new WorkOrderResource($job->load(['customer', 'site', 'assignees'])))->response()->setStatusCode(201);
+        return (new WorkOrderResource($job->load(WorkOrder::DETAILS)))->response()->setStatusCode(201);
     }
 
     public function show(WorkOrder $job): WorkOrderResource
     {
         Gate::authorize('view', $job);
 
-        return new WorkOrderResource($job->load(['customer', 'site', 'assignees']));
+        return new WorkOrderResource($job->load(WorkOrder::DETAILS));
     }
 
     public function update(WorkOrderRequest $request, WorkOrder $job): WorkOrderResource
@@ -85,10 +88,13 @@ class WorkOrderController extends Controller
             $job->site_id = $request->string('site_id')->value();
             $job->save();
             $job->assignees()->sync($request->array('assignee_ids'));
+            if ($request->has('checklist')) {
+                $job->replaceChecklist($request->checklist());
+            }
             $job->touch(); // A change of assignees alone is a change to sync too.
         });
 
-        return new WorkOrderResource($job->load(['customer', 'site', 'assignees']));
+        return new WorkOrderResource($job->load(WorkOrder::DETAILS));
     }
 
     public function destroy(WorkOrder $job): Response

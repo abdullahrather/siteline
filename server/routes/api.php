@@ -1,11 +1,13 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ChecklistItemController;
 use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\JobStatusController;
 use App\Http\Controllers\Api\SiteController;
 use App\Http\Controllers\Api\SyncController;
 use App\Http\Controllers\Api\TeamController;
+use App\Http\Controllers\Api\TimeEntryController;
 use App\Http\Controllers\Api\WorkOrderController;
 use Illuminate\Support\Facades\Route;
 
@@ -23,5 +25,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::apiResource('jobs', WorkOrderController::class)->parameters(['jobs' => 'job']);
     Route::post('/jobs/{job}/status', JobStatusController::class);
+    Route::post('/checklist-items/{item}/check', ChecklistItemController::class);
+    Route::apiResource('time-entries', TimeEntryController::class)->only(['update', 'destroy'])
+        ->parameters(['time-entries' => 'entry']);
     Route::get('/sync', SyncController::class);
 });

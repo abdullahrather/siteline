@@ -72,6 +72,12 @@ class DatabaseSeeder extends Seeder
             [2, 'Quote visit: garden lighting', 9, 16, 1, [], JobStatus::Planned],
         ];
 
+        $checklists = [
+            'Replace kitchen sockets' => ['Switch off the circuit', 'Replace four sockets', 'Test with the socket tester'],
+            'Fault: oven keeps tripping the fuse' => ['Measure insulation resistance', 'Check the oven connection', 'Replace the breaker if faulty'],
+            'Wallbox for an electric car' => ['Check the main fuse rating', 'Mount the wallbox', 'Fit the RCD', 'Commission and test'],
+        ];
+
         foreach ($jobs as [$siteIndex, $title, $day, $hour, $hours, $assignees, $status]) {
             $site = $sites[$siteIndex];
             $start = $monday->copy()->addDays($day)->setTime($hour, 0);
@@ -85,6 +91,19 @@ class DatabaseSeeder extends Seeder
             $job->site_id = $site->id;
             $job->save();
             $job->assignees()->sync($team->only($assignees)->pluck('id'));
+            $job->replaceChecklist(array_map(fn ($label) => ['label' => $label], $checklists[$title] ?? []));
+
+            // Finished jobs come with everything ticked off and the time the team spent.
+            if ($status === JobStatus::Done) {
+                $job->checklistItems()->update(['done' => true, 'done_changed_at' => $start->copy()->addHours($hours)]);
+                foreach ($team->only($assignees) as $person) {
+                    $job->timeEntries()->forceCreate([
+                        'user_id' => $person->id,
+                        'started_at' => $start,
+                        'ended_at' => $start->copy()->addHours($hours)->subMinutes(10),
+                    ]);
+                }
+            }
         }
     }
 }
