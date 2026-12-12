@@ -10,16 +10,16 @@
 
 part of openapi.api;
 
-class JobsStore201Response {
-  /// Returns a new [JobsStore201Response] instance.
-  JobsStore201Response({
+class TimeEntriesUpdate200Response {
+  /// Returns a new [TimeEntriesUpdate200Response] instance.
+  TimeEntriesUpdate200Response({
     required this.data,
   });
 
   WorkOrderResource data;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is JobsStore201Response &&
+  bool operator ==(Object other) => identical(this, other) || other is TimeEntriesUpdate200Response &&
     other.data == data;
 
   @override
@@ -28,7 +28,7 @@ class JobsStore201Response {
     (data.hashCode);
 
   @override
-  String toString() => 'JobsStore201Response[data=$data]';
+  String toString() => 'TimeEntriesUpdate200Response[data=$data]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -36,10 +36,10 @@ class JobsStore201Response {
     return json;
   }
 
-  /// Returns a new [JobsStore201Response] instance and imports its values from
+  /// Returns a new [TimeEntriesUpdate200Response] instance and imports its values from
   /// [value] if it's a [Map], null otherwise.
   // ignore: prefer_constructors_over_static_methods
-  static JobsStore201Response? fromJson(dynamic value) {
+  static TimeEntriesUpdate200Response? fromJson(dynamic value) {
     if (value is Map) {
       final json = value.cast<String, dynamic>();
 
@@ -47,23 +47,23 @@ class JobsStore201Response {
       // Note 1: the values aren't checked for validity beyond being non-null.
       // Note 2: this code is stripped in release mode!
       assert(() {
-        assert(json.containsKey(r'data'), 'Required key "JobsStore201Response[data]" is missing from JSON.');
-        assert(json[r'data'] != null, 'Required key "JobsStore201Response[data]" has a null value in JSON.');
+        assert(json.containsKey(r'data'), 'Required key "TimeEntriesUpdate200Response[data]" is missing from JSON.');
+        assert(json[r'data'] != null, 'Required key "TimeEntriesUpdate200Response[data]" has a null value in JSON.');
         return true;
       }());
 
-      return JobsStore201Response(
+      return TimeEntriesUpdate200Response(
         data: WorkOrderResource.fromJson(json[r'data'])!,
       );
     }
     return null;
   }
 
-  static List<JobsStore201Response> listFromJson(dynamic json, {bool growable = false,}) {
-    final result = <JobsStore201Response>[];
+  static List<TimeEntriesUpdate200Response> listFromJson(dynamic json, {bool growable = false,}) {
+    final result = <TimeEntriesUpdate200Response>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
-        final value = JobsStore201Response.fromJson(row);
+        final value = TimeEntriesUpdate200Response.fromJson(row);
         if (value != null) {
           result.add(value);
         }
@@ -72,12 +72,12 @@ class JobsStore201Response {
     return result.toList(growable: growable);
   }
 
-  static Map<String, JobsStore201Response> mapFromJson(dynamic json) {
-    final map = <String, JobsStore201Response>{};
+  static Map<String, TimeEntriesUpdate200Response> mapFromJson(dynamic json) {
+    final map = <String, TimeEntriesUpdate200Response>{};
     if (json is Map && json.isNotEmpty) {
       json = json.cast<String, dynamic>(); // ignore: parameter_assignments
       for (final entry in json.entries) {
-        final value = JobsStore201Response.fromJson(entry.value);
+        final value = TimeEntriesUpdate200Response.fromJson(entry.value);
         if (value != null) {
           map[entry.key] = value;
         }
@@ -86,14 +86,14 @@ class JobsStore201Response {
     return map;
   }
 
-  // maps a json object with a list of JobsStore201Response-objects as value to a dart map
-  static Map<String, List<JobsStore201Response>> mapListFromJson(dynamic json, {bool growable = false,}) {
-    final map = <String, List<JobsStore201Response>>{};
+  // maps a json object with a list of TimeEntriesUpdate200Response-objects as value to a dart map
+  static Map<String, List<TimeEntriesUpdate200Response>> mapListFromJson(dynamic json, {bool growable = false,}) {
+    final map = <String, List<TimeEntriesUpdate200Response>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = JobsStore201Response.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = TimeEntriesUpdate200Response.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;

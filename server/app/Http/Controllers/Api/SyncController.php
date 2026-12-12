@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\WorkOrderResource;
 use App\Models\User;
+use App\Models\WorkOrder;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Database\Eloquent\Builder;
@@ -36,7 +37,7 @@ class SyncController extends Controller
         $changed = (clone $jobs)
             ->when($since, fn (Builder $query, $since) => $query
                 ->where('updated_at', '>=', $since->subSeconds(self::OVERLAP_SECONDS)))
-            ->with(['customer', 'site', 'assignees'])
+            ->with(WorkOrder::DETAILS)
             ->get();
 
         return response()->json([

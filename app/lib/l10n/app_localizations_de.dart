@@ -333,4 +333,44 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get checklist => 'Checkliste';
+
+  @override
+  String checklistProgress(int done, int total) {
+    return '$done von $total erledigt';
+  }
+
+  @override
+  String get checklistItem => 'Punkt';
+
+  @override
+  String get addChecklistItem => 'Punkt hinzufügen';
+
+  @override
+  String get removeChecklistItem => 'Punkt entfernen';
+
+  @override
+  String get timeWorked => 'Arbeitszeit';
+
+  @override
+  String get noTimeYet => 'Noch keine Zeit erfasst.';
+
+  @override
+  String get startTimer => 'Zeit starten';
+
+  @override
+  String get stopTimer => 'Zeit stoppen';
+
+  @override
+  String get timerRunning => 'läuft';
+
+  @override
+  String hoursMinutes(int hours, String minutes) {
+    return '$hours Std. $minutes Min.';
+  }
+
+  @override
+  String get deleteTimeEntry => 'Zeiteintrag löschen';
 }

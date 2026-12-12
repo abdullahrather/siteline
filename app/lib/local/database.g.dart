@@ -289,10 +289,21 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _statusMeta = const VerificationMeta('status');
   @override
-  late final GeneratedColumn<String> status = GeneratedColumn<String>(
-    'status',
+  late final GeneratedColumnWithTypeConverter<ChangeKind, String> kind =
+      GeneratedColumn<String>(
+        'kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<ChangeKind>($OutboxTable.$converterkind);
+  static const VerificationMeta _payloadMeta = const VerificationMeta(
+    'payload',
+  );
+  @override
+  late final GeneratedColumn<String> payload = GeneratedColumn<String>(
+    'payload',
     aliasedName,
     false,
     type: DriftSqlType.string,
@@ -310,7 +321,7 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [id, jobId, status, changedAt];
+  List<GeneratedColumn> get $columns => [id, jobId, kind, payload, changedAt];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -334,13 +345,13 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
     } else if (isInserting) {
       context.missing(_jobIdMeta);
     }
-    if (data.containsKey('status')) {
+    if (data.containsKey('payload')) {
       context.handle(
-        _statusMeta,
-        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+        _payloadMeta,
+        payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta),
       );
     } else if (isInserting) {
-      context.missing(_statusMeta);
+      context.missing(_payloadMeta);
     }
     if (data.containsKey('changed_at')) {
       context.handle(
@@ -367,9 +378,15 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
         DriftSqlType.string,
         data['${effectivePrefix}job_id'],
       )!,
-      status: attachedDatabase.typeMapping.read(
+      kind: $OutboxTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}kind'],
+        )!,
+      ),
+      payload: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}status'],
+        data['${effectivePrefix}payload'],
       )!,
       changedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
@@ -382,17 +399,24 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
   $OutboxTable createAlias(String alias) {
     return $OutboxTable(attachedDatabase, alias);
   }
+
+  static JsonTypeConverter2<ChangeKind, String, String> $converterkind =
+      const EnumNameConverter<ChangeKind>(ChangeKind.values);
 }
 
 class OutboxData extends DataClass implements Insertable<OutboxData> {
   final int id;
   final String jobId;
-  final String status;
+  final ChangeKind kind;
+
+  /// What changed, as JSON; its shape depends on [kind].
+  final String payload;
   final DateTime changedAt;
   const OutboxData({
     required this.id,
     required this.jobId,
-    required this.status,
+    required this.kind,
+    required this.payload,
     required this.changedAt,
   });
   @override
@@ -400,7 +424,10 @@ class OutboxData extends DataClass implements Insertable<OutboxData> {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['job_id'] = Variable<String>(jobId);
-    map['status'] = Variable<String>(status);
+    {
+      map['kind'] = Variable<String>($OutboxTable.$converterkind.toSql(kind));
+    }
+    map['payload'] = Variable<String>(payload);
     map['changed_at'] = Variable<DateTime>(changedAt);
     return map;
   }
@@ -409,7 +436,8 @@ class OutboxData extends DataClass implements Insertable<OutboxData> {
     return OutboxCompanion(
       id: Value(id),
       jobId: Value(jobId),
-      status: Value(status),
+      kind: Value(kind),
+      payload: Value(payload),
       changedAt: Value(changedAt),
     );
   }
@@ -422,7 +450,10 @@ class OutboxData extends DataClass implements Insertable<OutboxData> {
     return OutboxData(
       id: serializer.fromJson<int>(json['id']),
       jobId: serializer.fromJson<String>(json['jobId']),
-      status: serializer.fromJson<String>(json['status']),
+      kind: $OutboxTable.$converterkind.fromJson(
+        serializer.fromJson<String>(json['kind']),
+      ),
+      payload: serializer.fromJson<String>(json['payload']),
       changedAt: serializer.fromJson<DateTime>(json['changedAt']),
     );
   }
@@ -432,7 +463,10 @@ class OutboxData extends DataClass implements Insertable<OutboxData> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'jobId': serializer.toJson<String>(jobId),
-      'status': serializer.toJson<String>(status),
+      'kind': serializer.toJson<String>(
+        $OutboxTable.$converterkind.toJson(kind),
+      ),
+      'payload': serializer.toJson<String>(payload),
       'changedAt': serializer.toJson<DateTime>(changedAt),
     };
   }
@@ -440,19 +474,22 @@ class OutboxData extends DataClass implements Insertable<OutboxData> {
   OutboxData copyWith({
     int? id,
     String? jobId,
-    String? status,
+    ChangeKind? kind,
+    String? payload,
     DateTime? changedAt,
   }) => OutboxData(
     id: id ?? this.id,
     jobId: jobId ?? this.jobId,
-    status: status ?? this.status,
+    kind: kind ?? this.kind,
+    payload: payload ?? this.payload,
     changedAt: changedAt ?? this.changedAt,
   );
   OutboxData copyWithCompanion(OutboxCompanion data) {
     return OutboxData(
       id: data.id.present ? data.id.value : this.id,
       jobId: data.jobId.present ? data.jobId.value : this.jobId,
-      status: data.status.present ? data.status.value : this.status,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      payload: data.payload.present ? data.payload.value : this.payload,
       changedAt: data.changedAt.present ? data.changedAt.value : this.changedAt,
     );
   }
@@ -462,53 +499,61 @@ class OutboxData extends DataClass implements Insertable<OutboxData> {
     return (StringBuffer('OutboxData(')
           ..write('id: $id, ')
           ..write('jobId: $jobId, ')
-          ..write('status: $status, ')
+          ..write('kind: $kind, ')
+          ..write('payload: $payload, ')
           ..write('changedAt: $changedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, jobId, status, changedAt);
+  int get hashCode => Object.hash(id, jobId, kind, payload, changedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is OutboxData &&
           other.id == this.id &&
           other.jobId == this.jobId &&
-          other.status == this.status &&
+          other.kind == this.kind &&
+          other.payload == this.payload &&
           other.changedAt == this.changedAt);
 }
 
 class OutboxCompanion extends UpdateCompanion<OutboxData> {
   final Value<int> id;
   final Value<String> jobId;
-  final Value<String> status;
+  final Value<ChangeKind> kind;
+  final Value<String> payload;
   final Value<DateTime> changedAt;
   const OutboxCompanion({
     this.id = const Value.absent(),
     this.jobId = const Value.absent(),
-    this.status = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.payload = const Value.absent(),
     this.changedAt = const Value.absent(),
   });
   OutboxCompanion.insert({
     this.id = const Value.absent(),
     required String jobId,
-    required String status,
+    required ChangeKind kind,
+    required String payload,
     required DateTime changedAt,
   }) : jobId = Value(jobId),
-       status = Value(status),
+       kind = Value(kind),
+       payload = Value(payload),
        changedAt = Value(changedAt);
   static Insertable<OutboxData> custom({
     Expression<int>? id,
     Expression<String>? jobId,
-    Expression<String>? status,
+    Expression<String>? kind,
+    Expression<String>? payload,
     Expression<DateTime>? changedAt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (jobId != null) 'job_id': jobId,
-      if (status != null) 'status': status,
+      if (kind != null) 'kind': kind,
+      if (payload != null) 'payload': payload,
       if (changedAt != null) 'changed_at': changedAt,
     });
   }
@@ -516,13 +561,15 @@ class OutboxCompanion extends UpdateCompanion<OutboxData> {
   OutboxCompanion copyWith({
     Value<int>? id,
     Value<String>? jobId,
-    Value<String>? status,
+    Value<ChangeKind>? kind,
+    Value<String>? payload,
     Value<DateTime>? changedAt,
   }) {
     return OutboxCompanion(
       id: id ?? this.id,
       jobId: jobId ?? this.jobId,
-      status: status ?? this.status,
+      kind: kind ?? this.kind,
+      payload: payload ?? this.payload,
       changedAt: changedAt ?? this.changedAt,
     );
   }
@@ -536,8 +583,13 @@ class OutboxCompanion extends UpdateCompanion<OutboxData> {
     if (jobId.present) {
       map['job_id'] = Variable<String>(jobId.value);
     }
-    if (status.present) {
-      map['status'] = Variable<String>(status.value);
+    if (kind.present) {
+      map['kind'] = Variable<String>(
+        $OutboxTable.$converterkind.toSql(kind.value),
+      );
+    }
+    if (payload.present) {
+      map['payload'] = Variable<String>(payload.value);
     }
     if (changedAt.present) {
       map['changed_at'] = Variable<DateTime>(changedAt.value);
@@ -550,7 +602,8 @@ class OutboxCompanion extends UpdateCompanion<OutboxData> {
     return (StringBuffer('OutboxCompanion(')
           ..write('id: $id, ')
           ..write('jobId: $jobId, ')
-          ..write('status: $status, ')
+          ..write('kind: $kind, ')
+          ..write('payload: $payload, ')
           ..write('changedAt: $changedAt')
           ..write(')'))
         .toString();
@@ -948,13 +1001,15 @@ typedef $$LocalJobsTableProcessedTableManager =
 typedef $$OutboxTableCreateCompanionBuilder = OutboxCompanion Function({
   Value<int> id,
   required String jobId,
-  required String status,
+  required ChangeKind kind,
+  required String payload,
   required DateTime changedAt,
 });
 typedef $$OutboxTableUpdateCompanionBuilder = OutboxCompanion Function({
   Value<int> id,
   Value<String> jobId,
-  Value<String> status,
+  Value<ChangeKind> kind,
+  Value<String> payload,
   Value<DateTime> changedAt,
 });
 
@@ -977,8 +1032,14 @@ class $$OutboxTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get status => $composableBuilder(
-    column: $table.status,
+  ColumnWithTypeConverterFilters<ChangeKind, ChangeKind, String> get kind =>
+      $composableBuilder(
+        column: $table.kind,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get payload => $composableBuilder(
+    column: $table.payload,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1007,8 +1068,13 @@ class $$OutboxTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get status => $composableBuilder(
-    column: $table.status,
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payload => $composableBuilder(
+    column: $table.payload,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -1033,8 +1099,11 @@ class $$OutboxTableAnnotationComposer
   GeneratedColumn<String> get jobId =>
       $composableBuilder(column: $table.jobId, builder: (column) => column);
 
-  GeneratedColumn<String> get status =>
-      $composableBuilder(column: $table.status, builder: (column) => column);
+  GeneratedColumnWithTypeConverter<ChangeKind, String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
 
   GeneratedColumn<DateTime> get changedAt =>
       $composableBuilder(column: $table.changedAt, builder: (column) => column);
@@ -1070,24 +1139,28 @@ class $$OutboxTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<String> jobId = const Value.absent(),
-                Value<String> status = const Value.absent(),
+                Value<ChangeKind> kind = const Value.absent(),
+                Value<String> payload = const Value.absent(),
                 Value<DateTime> changedAt = const Value.absent(),
               }) => OutboxCompanion(
                 id: id,
                 jobId: jobId,
-                status: status,
+                kind: kind,
+                payload: payload,
                 changedAt: changedAt,
               ),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
                 required String jobId,
-                required String status,
+                required ChangeKind kind,
+                required String payload,
                 required DateTime changedAt,
               }) => OutboxCompanion.insert(
                 id: id,
                 jobId: jobId,
-                status: status,
+                kind: kind,
+                payload: payload,
                 changedAt: changedAt,
               ),
           withReferenceMapper: (p0) => p0

@@ -56,7 +56,7 @@ class JobStatusApi {
   ///   The job ID
   ///
   /// * [JobStatusRequest] jobStatusRequest (required):
-  Future<JobStatus200Response?> jobStatus(String job, JobStatusRequest jobStatusRequest, { Future<void>? abortTrigger, }) async {
+  Future<ChecklistItem200Response?> jobStatus(String job, JobStatusRequest jobStatusRequest, { Future<void>? abortTrigger, }) async {
     final response = await jobStatusWithHttpInfo(job, jobStatusRequest, abortTrigger: abortTrigger,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
@@ -65,7 +65,7 @@ class JobStatusApi {
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'JobStatus200Response',) as JobStatus200Response;
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ChecklistItem200Response',) as ChecklistItem200Response;
     
     }
     return null;

@@ -95,5 +95,17 @@
   "notSentTitle": "Änderungen noch nicht gesendet",
   "signOutAnyway": "Trotzdem abmelden",
   "pendingChanges": "{count, plural, =1{1 Änderung wird noch gesendet} other{{count} Änderungen werden noch gesendet}}",
-  "notSentBody": "{count, plural, =1{1 Änderung hat den Server noch nicht erreicht. Wenn Sie sich jetzt abmelden, geht sie verloren.} other{{count} Änderungen haben den Server noch nicht erreicht. Wenn Sie sich jetzt abmelden, gehen sie verloren.}}"
+  "notSentBody": "{count, plural, =1{1 Änderung hat den Server noch nicht erreicht. Wenn Sie sich jetzt abmelden, geht sie verloren.} other{{count} Änderungen haben den Server noch nicht erreicht. Wenn Sie sich jetzt abmelden, gehen sie verloren.}}",
+  "checklist": "Checkliste",
+  "checklistProgress": "{done} von {total} erledigt",
+  "checklistItem": "Punkt",
+  "addChecklistItem": "Punkt hinzufügen",
+  "removeChecklistItem": "Punkt entfernen",
+  "timeWorked": "Arbeitszeit",
+  "noTimeYet": "Noch keine Zeit erfasst.",
+  "startTimer": "Zeit starten",
+  "stopTimer": "Zeit stoppen",
+  "timerRunning": "läuft",
+  "hoursMinutes": "{hours} Std. {minutes} Min.",
+  "deleteTimeEntry": "Zeiteintrag löschen"
 }

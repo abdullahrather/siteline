@@ -662,6 +662,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 change hasn\'t reached the server yet. If you sign out now, it\'s lost.} other{{count} changes haven\'t reached the server yet. If you sign out now, they\'re lost.}}'**
   String notSentBody(int count);
+
+  /// No description provided for @checklist.
+  ///
+  /// In en, this message translates to:
+  /// **'Checklist'**
+  String get checklist;
+
+  /// No description provided for @checklistProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done'**
+  String checklistProgress(int done, int total);
+
+  /// No description provided for @checklistItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Item'**
+  String get checklistItem;
+
+  /// No description provided for @addChecklistItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Add item'**
+  String get addChecklistItem;
+
+  /// No description provided for @removeChecklistItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove item'**
+  String get removeChecklistItem;
+
+  /// No description provided for @timeWorked.
+  ///
+  /// In en, this message translates to:
+  /// **'Time worked'**
+  String get timeWorked;
+
+  /// No description provided for @noTimeYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No time recorded yet.'**
+  String get noTimeYet;
+
+  /// No description provided for @startTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Start timer'**
+  String get startTimer;
+
+  /// No description provided for @stopTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop timer'**
+  String get stopTimer;
+
+  /// No description provided for @timerRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'running'**
+  String get timerRunning;
+
+  /// No description provided for @hoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String hoursMinutes(int hours, String minutes);
+
+  /// No description provided for @deleteTimeEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete time entry'**
+  String get deleteTimeEntry;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

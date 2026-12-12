@@ -29,11 +29,13 @@ part 'auth/http_basic_auth.dart';
 part 'auth/http_bearer_auth.dart';
 
 part 'api/auth_api.dart';
+part 'api/checklist_item_api.dart';
 part 'api/customer_api.dart';
 part 'api/job_status_api.dart';
 part 'api/site_api.dart';
 part 'api/sync_api.dart';
 part 'api/team_api.dart';
+part 'api/time_entry_api.dart';
 part 'api/work_order_api.dart';
 
 part 'model/auth_login200_response.dart';
@@ -41,6 +43,8 @@ part 'model/auth_login200_response_user.dart';
 part 'model/auth_login429_response.dart';
 part 'model/auth_login_request.dart';
 part 'model/auth_me200_response.dart';
+part 'model/checklist_item200_response.dart';
+part 'model/checklist_item_request.dart';
 part 'model/company_resource.dart';
 part 'model/customer_request.dart';
 part 'model/customer_resource.dart';
@@ -52,21 +56,24 @@ part 'model/customers_store201_response.dart';
 part 'model/customers_store201_response_data.dart';
 part 'model/inline_object.dart';
 part 'model/job_status.dart';
-part 'model/job_status200_response.dart';
 part 'model/job_status_request.dart';
 part 'model/jobs_index200_response.dart';
-part 'model/jobs_store201_response.dart';
 part 'model/role.dart';
 part 'model/site_request.dart';
 part 'model/site_resource.dart';
 part 'model/site_store201_response.dart';
 part 'model/sync200_response.dart';
 part 'model/team_index200_response.dart';
+part 'model/time_entries_update200_response.dart';
+part 'model/time_entries_update_request.dart';
 part 'model/user_resource.dart';
 part 'model/work_order_request.dart';
+part 'model/work_order_request_checklist_inner.dart';
 part 'model/work_order_resource.dart';
 part 'model/work_order_resource_assignees_inner.dart';
+part 'model/work_order_resource_checklist_inner.dart';
 part 'model/work_order_resource_customer.dart';
+part 'model/work_order_resource_time_entries_inner.dart';
 
 
 /// An [ApiClient] instance that uses the default values obtained from

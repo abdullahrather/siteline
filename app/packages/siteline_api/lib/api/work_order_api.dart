@@ -187,7 +187,7 @@ class WorkOrderApi {
   ///
   /// * [String] job (required):
   ///   The job ID
-  Future<JobsStore201Response?> jobsShow(String job, { Future<void>? abortTrigger, }) async {
+  Future<TimeEntriesUpdate200Response?> jobsShow(String job, { Future<void>? abortTrigger, }) async {
     final response = await jobsShowWithHttpInfo(job, abortTrigger: abortTrigger,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
@@ -196,7 +196,7 @@ class WorkOrderApi {
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'JobsStore201Response',) as JobsStore201Response;
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'TimeEntriesUpdate200Response',) as TimeEntriesUpdate200Response;
     
     }
     return null;
@@ -235,7 +235,7 @@ class WorkOrderApi {
   /// Parameters:
   ///
   /// * [WorkOrderRequest] workOrderRequest (required):
-  Future<JobsStore201Response?> jobsStore(WorkOrderRequest workOrderRequest, { Future<void>? abortTrigger, }) async {
+  Future<TimeEntriesUpdate200Response?> jobsStore(WorkOrderRequest workOrderRequest, { Future<void>? abortTrigger, }) async {
     final response = await jobsStoreWithHttpInfo(workOrderRequest, abortTrigger: abortTrigger,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
@@ -244,7 +244,7 @@ class WorkOrderApi {
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'JobsStore201Response',) as JobsStore201Response;
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'TimeEntriesUpdate200Response',) as TimeEntriesUpdate200Response;
     
     }
     return null;
@@ -290,7 +290,7 @@ class WorkOrderApi {
   ///   The job ID
   ///
   /// * [WorkOrderRequest] workOrderRequest (required):
-  Future<JobsStore201Response?> jobsUpdate(String job, WorkOrderRequest workOrderRequest, { Future<void>? abortTrigger, }) async {
+  Future<TimeEntriesUpdate200Response?> jobsUpdate(String job, WorkOrderRequest workOrderRequest, { Future<void>? abortTrigger, }) async {
     final response = await jobsUpdateWithHttpInfo(job, workOrderRequest, abortTrigger: abortTrigger,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
@@ -299,7 +299,7 @@ class WorkOrderApi {
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'JobsStore201Response',) as JobsStore201Response;
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'TimeEntriesUpdate200Response',) as TimeEntriesUpdate200Response;
     
     }
     return null;

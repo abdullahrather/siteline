@@ -7,11 +7,13 @@ use Carbon\CarbonImmutable;
 use Database\Factories\WorkOrderFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * A job: work for a customer at one of their sites, done by one or more team members.
@@ -24,6 +26,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property CarbonImmutable $updated_at
  * @property-read Customer $customer
  * @property-read Site $site
+ * @property-read Collection<int, ChecklistItem> $checklistItems
+ * @property-read Collection<int, TimeEntry> $timeEntries
  */
 #[Fillable(['title', 'description', 'status', 'starts_at', 'ends_at'])]
 class WorkOrder extends Model
@@ -73,6 +77,41 @@ class WorkOrder extends Model
     {
         return $this->belongsTo(Site::class);
     }
+
+    /** @return HasMany<ChecklistItem, $this> */
+    public function checklistItems(): HasMany
+    {
+        return $this->hasMany(ChecklistItem::class)->orderBy('position');
+    }
+
+    /** @return HasMany<TimeEntry, $this> */
+    public function timeEntries(): HasMany
+    {
+        return $this->hasMany(TimeEntry::class)->orderBy('started_at');
+    }
+
+    /**
+     * Makes the checklist match [items] in that order: items with a known id keep their tick,
+     * new ones are added, and the rest go.
+     *
+     * @param  list<array{id?: string|null, label: string}>  $items
+     */
+    public function replaceChecklist(array $items): void
+    {
+        $existing = $this->checklistItems()->get()->keyBy('id');
+        $kept = [];
+        foreach ($items as $position => $item) {
+            $checklistItem = $existing->get($item['id'] ?? '') ?? $this->checklistItems()->make();
+            $checklistItem->fill(['position' => $position, 'label' => $item['label']])->save();
+            $kept[] = $checklistItem->id;
+        }
+        $this->checklistItems()->whereNotIn('id', $kept)->delete();
+        // A removed item fires no model events, so mark the job changed for syncing devices.
+        $this->touch();
+    }
+
+    /** The relations the job resource shows. */
+    public const DETAILS = ['customer', 'site', 'assignees', 'checklistItems', 'timeEntries.user'];
 
     /** @return BelongsToMany<User, $this> */
     public function assignees(): BelongsToMany
