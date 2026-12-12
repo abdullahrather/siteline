@@ -27,6 +27,8 @@ it('signs in and returns a token named after the device', function () {
         ->assertOk()
         ->assertJsonPath('user.email', 'ana@example.com')
         ->assertJsonPath('user.name', 'Ana Costa')
+        ->assertJsonPath('user.role', 'owner')
+        ->assertJsonPath('user.company.id', $this->user->company_id)
         ->assertJsonMissingPath('user.password')
         ->assertJsonStructure(['token']);
 

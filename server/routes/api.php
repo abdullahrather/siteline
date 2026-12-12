@@ -1,6 +1,10 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CustomerController;
+use App\Http\Controllers\Api\SiteController;
+use App\Http\Controllers\Api\TeamController;
+use App\Http\Controllers\Api\WorkOrderController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
@@ -8,4 +12,12 @@ Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:lo
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
+
+    Route::get('/team', [TeamController::class, 'index']);
+
+    Route::apiResource('customers', CustomerController::class);
+    Route::post('/customers/{customer}/sites', [SiteController::class, 'store']);
+    Route::apiResource('sites', SiteController::class)->only(['update', 'destroy']);
+
+    Route::apiResource('jobs', WorkOrderController::class)->parameters(['jobs' => 'job']);
 });

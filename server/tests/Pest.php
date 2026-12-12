@@ -1,5 +1,8 @@
 <?php
 
+use App\Enums\Role;
+use App\Models\Company;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -47,4 +50,13 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+/** A signed-in team member with the given role, in their own company unless one is given. */
+function member(Role $role, ?Company $company = null): User
+{
+    $user = User::factory()->role($role)->create($company ? ['company_id' => $company->id] : []);
+    test()->actingAs($user);
+
+    return $user;
 }

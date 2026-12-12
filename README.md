@@ -4,11 +4,14 @@ Siteline is a job-site app for trade and field-service businesses. The office pl
 
 It's one Flutter codebase for Android, iOS, web, Windows, macOS and Linux, with a Laravel API behind it.
 
-> Early development. What works today: signing in and out on every platform, in English and German.
+> Early development. What works today: signing in and out on every platform, in English and German, and an API for customers, sites, jobs and the team. The app screens for them come next.
 
 ## Features
 
 - **Sign-in on every device.** Each device gets its own token, kept in the platform's secure storage (Keychain, Keystore, and so on). Signing out on one device leaves the others signed in.
+- **Customers, sites and jobs.** A customer can have several sites (a house, a shop, a building site). A job is work at one site, with a time and the team members assigned to it.
+- **Roles.** Owners and the office plan the work; workers see only the jobs they're assigned to. Each company sees only its own data.
+- **API docs.** The server describes its API in OpenAPI; in development they're at http://localhost:8100/docs/api.
 - **English and German**, following the device's language.
 - **Light and dark themes**, following the device's setting.
 
@@ -17,7 +20,7 @@ It's one Flutter codebase for Android, iOS, web, Windows, macOS and Linux, with 
 | Part | Technology |
 |---|---|
 | Apps | Flutter 3.50 (Dart), Riverpod, go_router, flutter_secure_storage |
-| Server | Laravel 13 (PHP 8.5), PostgreSQL 18, Sanctum tokens |
+| Server | Laravel 13 (PHP 8.5), PostgreSQL 18, Sanctum tokens, Scramble (OpenAPI) |
 | Quality | Pest, Larastan (max level), Pint, `flutter analyze`, `flutter test` |
 | CI | GitHub Actions: server and app checks, plus a build for all six platforms on every change |
 
@@ -51,7 +54,14 @@ docker compose run --rm server php artisan migrate --seed
 docker compose up
 ```
 
-The seed adds one fictional account: `owner@example.com` / `siteline-demo`.
+The seed adds a fictional electrical company with customers, sites and two weeks of jobs. Sign in with any of these (password `siteline-demo`):
+
+| Email | Role |
+|---|---|
+| `owner@example.com` | Owner |
+| `office@example.com` | Office |
+| `worker@example.com` | Worker |
+| `worker2@example.com` | Worker |
 
 **App:**
 
