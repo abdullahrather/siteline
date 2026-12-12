@@ -472,4 +472,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String noticeStarts(String when) {
     return 'Starts $when';
   }
+
+  @override
+  String get pushOff => 'Get notifications on this device, even when Siteline is closed.';
+
+  @override
+  String get turnOn => 'Turn on';
+
+  @override
+  String get pushBlocked =>
+      'Notifications are blocked for Siteline on this device. Allow them in the device\'s settings to get them when Siteline is closed.';
 }

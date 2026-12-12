@@ -1254,6 +1254,61 @@
                 }
             }
         },
+        "/push-tokens": {
+            "post": {
+                "operationId": "pushToken.store",
+                "summary": "Registers this device for push notifications, or updates it. A device that was signed in\nas someone else before now belongs to the person signed in. Signing out removes it",
+                "tags": [
+                    "PushToken"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "token": {
+                                        "type": "string",
+                                        "maxLength": 1024
+                                    },
+                                    "platform": {
+                                        "type": "string",
+                                        "enum": [
+                                            "android",
+                                            "web"
+                                        ]
+                                    },
+                                    "locale": {
+                                        "type": "string",
+                                        "enum": [
+                                            "en",
+                                            "de"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "token",
+                                    "platform",
+                                    "locale"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/customers/{customer}/sites": {
             "post": {
                 "operationId": "site.store",

@@ -4,6 +4,8 @@ namespace App\Notifications;
 
 use App\Models\User;
 use App\Models\WorkOrder;
+use App\Notifications\Channels\PushChannel;
+use App\Services\Fcm;
 use Illuminate\Notifications\Messages\BroadcastMessage;
 use Illuminate\Notifications\Notification;
 
@@ -30,7 +32,7 @@ class JobNotification extends Notification
     /** @return list<string> */
     public function via(User $notifiable): array
     {
-        return ['database', 'broadcast'];
+        return ['database', 'broadcast', ...(app(Fcm::class)->enabled() ? [PushChannel::class] : [])];
     }
 
     /** @return array{kind: string, job_id: string, job_title: string, starts_at: string|null, by: string|null} */
@@ -55,5 +57,41 @@ class JobNotification extends Notification
     public function broadcastAs(): string
     {
         return 'notification';
+    }
+
+    /**
+     * The push notification's text in [$locale], with the job's start in the company's time.
+     *
+     * @return array{title: string, body: string}
+     */
+    public function toPush(string $locale): array
+    {
+        $starts = $this->job->starts_at?->setTimezone($this->job->company->timezone)->settings(['locale' => $locale])->isoFormat('llll');
+
+        return [
+            'title' => $this->text("notifications.{$this->kind}", ['job' => $this->job->title], $locale),
+            'body' => implode(' · ', array_filter([
+                $starts === null ? null : $this->text('notifications.starts', ['when' => $starts], $locale),
+                $this->by?->name,
+            ])),
+        ];
+    }
+
+    /** @param array<string, string> $replace */
+    private function text(string $key, array $replace, string $locale): string
+    {
+        $text = __($key, $replace, $locale);
+
+        return is_string($text) ? $text : $key;
+    }
+
+    /**
+     * What the app needs to open the job when the notification is tapped.
+     *
+     * @return array<string, string>
+     */
+    public function pushData(): array
+    {
+        return ['kind' => $this->kind, 'job_id' => $this->job->id];
     }
 }

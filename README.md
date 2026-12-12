@@ -4,7 +4,7 @@ Siteline is a job-site app for trade and field-service businesses. The office pl
 
 It's one Flutter codebase for Android, iOS, web, Windows, macOS and Linux, with a Laravel API behind it.
 
-> Early development. What works today: signing in on every platform, planning jobs for customers and their sites, and each worker's own job list with checklists, time tracking, photos and the customer's signature, which works offline, a map of the day's jobs, a PDF job report, and live updates with in-app notifications, in English and German.
+> Early development. What works today: signing in on every platform, planning jobs for customers and their sites, and each worker's own job list with checklists, time tracking, photos and the customer's signature, which works offline, a map of the day's jobs, a PDF job report, live updates, and in-app and push notifications, in English and German.
 
 ## Features
 
@@ -18,6 +18,7 @@ It's one Flutter codebase for Android, iOS, web, Windows, macOS and Linux, with 
 - **Job report.** A PDF of the job for the customer: the details, the checklist, the time, the photos and the signature, in the app's language. Share it from a phone, download it on the web, or save it on a desktop.
 - **Live updates.** The office's screens show changes as they happen, without reloading, and a worker's device fetches a job as soon as it's assigned or changed. Runs on Laravel Reverb, a WebSocket server that comes with the server.
 - **Notifications.** A bell with the number of unread notifications. Workers hear when they're put on or taken off a job and when a job of theirs is cancelled; the office hears when a job is finished. Tap one to open the job.
+- **Push notifications** on Android and the web, through Firebase Cloud Messaging, so they arrive when the app is closed. Each device gets them in its own language. Off until you add your own Firebase project; see [Push notifications](#push-notifications).
 - **Customers and sites.** Search customers, page through them, and keep each customer's sites (a house, a shop, a building site).
 - **Works offline.** Workers' jobs from a week ago to a month ahead are kept on the device, so they open without a connection, also after restarting the app. Starting and finishing a job, ticking off the checklist, recording time, taking photos and getting the signature work offline too; each change waits in an outbox and is sent when the connection is back. See [Offline and sync](#offline-and-sync).
 - **Roles.** Owners and the office plan the work; workers see only the jobs they're assigned to. Each company sees only its own data.
@@ -31,7 +32,7 @@ It's one Flutter codebase for Android, iOS, web, Windows, macOS and Linux, with 
 | Part | Technology |
 |---|---|
 | Apps | Flutter 3.50 (Dart), Riverpod, go_router, Drift (SQLite) for offline data, flutter_secure_storage, a client generated with OpenAPI Generator |
-| Server | Laravel 13 (PHP 8.5), PostgreSQL 18, Sanctum tokens, Reverb for live updates, Scramble (OpenAPI), dompdf for PDFs |
+| Server | Laravel 13 (PHP 8.5), PostgreSQL 18, Sanctum tokens, Reverb for live updates, Firebase Cloud Messaging for push, Scramble (OpenAPI), dompdf for PDFs |
 | Maps | flutter_map with OpenStreetMap tiles, Nominatim for addresses |
 | Quality | Pest, Larastan (max level), Pint, `flutter analyze`, `flutter test` |
 | CI | GitHub Actions: server and app checks, plus a build for all six platforms on every change |
@@ -94,6 +95,30 @@ Debug builds allow plain HTTP to a development server; release builds expect HTT
 **Live updates:** `docker compose up` also starts Reverb on port 8180, on the same host as the API. The app asks the API where to connect (`GET /api/live`) and signs its private channels at `/api/broadcasting/auth`. If the connection drops, it connects again after a pause and catches up. Workers' devices also sync every 30 seconds, so nothing is lost while Reverb is down. The `REVERB_APP_*` values in `.env.example` are for local use; a real installation sets its own random ones.
 
 **Maps:** the app loads map tiles from `tile.openstreetmap.org`, and the server looks up new or changed site addresses with the public Nominatim server, both free under the [OpenStreetMap tile](https://operations.osmfoundation.org/policies/tiles/) and [Nominatim usage policies](https://operations.osmfoundation.org/policies/nominatim/) for light use. A busy installation runs its own Nominatim and sets `GEOCODER_URL` in `server/.env`. A site whose address isn't found stays off the map and shows "Not on the map" in the list. The seed data has its coordinates already.
+
+## Push notifications
+
+Push goes through Firebase Cloud Messaging, which is free. It's off until you connect your own Firebase project. Without one, the app still shows notifications in its bell.
+
+1. In the [Firebase console](https://console.firebase.google.com), create a project. Add an Android app with the package name `com.abdullahrather.siteline`, and a web app.
+2. Under **Project settings → Cloud Messaging → Web Push certificates**, generate a key pair. Copy the public key.
+3. Under **Project settings → Service accounts**, generate a private key. Save it as `server/storage/app/private/firebase.json`, which is never committed. In `server/.env`, set `FCM_CREDENTIALS=/app/storage/app/private/firebase.json` (the path inside the container).
+4. Put the app's Firebase settings in `app/firebase.json`, which is never committed either. The values come from the two apps' settings in the console:
+
+   ```json
+   {
+     "FIREBASE_API_KEY": "…",
+     "FIREBASE_PROJECT_ID": "…",
+     "FIREBASE_SENDER_ID": "…",
+     "FIREBASE_ANDROID_APP_ID": "1:…:android:…",
+     "FIREBASE_WEB_APP_ID": "1:…:web:…",
+     "FIREBASE_VAPID_KEY": "…"
+   }
+   ```
+
+5. Run or build the app with them: `flutter run --dart-define-from-file=firebase.json`.
+
+On the notifications screen, people turn push on for their device. Android 12 and older allow it without asking. Signing out stops push on that device. Browsers need the web app served over HTTPS, or from `localhost`, and at the root of its domain, where `web/firebase-messaging-sw.js` shows the notifications. iOS push isn't set up, because it needs Apple's paid developer account.
 
 ## Tests
 

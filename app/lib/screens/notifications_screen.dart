@@ -9,6 +9,7 @@ import '../api/api.dart';
 import '../auth/auth_controller.dart';
 import '../data/providers.dart';
 import '../l10n/app_localizations.dart';
+import '../push/push.dart';
 import '../widgets/async_view.dart';
 import '../widgets/messages.dart';
 
@@ -42,17 +43,24 @@ class NotificationsScreen extends ConsumerWidget {
         ],
       ),
       body: Readable(
-        child: AsyncView(
-          value: notices,
-          onRetry: () => ref.invalidate(notificationsProvider),
-          builder: (result) => result.data.isEmpty
-              ? Center(child: Text(t.noNotifications))
-              : RefreshIndicator(
-                  onRefresh: () => ref.refresh(notificationsProvider.future),
-                  child: ListView(
-                    children: [for (final notice in result.data) _NoticeTile(notice: notice)],
-                  ),
-                ),
+        child: Column(
+          children: [
+            const _PushBanner(),
+            Expanded(
+              child: AsyncView(
+                value: notices,
+                onRetry: () => ref.invalidate(notificationsProvider),
+                builder: (result) => result.data.isEmpty
+                    ? Center(child: Text(t.noNotifications))
+                    : RefreshIndicator(
+                        onRefresh: () => ref.refresh(notificationsProvider.future),
+                        child: ListView(
+                          children: [for (final notice in result.data) _NoticeTile(notice: notice)],
+                        ),
+                      ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -104,6 +112,36 @@ class _NoticeTile extends ConsumerWidget {
               style: Theme.of(context).textTheme.bodySmall,
             ),
       onTap: () => _open(context, ref),
+    );
+  }
+}
+
+/// Offers push notifications on this device, or says they're blocked in its settings.
+class _PushBanner extends ConsumerWidget {
+  const _PushBanner();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    final state = ref.watch(pushProvider).value;
+    if (state != PushState.off && state != PushState.blocked) return const SizedBox.shrink();
+
+    return Card(
+      margin: const EdgeInsets.all(16),
+      child: ListTile(
+        leading: Icon(
+          state == PushState.off
+              ? Icons.notifications_active_outlined
+              : Icons.notifications_off_outlined,
+        ),
+        title: Text(state == PushState.off ? t.pushOff : t.pushBlocked),
+        trailing: state == PushState.off
+            ? FilledButton(
+                onPressed: () => ref.read(pushProvider.notifier).turnOn(),
+                child: Text(t.turnOn),
+              )
+            : null,
+      ),
     );
   }
 }

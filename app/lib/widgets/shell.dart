@@ -6,6 +6,7 @@ import '../auth/auth_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../live/live.dart';
 import '../local/database.dart';
+import '../push/push.dart';
 
 /// Wide screens (desktop, web, tablets) get a side rail; phones a bottom bar.
 const wideLayout = 720.0;
@@ -23,6 +24,7 @@ class AppShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(liveProvider); // Live updates while signed in.
+    ref.watch(pushProvider); // Push notifications, where the device has them.
     final session = ref.watch(authProvider).value;
     if (session == null || !session.managesWork) return child;
 

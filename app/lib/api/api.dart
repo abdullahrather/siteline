@@ -73,6 +73,7 @@ class Api {
   late final sync = sl.SyncApi(client);
   late final live = sl.LiveApi(client);
   late final notifications = sl.NotificationApi(client);
+  late final pushTokens = sl.PushTokenApi(client);
 
   /// Sends a form with one file to [path], such as a photo, and returns the job it was added to.
   ///
