@@ -1,0 +1,22 @@
+{
+  "@@locale": "en",
+  "appTitle": "Siteline",
+  "tagline": "Plan jobs, work on site, send the invoice.",
+  "signInTitle": "Sign in",
+  "email": "Email",
+  "password": "Password",
+  "signIn": "Sign in",
+  "signOut": "Sign out",
+  "emailRequired": "Enter your email address.",
+  "emailInvalid": "Enter a valid email address.",
+  "passwordRequired": "Enter your password.",
+  "invalidCredentials": "That email and password don't match an account.",
+  "tooManyAttempts": "Too many attempts. Wait a minute, then try again.",
+  "offline": "Can't reach the server. Check your connection and try again.",
+  "serverError": "Something went wrong on the server. Try again in a moment.",
+  "welcome": "Hello, {name}",
+  "@welcome": { "placeholders": { "name": { "type": "String" } } },
+  "signedInAs": "Signed in as {email}",
+  "@signedInAs": { "placeholders": { "email": { "type": "String" } } },
+  "comingSoon": "Jobs, customers and invoices arrive in the next phases."
+}

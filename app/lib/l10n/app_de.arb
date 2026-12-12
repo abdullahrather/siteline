@@ -1,0 +1,20 @@
+{
+  "@@locale": "de",
+  "appTitle": "Siteline",
+  "tagline": "Aufträge planen, vor Ort arbeiten, Rechnung senden.",
+  "signInTitle": "Anmelden",
+  "email": "E-Mail",
+  "password": "Passwort",
+  "signIn": "Anmelden",
+  "signOut": "Abmelden",
+  "emailRequired": "Gib deine E-Mail-Adresse ein.",
+  "emailInvalid": "Gib eine gültige E-Mail-Adresse ein.",
+  "passwordRequired": "Gib dein Passwort ein.",
+  "invalidCredentials": "E-Mail und Passwort passen zu keinem Konto.",
+  "tooManyAttempts": "Zu viele Versuche. Warte eine Minute und versuche es dann erneut.",
+  "offline": "Der Server ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
+  "serverError": "Auf dem Server ist etwas schiefgelaufen. Versuche es gleich noch einmal.",
+  "welcome": "Hallo, {name}",
+  "signedInAs": "Angemeldet als {email}",
+  "comingSoon": "Aufträge, Kunden und Rechnungen kommen in den nächsten Phasen."
+}
