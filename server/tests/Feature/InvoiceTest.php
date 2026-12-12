@@ -259,6 +259,23 @@ it('lists the company\'s invoices, newest first, by status', function () {
     $this->getJson('/api/invoices?status=issued')->assertJsonCount(1, 'data')->assertJsonPath('data.0.number', '2026-0001');
 });
 
+it('keeps the job\'s customer while it has an invoice', function () {
+    $office = member(Role::Office);
+    $job = invoiceJob($office);
+    Invoice::startFor($job);
+    $other = Site::factory()->for(Customer::factory()->for($office->company))->create();
+    $fields = ['title' => $job->title, 'status' => 'done', 'assignee_ids' => []];
+
+    $this->putJson("/api/jobs/{$job->id}", [...$fields, 'customer_id' => $other->customer_id, 'site_id' => $other->id])
+        ->assertConflict();
+    expect($job->fresh()->customer_id)->toBe($job->customer_id);
+
+    // Other changes go through.
+    $this->putJson("/api/jobs/{$job->id}", [...$fields, 'title' => 'Renamed', 'customer_id' => $job->customer_id, 'site_id' => $job->site_id])
+        ->assertOk()
+        ->assertJsonPath('data.title', 'Renamed');
+});
+
 it('deletes a draft, after which the job can start a new one or go', function () {
     $office = member(Role::Office);
     $job = invoiceJob($office);
