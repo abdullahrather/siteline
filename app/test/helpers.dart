@@ -5,9 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:siteline/api/api_client.dart';
+import 'package:siteline/api/api.dart';
 import 'package:siteline/auth/auth_controller.dart';
 import 'package:siteline/auth/token_store.dart';
+import 'package:siteline/data/providers.dart';
 import 'package:siteline/main.dart';
 
 /// Keeps the token in memory instead of the platform's secure storage.
@@ -24,52 +25,349 @@ class MemoryTokenStore extends TokenStore {
   Future<void> clear() async => token = null;
 }
 
-const mara = {'id': 1, 'name': 'Mara Lindqvist', 'email': 'owner@example.com'};
+/// Monday 14 December 2026, 09:00 local time: "today" in every test.
+final today = DateTime(2026, 12, 14, 9);
 
-/// A stand-in for the Siteline server: one account, `owner@example.com` / `right-password`.
+const company = {
+  'id': 'c0000000-0000-7000-8000-000000000001',
+  'name': 'Lindqvist Electrical',
+  'country': 'DE',
+  'currency': 'EUR',
+  'timezone': 'Europe/Berlin',
+};
+const mara = {'id': 1, 'name': 'Mara Lindqvist', 'email': 'owner@example.com', 'role': 'owner'};
+const leo = {'id': 3, 'name': 'Leo Brandt', 'email': 'worker@example.com', 'role': 'worker'};
+
+/// A stand-in for the Siteline server, answering in the same JSON shapes.
+///
+/// Accounts (password `right-password`): `owner@example.com` (token-1) and
+/// `worker@example.com` (token-2).
 class FakeServer {
+  FakeServer() {
+    addCustomer('Hoffmann Bakery', id: 'cust-hoffmann', email: 'hallo@hoffmann.example');
+    addCustomer('Greta Wolf', id: 'cust-wolf');
+    addSite(
+      'cust-hoffmann',
+      id: 'site-shop',
+      name: 'Shop',
+      street: 'Lindenstraße 12',
+      city: 'Berlin',
+    );
+    addSite('cust-wolf', id: 'site-flat', street: 'Oranienstraße 5', city: 'Berlin');
+    addJob(
+      'job-fuse',
+      'Replace fuse board',
+      site: 'site-shop',
+      start: DateTime(2026, 12, 14, 8),
+      assignees: [3],
+    );
+    addJob('job-lights', 'Outdoor lights', site: 'site-flat', start: DateTime(2026, 12, 16, 13));
+    addJob(
+      'job-next',
+      'Socket check',
+      site: 'site-flat',
+      start: DateTime(2026, 12, 22, 10),
+      assignees: [3],
+    );
+  }
+
   final requests = <http.Request>[];
   int? forceStatus;
   bool offline = false;
+  int customersPerPage = 50;
+
+  /// Answers for a method and path, such as `POST /api/jobs`, used instead of the default.
+  final answers = <String, http.Response>{};
+
+  final team = <Map<String, Object?>>[
+    mara,
+    {'id': 2, 'name': 'Jonas Weber', 'email': 'office@example.com', 'role': 'office'},
+    leo,
+  ];
+  final customers = <Map<String, Object?>>[];
+  final sites = <Map<String, Object?>>[];
+  final jobs = <Map<String, Object?>>[];
+
+  static const _tokens = {'token-1': mara, 'token-2': leo};
+
+  void addCustomer(String name, {required String id, String? email}) =>
+      customers.add({'id': id, 'name': name, 'email': email, 'phone': null, 'notes': null});
+
+  void addSite(
+    String customerId, {
+    required String id,
+    String? name,
+    required String street,
+    required String city,
+  }) => sites.add({
+    'id': id,
+    'customer_id': customerId,
+    'name': name,
+    'street': street,
+    'postal_code': '10969',
+    'city': city,
+    'country': 'DE',
+    'notes': null,
+  });
+
+  void addJob(
+    String id,
+    String title, {
+    required String site,
+    required DateTime start,
+    List<int> assignees = const [],
+  }) {
+    final place = sites.firstWhere((each) => each['id'] == site);
+    final customer = customers.firstWhere((each) => each['id'] == place['customer_id']);
+    jobs.add({
+      'id': id,
+      'title': title,
+      'description': null,
+      'status': 'planned',
+      'starts_at': start.toUtc().toIso8601String(),
+      'ends_at': start.add(const Duration(hours: 2)).toUtc().toIso8601String(),
+      'customer': {'id': customer['id'], 'name': customer['name']},
+      'site': place,
+      'assignees': [
+        for (final person in team)
+          if (assignees.contains(person['id'])) {'id': person['id'], 'name': person['name']},
+      ],
+    });
+  }
+
+  /// The JSON body of the last request to [method] [path].
+  Map<String, dynamic> lastBody(String method, String path) => jsonDecode(
+    requests.lastWhere((request) => request.method == method && request.url.path == path).body,
+  ) as Map<String, dynamic>;
 
   late final client = MockClient((request) async {
     requests.add(request);
     if (offline) throw http.ClientException('No route to host');
     if (forceStatus != null) return http.Response('{}', forceStatus!);
-
-    switch (request.url.path) {
-      case '/api/login':
-        final body = jsonDecode(request.body) as Map<String, dynamic>;
-        if (body['email'] == 'owner@example.com' && body['password'] == 'right-password') {
-          return http.Response(jsonEncode({'token': 'token-1', 'user': mara}), 200);
-        }
-        return http.Response('{"errors":{"email":["auth.failed"]}}', 422);
-      case '/api/me':
-        return request.headers['Authorization'] == 'Bearer token-1'
-            ? http.Response(jsonEncode({'user': mara}), 200)
-            : http.Response('{}', 401);
-      case '/api/logout':
-        return http.Response('', 204);
-    }
-    return http.Response('{}', 404);
+    if (answers['${request.method} ${request.url.path}'] case final answer?) return answer;
+    return _route(request);
   });
+
+  http.Response _route(http.Request request) {
+    final path = request.url.path;
+    final user = _tokens[request.headers['Authorization']?.replaceFirst('Bearer ', '')];
+    if (path == '/api/login') return _login(request);
+    if (user == null) return _json({'message': 'Unauthenticated.'}, 401);
+    final body = request.body.isEmpty
+        ? <String, dynamic>{}
+        : jsonDecode(request.body) as Map<String, dynamic>;
+    final segments = request.url.pathSegments.skip(1).toList();
+
+    return switch ((request.method, segments)) {
+      ('GET', ['me']) => _json({
+        'user': {...user, 'company': company},
+      }),
+      ('POST', ['logout']) => http.Response('', 204),
+      ('GET', ['team']) => _json({'data': team}),
+      ('GET', ['jobs']) => _jobs(request.url.queryParameters, user),
+      ('GET', ['jobs', final id]) => _one(jobs, id),
+      ('POST', ['jobs']) => _saveJob(body),
+      ('PUT', ['jobs', final id]) => _saveJob(body, id: id),
+      ('DELETE', ['jobs', final id]) => _delete(jobs, id),
+      ('GET', ['customers']) => _customers(request.url.queryParameters),
+      ('GET', ['customers', final id]) => _customer(id),
+      ('POST', ['customers']) => _saveCustomer(body),
+      ('PUT', ['customers', final id]) => _saveCustomer(body, id: id),
+      ('DELETE', ['customers', final id]) => _inUse('customer', id) ?? _delete(customers, id),
+      ('POST', ['customers', final id, 'sites']) => _saveSite(body, customerId: id),
+      ('PUT', ['sites', final id]) => _saveSite(body, id: id),
+      ('DELETE', ['sites', final id]) => _inUse('site', id) ?? _delete(sites, id),
+      _ => _json({'message': 'Not found.'}, 404),
+    };
+  }
+
+  http.Response _login(http.Request request) {
+    final body = jsonDecode(request.body) as Map<String, dynamic>;
+    final token = switch (body['email']) {
+      'owner@example.com' => 'token-1',
+      'worker@example.com' => 'token-2',
+      _ => null,
+    };
+    if (token == null || body['password'] != 'right-password') {
+      return _json({
+        'message': 'auth.failed',
+        'errors': {
+          'email': ['auth.failed'],
+        },
+      }, 422);
+    }
+    return _json({
+      'token': token,
+      'user': {..._tokens[token]!, 'company': company},
+    });
+  }
+
+  http.Response _jobs(Map<String, String> query, Map<String, Object?> user) {
+    final from = DateTime.parse(query['from']!);
+    final to = DateTime.parse(query['to']!);
+    final found = jobs.where((job) {
+      final start = DateTime.parse(job['starts_at']! as String);
+      final assigned = (job['assignees']! as List).any(
+        (person) => (person as Map)['id'] == user['id'],
+      );
+      return !start.isBefore(from) && start.isBefore(to) && (user['role'] != 'worker' || assigned);
+    }).toList()..sort((a, b) => (a['starts_at']! as String).compareTo(b['starts_at']! as String));
+    return _json(_page(found, 1, 100));
+  }
+
+  http.Response _customers(Map<String, String> query) {
+    final q = (query['q'] ?? '').toLowerCase();
+    final found =
+        customers
+            .where((customer) => (customer['name']! as String).toLowerCase().contains(q))
+            .toList()
+          ..sort((a, b) => (a['name']! as String).compareTo(b['name']! as String));
+    final page = int.parse(query['page'] ?? '1');
+    final paged = _page(found, page, customersPerPage);
+    paged['data'] = [
+      for (final customer in paged['data']! as List)
+        {
+          ...customer as Map,
+          'sites_count': sites.where((site) => site['customer_id'] == customer['id']).length,
+        },
+    ];
+    return _json(paged);
+  }
+
+  http.Response _customer(String id) {
+    final customer = customers.where((each) => each['id'] == id).firstOrNull;
+    if (customer == null) return _json({'message': 'Not found.'}, 404);
+    return _json({
+      'data': {...customer, 'sites': sites.where((site) => site['customer_id'] == id).toList()},
+    });
+  }
+
+  http.Response _saveCustomer(Map<String, dynamic> body, {String? id}) {
+    if ((body['name'] as String? ?? '').isEmpty) {
+      return _json({
+        'message': 'Invalid.',
+        'errors': {
+          'name': ['The name field is required.'],
+        },
+      }, 422);
+    }
+    id ??= 'cust-${customers.length + 1}';
+    customers.removeWhere((each) => each['id'] == id);
+    customers.add({
+      'id': id,
+      'name': body['name'],
+      'email': body['email'],
+      'phone': body['phone'],
+      'notes': body['notes'],
+    });
+    return _customer(id);
+  }
+
+  http.Response _saveSite(Map<String, dynamic> body, {String? id, String? customerId}) {
+    customerId ??= sites.firstWhere((each) => each['id'] == id)['customer_id']! as String;
+    id ??= 'site-${sites.length + 1}';
+    sites.removeWhere((each) => each['id'] == id);
+    final site = {'id': id, 'customer_id': customerId, 'notes': null, ...body};
+    sites.add(site);
+    return _json({'data': site}, 201);
+  }
+
+  http.Response _saveJob(Map<String, dynamic> body, {String? id}) {
+    final site = sites.firstWhere((each) => each['id'] == body['site_id']);
+    final customer = customers.firstWhere((each) => each['id'] == body['customer_id']);
+    final assigneeIds = (body['assignee_ids'] as List).cast<int>();
+    id ??= 'job-${jobs.length + 1}';
+    jobs.removeWhere((each) => each['id'] == id);
+    final job = {
+      'id': id,
+      'title': body['title'],
+      'description': body['description'],
+      'status': body['status'],
+      'starts_at': body['starts_at'],
+      'ends_at': body['ends_at'],
+      'customer': {'id': customer['id'], 'name': customer['name']},
+      'site': site,
+      'assignees': [
+        for (final person in team)
+          if (assigneeIds.contains(person['id'])) {'id': person['id'], 'name': person['name']},
+      ],
+    };
+    jobs.add(job);
+    return _json({'data': job}, 201);
+  }
+
+  http.Response? _inUse(String kind, String id) =>
+      jobs.any((job) => (job[kind]! as Map)['id'] == id)
+      ? _json({'message': "This $kind has jobs, so it can't be deleted."}, 409)
+      : null;
+
+  http.Response _one(List<Map<String, Object?>> records, String id) {
+    final record = records.where((each) => each['id'] == id).firstOrNull;
+    return record == null ? _json({'message': 'Not found.'}, 404) : _json({'data': record});
+  }
+
+  http.Response _delete(List<Map<String, Object?>> records, String id) {
+    records.removeWhere((each) => each['id'] == id);
+    return http.Response('', 204);
+  }
+
+  Map<String, Object?> _page(List<Map<String, Object?>> all, int page, int perPage) {
+    final lastPage = all.isEmpty ? 1 : (all.length / perPage).ceil();
+    final items = all.skip((page - 1) * perPage).take(perPage).toList();
+    return {
+      'data': items,
+      'links': {'first': null, 'last': null, 'prev': null, 'next': null},
+      'meta': {
+        'current_page': page,
+        'from': items.isEmpty ? null : (page - 1) * perPage + 1,
+        'last_page': lastPage,
+        'links': <Object>[],
+        'path': 'http://server.test/api',
+        'per_page': perPage,
+        'to': items.isEmpty ? null : (page - 1) * perPage + items.length,
+        'total': all.length,
+      },
+    };
+  }
+
+  /// A Laravel validation error with one message per field.
+  static http.Response validationError(Map<String, String> errors) => _json({
+    'message': 'Invalid.',
+    'errors': {
+      for (final MapEntry(:key, :value) in errors.entries) key: [value],
+    },
+  }, 422);
+
+  static http.Response serverError() => _json({'message': 'Server Error'}, 500);
+
+  static http.Response _json(Object body, [int status = 200]) => http.Response(
+    jsonEncode(body),
+    status,
+    headers: {'content-type': 'application/json; charset=utf-8'},
+  );
 }
 
+/// Starts the app against [server]. Narrow screens get the phone layout.
 Future<void> pumpApp(
   WidgetTester tester, {
   required FakeServer server,
   required MemoryTokenStore tokens,
   Locale? locale,
+  Size size = const Size(1280, 800),
 }) async {
   if (locale != null) tester.platformDispatcher.localesTestValue = [locale];
   addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        apiClientProvider.overrideWithValue(
-          ApiClient(baseUrl: 'http://server.test', httpClient: server.client),
+        apiProvider.overrideWithValue(
+          Api(baseUrl: 'http://server.test', httpClient: server.client),
         ),
         tokenStoreProvider.overrideWithValue(tokens),
+        clockProvider.overrideWithValue(() => today),
       ],
       child: const SitelineApp(),
     ),
@@ -85,5 +383,32 @@ Future<void> signIn(
   await tester.enterText(find.byType(TextFormField).at(0), email);
   await tester.enterText(find.byType(TextFormField).at(1), password);
   await tester.tap(find.byType(FilledButton));
+  await tester.pumpAndSettle();
+}
+
+/// Starts the app already signed in as the owner, or as a worker.
+Future<void> pumpSignedIn(
+  WidgetTester tester,
+  FakeServer server, {
+  bool worker = false,
+  Size size = const Size(1280, 800),
+}) => pumpApp(
+  tester,
+  server: server,
+  tokens: MemoryTokenStore()..token = worker ? 'token-2' : 'token-1',
+  size: size,
+);
+
+/// Taps the form's Save button, scrolling to it first.
+Future<void> tapSave(WidgetTester tester) async {
+  // Leave the text field first, as a tap elsewhere would; a focused field scrolls back to itself.
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.pumpAndSettle();
+  final save = find.widgetWithText(FilledButton, 'Save');
+  final form = find.descendant(of: find.byType(Form), matching: find.byType(Scrollable)).first;
+  await tester.scrollUntilVisible(save, 200, scrollable: form); // builds it
+  await tester.ensureVisible(save); // brings it on screen
+  await tester.pumpAndSettle();
+  await tester.tap(save);
   await tester.pumpAndSettle();
 }

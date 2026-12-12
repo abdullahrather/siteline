@@ -1,0 +1,111 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../auth/auth_controller.dart';
+import '../l10n/app_localizations.dart';
+
+/// Wide screens (desktop, web, tablets) get a side rail; phones a bottom bar.
+const wideLayout = 720.0;
+
+/// The frame around the signed-in screens. Workers only have their jobs, so no navigation.
+class AppShell extends ConsumerWidget {
+  const AppShell({super.key, required this.location, required this.child});
+
+  final String location;
+  final Widget child;
+
+  static const _paths = ['/jobs', '/customers', '/team'];
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final session = ref.watch(authProvider).value;
+    if (session == null || !session.managesWork) return child;
+
+    final t = AppLocalizations.of(context);
+    final selected = _paths.indexWhere(location.startsWith).clamp(0, _paths.length - 1);
+    void go(int index) => context.go(_paths[index]);
+    final destinations = [
+      (Icons.event_note_outlined, Icons.event_note, t.jobs),
+      (Icons.people_outline, Icons.people, t.customers),
+      (Icons.badge_outlined, Icons.badge, t.team),
+    ];
+
+    if (MediaQuery.sizeOf(context).width < wideLayout) {
+      return Scaffold(
+        body: child,
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: selected,
+          onDestinationSelected: go,
+          destinations: [
+            for (final (icon, selectedIcon, label) in destinations)
+              NavigationDestination(
+                icon: Icon(icon),
+                selectedIcon: Icon(selectedIcon),
+                label: label,
+              ),
+          ],
+        ),
+      );
+    }
+    return Scaffold(
+      body: Row(
+        children: [
+          NavigationRail(
+            selectedIndex: selected,
+            onDestinationSelected: go,
+            labelType: NavigationRailLabelType.all,
+            destinations: [
+              for (final (icon, selectedIcon, label) in destinations)
+                NavigationRailDestination(
+                  icon: Icon(icon),
+                  selectedIcon: Icon(selectedIcon),
+                  label: Text(label),
+                ),
+            ],
+          ),
+          const VerticalDivider(width: 1),
+          Expanded(child: child),
+        ],
+      ),
+    );
+  }
+}
+
+/// Who is signed in, with sign-out. Sits in every main screen's app bar.
+class AccountButton extends ConsumerWidget {
+  const AccountButton({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    final user = ref.watch(authProvider).value?.user;
+    if (user == null) return const SizedBox.shrink();
+
+    return MenuAnchor(
+      builder: (context, controller, _) => IconButton(
+        tooltip: t.account,
+        icon: CircleAvatar(radius: 16, child: Text(user.name.characters.first)),
+        onPressed: () => controller.isOpen ? controller.close() : controller.open(),
+      ),
+      menuChildren: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(user.name, style: Theme.of(context).textTheme.titleSmall),
+              Text(t.signedInAs(user.email), style: Theme.of(context).textTheme.bodySmall),
+              Text(user.company.name, style: Theme.of(context).textTheme.bodySmall),
+            ],
+          ),
+        ),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.logout),
+          onPressed: () => ref.read(authProvider.notifier).signOut(),
+          child: Text(t.signOut),
+        ),
+      ],
+    );
+  }
+}

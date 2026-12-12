@@ -1,0 +1,196 @@
+//
+// AUTO-GENERATED FILE, DO NOT MODIFY!
+//
+// @dart=2.18
+
+// ignore_for_file: unused_element, unused_import
+// ignore_for_file: always_put_required_named_parameters_first
+// ignore_for_file: constant_identifier_names
+// ignore_for_file: lines_longer_than_80_chars
+
+part of openapi.api;
+
+class WorkOrderResource {
+  /// Returns a new [WorkOrderResource] instance.
+  WorkOrderResource({
+    required this.id,
+    required this.title,
+    required this.description,
+    required this.status,
+    required this.startsAt,
+    required this.endsAt,
+    required this.customer,
+    required this.site,
+    this.assignees = const [],
+  });
+
+  String id;
+
+  String title;
+
+  String? description;
+
+  JobStatus status;
+
+  DateTime? startsAt;
+
+  DateTime? endsAt;
+
+  WorkOrderResourceCustomer customer;
+
+  SiteResource site;
+
+  List<WorkOrderResourceAssigneesInner> assignees;
+
+  @override
+  bool operator ==(Object other) => identical(this, other) || other is WorkOrderResource &&
+    other.id == id &&
+    other.title == title &&
+    other.description == description &&
+    other.status == status &&
+    other.startsAt == startsAt &&
+    other.endsAt == endsAt &&
+    other.customer == customer &&
+    other.site == site &&
+    _deepEquality.equals(other.assignees, assignees);
+
+  @override
+  int get hashCode =>
+    // ignore: unnecessary_parenthesis
+    (id.hashCode) +
+    (title.hashCode) +
+    (description == null ? 0 : description!.hashCode) +
+    (status.hashCode) +
+    (startsAt == null ? 0 : startsAt!.hashCode) +
+    (endsAt == null ? 0 : endsAt!.hashCode) +
+    (customer.hashCode) +
+    (site.hashCode) +
+    (assignees.hashCode);
+
+  @override
+  String toString() => 'WorkOrderResource[id=$id, title=$title, description=$description, status=$status, startsAt=$startsAt, endsAt=$endsAt, customer=$customer, site=$site, assignees=$assignees]';
+
+  Map<String, dynamic> toJson() {
+    final json = <String, dynamic>{};
+      json[r'id'] = this.id;
+      json[r'title'] = this.title;
+    if (this.description != null) {
+      json[r'description'] = this.description;
+    } else {
+      json[r'description'] = null;
+    }
+      json[r'status'] = this.status;
+    if (this.startsAt != null) {
+      json[r'starts_at'] = this.startsAt!.toUtc().toIso8601String();
+    } else {
+      json[r'starts_at'] = null;
+    }
+    if (this.endsAt != null) {
+      json[r'ends_at'] = this.endsAt!.toUtc().toIso8601String();
+    } else {
+      json[r'ends_at'] = null;
+    }
+      json[r'customer'] = this.customer;
+      json[r'site'] = this.site;
+      json[r'assignees'] = this.assignees;
+    return json;
+  }
+
+  /// Returns a new [WorkOrderResource] instance and imports its values from
+  /// [value] if it's a [Map], null otherwise.
+  // ignore: prefer_constructors_over_static_methods
+  static WorkOrderResource? fromJson(dynamic value) {
+    if (value is Map) {
+      final json = value.cast<String, dynamic>();
+
+      // Ensure that the map contains the required keys.
+      // Note 1: the values aren't checked for validity beyond being non-null.
+      // Note 2: this code is stripped in release mode!
+      assert(() {
+        assert(json.containsKey(r'id'), 'Required key "WorkOrderResource[id]" is missing from JSON.');
+        assert(json[r'id'] != null, 'Required key "WorkOrderResource[id]" has a null value in JSON.');
+        assert(json.containsKey(r'title'), 'Required key "WorkOrderResource[title]" is missing from JSON.');
+        assert(json[r'title'] != null, 'Required key "WorkOrderResource[title]" has a null value in JSON.');
+        assert(json.containsKey(r'description'), 'Required key "WorkOrderResource[description]" is missing from JSON.');
+        assert(json.containsKey(r'status'), 'Required key "WorkOrderResource[status]" is missing from JSON.');
+        assert(json[r'status'] != null, 'Required key "WorkOrderResource[status]" has a null value in JSON.');
+        assert(json.containsKey(r'starts_at'), 'Required key "WorkOrderResource[starts_at]" is missing from JSON.');
+        assert(json.containsKey(r'ends_at'), 'Required key "WorkOrderResource[ends_at]" is missing from JSON.');
+        assert(json.containsKey(r'customer'), 'Required key "WorkOrderResource[customer]" is missing from JSON.');
+        assert(json[r'customer'] != null, 'Required key "WorkOrderResource[customer]" has a null value in JSON.');
+        assert(json.containsKey(r'site'), 'Required key "WorkOrderResource[site]" is missing from JSON.');
+        assert(json[r'site'] != null, 'Required key "WorkOrderResource[site]" has a null value in JSON.');
+        assert(json.containsKey(r'assignees'), 'Required key "WorkOrderResource[assignees]" is missing from JSON.');
+        assert(json[r'assignees'] != null, 'Required key "WorkOrderResource[assignees]" has a null value in JSON.');
+        return true;
+      }());
+
+      return WorkOrderResource(
+        id: mapValueOfType<String>(json, r'id')!,
+        title: mapValueOfType<String>(json, r'title')!,
+        description: mapValueOfType<String>(json, r'description'),
+        status: JobStatus.fromJson(json[r'status'])!,
+        startsAt: mapDateTime(json, r'starts_at', r''),
+        endsAt: mapDateTime(json, r'ends_at', r''),
+        customer: WorkOrderResourceCustomer.fromJson(json[r'customer'])!,
+        site: SiteResource.fromJson(json[r'site'])!,
+        assignees: WorkOrderResourceAssigneesInner.listFromJson(json[r'assignees']),
+      );
+    }
+    return null;
+  }
+
+  static List<WorkOrderResource> listFromJson(dynamic json, {bool growable = false,}) {
+    final result = <WorkOrderResource>[];
+    if (json is List && json.isNotEmpty) {
+      for (final row in json) {
+        final value = WorkOrderResource.fromJson(row);
+        if (value != null) {
+          result.add(value);
+        }
+      }
+    }
+    return result.toList(growable: growable);
+  }
+
+  static Map<String, WorkOrderResource> mapFromJson(dynamic json) {
+    final map = <String, WorkOrderResource>{};
+    if (json is Map && json.isNotEmpty) {
+      json = json.cast<String, dynamic>(); // ignore: parameter_assignments
+      for (final entry in json.entries) {
+        final value = WorkOrderResource.fromJson(entry.value);
+        if (value != null) {
+          map[entry.key] = value;
+        }
+      }
+    }
+    return map;
+  }
+
+  // maps a json object with a list of WorkOrderResource-objects as value to a dart map
+  static Map<String, List<WorkOrderResource>> mapListFromJson(dynamic json, {bool growable = false,}) {
+    final map = <String, List<WorkOrderResource>>{};
+    if (json is Map && json.isNotEmpty) {
+      // ignore: parameter_assignments
+      json = json.cast<String, dynamic>();
+      for (final entry in json.entries) {
+        map[entry.key] = WorkOrderResource.listFromJson(entry.value, growable: growable,);
+      }
+    }
+    return map;
+  }
+
+  /// The list of required keys that must be present in a JSON.
+  static const requiredKeys = <String>{
+    'id',
+    'title',
+    'description',
+    'status',
+    'starts_at',
+    'ends_at',
+    'customer',
+    'site',
+    'assignees',
+  };
+}
+

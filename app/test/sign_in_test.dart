@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,10 +28,13 @@ void main() {
 
     await signIn(tester);
 
-    expect(find.text('Hello, Mara Lindqvist'), findsOneWidget);
+    await tester.tap(find.byTooltip('Account'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mara Lindqvist'), findsOneWidget);
     expect(find.text('Signed in as owner@example.com'), findsOneWidget);
+    expect(find.text('Lindqvist Electrical'), findsOneWidget);
     expect(tokens.token, 'token-1');
-    final login = jsonDecode(server.requests.single.body) as Map<String, dynamic>;
+    final login = server.lastBody('POST', '/api/login');
     expect(login['device_name'], startsWith('Siteline on '));
   });
 
@@ -71,6 +72,8 @@ void main() {
     await pumpApp(tester, server: server, tokens: tokens);
     await signIn(tester);
 
+    await tester.tap(find.byTooltip('Account'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Sign out'));
     await tester.pumpAndSettle();
 
@@ -85,7 +88,7 @@ void main() {
 
     await pumpApp(tester, server: server, tokens: tokens);
 
-    expect(find.text('Hello, Mara Lindqvist'), findsOneWidget);
+    expect(find.text('Replace fuse board'), findsOneWidget);
   });
 
   testWidgets('drops a saved token the server no longer accepts', (tester) async {
