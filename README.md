@@ -21,6 +21,22 @@ It's one Flutter codebase for Android, iOS, web, Windows, macOS and Linux, with 
 | Quality | Pest, Larastan (max level), Pint, `flutter analyze`, `flutter test` |
 | CI | GitHub Actions: server and app checks, plus a build for all six platforms on every change |
 
+## Download
+
+Each [release](https://github.com/abdullahrather/siteline/releases) has the app attached:
+
+| Platform | File | Notes |
+|---|---|---|
+| Android | `siteline-android-….apk` | Install it directly ("install unknown apps" must be allowed). |
+| Windows | `siteline-windows-…-x64.zip` | Unzip and run `siteline.exe`. |
+| macOS | `siteline-macos-….zip` | Not signed with an Apple certificate, so open it with right-click → Open the first time. |
+| Linux | `siteline-linux-…-x64.tar.gz` | Unpack and run `siteline`. |
+| Web | `siteline-web-….zip` | Static files for any web server. |
+
+iOS builds need Apple signing, so there's no iOS download yet; run it from source on a Mac.
+
+The apps connect to `http://localhost:8100`, so they need the server from [Run it locally](#run-it-locally) on the same computer. Android doesn't allow plain HTTP in release builds, so the APK needs a server with HTTPS.
+
 ## Run it locally
 
 You need Docker and the [Flutter SDK](https://docs.flutter.dev/get-started/install).

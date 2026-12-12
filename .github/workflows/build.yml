@@ -1,0 +1,95 @@
+name: Build
+
+# Builds the app for every platform in release mode and packages it.
+# Pull requests keep the packages as workflow artifacts for three days; a release tag attaches them
+# to that GitHub release. Permissions come from the caller: read for CI, write for releases.
+
+on:
+  workflow_call:
+    inputs:
+      release-tag:
+        description: Attach the packages to this release, such as v0.2.0. Empty keeps them as artifacts.
+        type: string
+        default: ''
+
+env:
+  FLUTTER_VERSION: '3.50.3'
+
+jobs:
+  build:
+    name: ${{ matrix.platform }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: android, os: ubuntu-latest, command: flutter build apk --release }
+          - { platform: web, os: ubuntu-latest, command: flutter build web --release }
+          - { platform: linux, os: ubuntu-latest, command: flutter build linux --release }
+          - { platform: windows, os: windows-latest, command: flutter build windows --release }
+          - { platform: macos, os: macos-latest, command: flutter build macos --release }
+          # Without Apple signing, iOS builds for the simulator only, so there's nothing to package.
+          - { platform: ios, os: macos-latest, command: flutter build ios --simulator }
+    defaults:
+      run:
+        working-directory: app
+        shell: bash
+    env:
+      VERSION: ${{ inputs.release-tag != '' && inputs.release-tag || 'dev' }}
+    steps:
+      - uses: actions/checkout@v7
+      - if: matrix.platform == 'android'
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          # Maven Central rate-limits shared runners, so downloads are kept between runs.
+          cache: gradle
+      - if: matrix.platform == 'linux'
+        name: Install the Linux desktop toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang cmake ninja-build pkg-config libgtk-3-dev libsecret-1-dev
+      - if: runner.os == 'Windows'
+        name: Install unzip, which the Flutter setup needs
+        run: choco install unzip --no-progress -y
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+
+      - name: Build
+        run: |
+          if [ "$VERSION" != dev ]; then
+            ${{ matrix.command }} --build-name "${VERSION#v}" --build-number "${{ github.run_number }}"
+          else
+            ${{ matrix.command }}
+          fi
+
+      - if: matrix.platform != 'ios'
+        name: Package
+        run: |
+          mkdir -p ../dist
+          name="siteline-${{ matrix.platform }}-$VERSION"
+          case "${{ matrix.platform }}" in
+            android) cp build/app/outputs/flutter-apk/app-release.apk "../dist/$name.apk" ;;
+            web)     (cd build/web && zip -qr "../../../dist/$name.zip" .) ;;
+            linux)   tar -czf "../dist/$name-x64.tar.gz" -C build/linux/x64/release/bundle . ;;
+            windows) (cd build/windows/x64/runner/Release && 7z a -bso0 "../../../../../../dist/$name-x64.zip" .) ;;
+            macos)   ditto -c -k --keepParent build/macos/Build/Products/Release/Siteline.app "../dist/$name.zip" ;;
+          esac
+          ls -l ../dist
+
+      - if: matrix.platform != 'ios' && inputs.release-tag == ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: siteline-${{ matrix.platform }}
+          path: dist/*
+          retention-days: 3
+
+      - if: matrix.platform != 'ios' && inputs.release-tag != ''
+        name: Attach to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${{ inputs.release-tag }}" ../dist/* --clobber
