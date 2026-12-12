@@ -441,4 +441,38 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get jobReport => 'Arbeitsbericht';
+
+  @override
+  String get notifications => 'Benachrichtigungen';
+
+  @override
+  String get markAllRead => 'Alle als gelesen markieren';
+
+  @override
+  String get noNotifications => 'Nichts Neues.';
+
+  @override
+  String noticeAssigned(String job) {
+    return 'Dir zugeteilt: $job';
+  }
+
+  @override
+  String noticeUnassigned(String job) {
+    return 'Dir nicht mehr zugeteilt: $job';
+  }
+
+  @override
+  String noticeCancelled(String job) {
+    return 'Abgesagt: $job';
+  }
+
+  @override
+  String noticeFinished(String job) {
+    return 'Erledigt: $job';
+  }
+
+  @override
+  String noticeStarts(String when) {
+    return 'Beginnt $when';
+  }
 }

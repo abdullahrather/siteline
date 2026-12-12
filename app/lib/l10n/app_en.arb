@@ -204,5 +204,48 @@
   "nextDay": "Next day",
   "noJobsThisDay": "No jobs on this day.",
   "notOnTheMap": "Not on the map",
-  "jobReport": "Job report"
+  "jobReport": "Job report",
+  "notifications": "Notifications",
+  "markAllRead": "Mark all read",
+  "noNotifications": "Nothing new.",
+  "noticeAssigned": "Assigned to you: {job}",
+  "@noticeAssigned": {
+    "placeholders": {
+      "job": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeUnassigned": "No longer assigned to you: {job}",
+  "@noticeUnassigned": {
+    "placeholders": {
+      "job": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeCancelled": "Cancelled: {job}",
+  "@noticeCancelled": {
+    "placeholders": {
+      "job": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeFinished": "Finished: {job}",
+  "@noticeFinished": {
+    "placeholders": {
+      "job": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeStarts": "Starts {when}",
+  "@noticeStarts": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  }
 }

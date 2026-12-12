@@ -20,6 +20,8 @@ typedef ChecklistItemInput = sl.WorkOrderRequestChecklistInner;
 typedef TimeEntry = sl.WorkOrderResourceTimeEntriesInner;
 typedef Photo = sl.WorkOrderResourcePhotosInner;
 typedef Signature = sl.WorkOrderResourceSignature;
+typedef Notice = sl.NotificationResource;
+typedef NoticeKind = sl.NotificationResourceKindEnum;
 
 /// Why a request failed, in terms the screens can explain to people.
 enum ApiFailure {
@@ -69,6 +71,8 @@ class Api {
   late final signature = sl.JobSignatureApi(client);
   late final report = sl.JobReportApi(client);
   late final sync = sl.SyncApi(client);
+  late final live = sl.LiveApi(client);
+  late final notifications = sl.NotificationApi(client);
 
   /// Sends a form with one file to [path], such as a photo, and returns the job it was added to.
   ///
@@ -83,6 +87,21 @@ class Api {
         if (response.statusCode >= 400) throw sl.ApiException(response.statusCode, response.body);
         return Job.fromJson((jsonDecode(response.body) as Map<String, dynamic>)['data']);
       });
+
+  /// Signs this connection's subscription to a private live channel; returns the signature.
+  Future<String> authorizeChannel(String socketId, String channel) => call(() async {
+    final response = await client.invokeAPI(
+      '/broadcasting/auth',
+      'POST',
+      [],
+      {'socket_id': socketId, 'channel_name': channel},
+      {},
+      {},
+      'application/json',
+    );
+    if (response.statusCode >= 400) throw sl.ApiException(response.statusCode, response.body);
+    return (jsonDecode(response.body) as Map<String, dynamic>)['auth'] as String;
+  });
 
   /// Runs [request] and returns its result. Failures become an [ApiException].
   static Future<T> call<T extends Object>(Future<T?> Function() request) async {

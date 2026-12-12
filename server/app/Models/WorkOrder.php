@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use App\Enums\JobStatus;
+use App\Events\JobsChanged;
 use Carbon\CarbonImmutable;
+use Closure;
 use Database\Factories\WorkOrderFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -20,6 +22,7 @@ use Illuminate\Support\Facades\Storage;
  * A job: work for a customer at one of their sites, done by one or more team members.
  * Called a work order in code, because Laravel's queue already uses "jobs".
  *
+ * @property string $company_id
  * @property JobStatus $status
  * @property CarbonImmutable|null $starts_at
  * @property CarbonImmutable|null $ends_at
@@ -63,6 +66,13 @@ class WorkOrder extends Model
         });
         // Photos and the signature go with the job.
         static::deleted(fn (self $job) => Storage::deleteDirectory($job->folder()));
+
+        // Screens and devices showing the job fetch it again; once per request, after the response.
+        static::saved(fn (self $job) => $job->announceChange(fn () => $job->assigneeIds()));
+        static::deleting(function (self $job) {
+            $userIds = $job->assigneeIds();
+            $job->announceChange(fn () => $userIds);
+        });
     }
 
     /**
@@ -109,6 +119,29 @@ class WorkOrder extends Model
     public function photos(): HasMany
     {
         return $this->hasMany(JobPhoto::class)->orderBy('taken_at');
+    }
+
+    /** @return list<int> */
+    public function assigneeIds(): array
+    {
+        /** @var list<int> $ids User IDs are integers. */
+        $ids = $this->assignees()->pluck('users.id')->values()->all();
+
+        return $ids;
+    }
+
+    /**
+     * Sends `jobs.changed` after the response. A later call for the same job replaces an
+     * earlier one. Live updates are a convenience: if they can't go out, the request still works.
+     *
+     * @param  Closure(): list<int>  $userIds  The assigned workers, when it's sent
+     */
+    public function announceChange(Closure $userIds): void
+    {
+        defer(
+            fn () => rescue(fn () => JobsChanged::dispatch($this->company_id, $userIds(), $this->id)),
+            "job-changed-{$this->id}",
+        );
     }
 
     /** Where the job's files are kept on the local disk. */

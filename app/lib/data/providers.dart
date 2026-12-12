@@ -66,6 +66,11 @@ final sharePdfProvider = Provider<Future<void> Function(Uint8List pdf, String fi
       (pdf, fileName) => Printing.sharePdf(bytes: pdf, filename: fileName),
 );
 
+/// The signed-in person's latest notifications, and how many are unread.
+final notificationsProvider = FutureProvider.autoDispose<sl.NotificationIndex200Response>(
+  (ref) => Api.call(() => ref.watch(apiProvider).notifications.notificationIndex()),
+);
+
 final customerProvider = FutureProvider.autoDispose.family<CustomerDetail, String>((ref, id) async {
   final response = await Api.call(() => ref.watch(apiProvider).customers.customersShow(id));
   return response.data;

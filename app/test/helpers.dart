@@ -14,9 +14,12 @@ import 'package:siteline/api/api.dart';
 import 'package:siteline/auth/auth_controller.dart';
 import 'package:siteline/auth/token_store.dart';
 import 'package:siteline/data/providers.dart';
+import 'package:siteline/live/live.dart';
 import 'package:siteline/local/database.dart';
 import 'package:siteline/main.dart';
 import 'package:siteline/screens/map_screen.dart';
+import 'package:stream_channel/stream_channel.dart';
+import 'package:web_socket_channel/web_socket_channel.dart';
 
 /// Keeps the token in memory instead of the platform's secure storage.
 class MemoryTokenStore extends TokenStore {
@@ -217,6 +220,11 @@ class FakeServer {
         headers: {'content-type': 'application/pdf'},
       ),
       ('GET', ['sync']) => _sync(user),
+      ('GET', ['live']) => _json({'key': 'test-key', 'port': 8180, 'scheme': 'http'}),
+      ('POST', ['broadcasting', 'auth']) => _authorize(body, user),
+      ('GET', ['notifications']) => _notifications(user),
+      ('POST', ['notifications', 'read']) => _read(user),
+      ('POST', ['notifications', final id, 'read']) => _read(user, id: id),
       ('GET', ['customers']) => _customers(request.url.queryParameters),
       ('GET', ['customers', final id]) => _customer(id),
       ('POST', ['customers']) => _saveCustomer(body),
@@ -248,6 +256,57 @@ class FakeServer {
       'token': token,
       'user': {..._tokens[token]!, 'company': company},
     });
+  }
+
+  /// The live connection the app opened, as Reverb would see it.
+  final live = FakeLive();
+
+  /// Notifications, each with the `user_id` it is for.
+  final notifications = <Map<String, Object?>>[];
+
+  /// Gives [userId] a notification about [jobId], as the server does when something happens.
+  void notify(int userId, String kind, String jobId, {String by = 'Mara Lindqvist'}) {
+    final job = jobs.firstWhere((each) => each['id'] == jobId);
+    notifications.insert(0, {
+      'id': 'notice-${notifications.length + 1}',
+      'user_id': userId,
+      'kind': kind,
+      'job_id': jobId,
+      'job_title': job['title'],
+      'starts_at': job['starts_at'],
+      'by': by,
+      'read_at': null,
+      'created_at': today.toUtc().toIso8601String(),
+    });
+  }
+
+  http.Response _notifications(Map<String, Object?> user) {
+    final mine = notifications.where((each) => each['user_id'] == user['id']).toList();
+    return _json({
+      'data': [
+        for (final notice in mine) {...notice}..remove('user_id'),
+      ],
+      'unread_count': mine.where((each) => each['read_at'] == null).length,
+    });
+  }
+
+  http.Response _read(Map<String, Object?> user, {String? id}) {
+    for (final notice in notifications) {
+      if (notice['user_id'] == user['id'] && (id == null || notice['id'] == id)) {
+        notice['read_at'] ??= today.toUtc().toIso8601String();
+      }
+    }
+    return http.Response('', 204);
+  }
+
+  /// Signs a private channel for the people allowed on it, as `routes/channels.php` does.
+  http.Response _authorize(Map<String, dynamic> body, Map<String, Object?> user) {
+    final channel = body['channel_name'] as String;
+    final allowed =
+        channel == 'private-App.Models.User.${user['id']}' ||
+        (channel == 'private-company.${company['id']}' && user['role'] != 'worker');
+    if (body['socket_id'] != FakeLive.socketId || !allowed) return _json({'message': ''}, 403);
+    return _json({'auth': 'test-key:signed-$channel'});
   }
 
   /// Status changes the server keeps; when false it answers that a later change already won.
@@ -546,6 +605,58 @@ class FakeServer {
   );
 }
 
+/// A stand-in for Reverb: takes the app's connections and sends it events.
+class FakeLive {
+  static const socketId = '1234.5678';
+
+  /// Where the app connected to, each time.
+  final urls = <Uri>[];
+
+  /// What the app sent on the current connection.
+  final sent = <Map<String, dynamic>>[];
+
+  /// While true, connecting fails.
+  bool down = false;
+
+  StreamChannelController<dynamic>? _connection;
+
+  Future<StreamChannel<dynamic>> connect(Uri url) async {
+    urls.add(url);
+    if (down) throw WebSocketChannelException('Connection refused');
+    final connection = StreamChannelController<dynamic>();
+    _connection = connection;
+    sent.clear();
+    connection.foreign.stream.listen(
+      (message) => sent.add(jsonDecode(message as String) as Map<String, dynamic>),
+      // The app hung up: the server closes its side too.
+      onDone: () => unawaited(connection.foreign.sink.close()),
+    );
+    connection.foreign.sink.add(
+      jsonEncode({
+        'event': 'pusher:connection_established',
+        'data': jsonEncode({'socket_id': socketId, 'activity_timeout': 30}),
+      }),
+    );
+    return connection.local;
+  }
+
+  /// The channels the app subscribed to, with their signatures.
+  Map<String, String> get subscriptions => {
+    for (final message in sent)
+      if (message['event'] == 'pusher:subscribe')
+        message['data']['channel'] as String: message['data']['auth'] as String,
+  };
+
+  /// Sends [event] on [channel], as Laravel broadcasts it.
+  void send(String channel, String event, Map<String, Object?> data) => _connection!.foreign.sink
+      .add(jsonEncode({'event': event, 'channel': channel, 'data': jsonEncode(data)}));
+
+  void ping() => _connection!.foreign.sink.add(jsonEncode({'event': 'pusher:ping', 'data': {}}));
+
+  /// The server goes away.
+  Future<void> drop() => _connection!.foreign.sink.close();
+}
+
 /// A real PNG of one pixel.
 final onePixelPng = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
@@ -584,6 +695,7 @@ Future<void> pumpApp(
         clockProvider.overrideWithValue(() => today),
         databaseProvider.overrideWithValue(database ?? memoryDatabase()),
         mapTilesProvider.overrideWithValue(() => const SizedBox.shrink()),
+        liveSocketProvider.overrideWithValue(server.live.connect),
         sharePdfProvider.overrideWithValue(
           (pdf, fileName) async => server.sharedPdfs.add((pdf, fileName)),
         ),

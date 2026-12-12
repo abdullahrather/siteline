@@ -4,12 +4,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../auth/auth_controller.dart';
 import '../l10n/app_localizations.dart';
+import '../live/live.dart';
 import '../local/database.dart';
 
 /// Wide screens (desktop, web, tablets) get a side rail; phones a bottom bar.
 const wideLayout = 720.0;
 
-/// The frame around the signed-in screens. Workers only have their jobs, so no navigation.
+/// The frame around the signed-in screens, which keeps them up to date live. Workers only have
+/// their jobs, so no navigation.
 class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.location, required this.child});
 
@@ -20,6 +22,7 @@ class AppShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(liveProvider); // Live updates while signed in.
     final session = ref.watch(authProvider).value;
     if (session == null || !session.managesWork) return child;
 

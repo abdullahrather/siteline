@@ -438,4 +438,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get jobReport => 'Job report';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get markAllRead => 'Mark all read';
+
+  @override
+  String get noNotifications => 'Nothing new.';
+
+  @override
+  String noticeAssigned(String job) {
+    return 'Assigned to you: $job';
+  }
+
+  @override
+  String noticeUnassigned(String job) {
+    return 'No longer assigned to you: $job';
+  }
+
+  @override
+  String noticeCancelled(String job) {
+    return 'Cancelled: $job';
+  }
+
+  @override
+  String noticeFinished(String job) {
+    return 'Finished: $job';
+  }
+
+  @override
+  String noticeStarts(String when) {
+    return 'Starts $when';
+  }
 }

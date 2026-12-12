@@ -5,8 +5,11 @@ namespace App\Http\Controllers\Api;
 use App\Enums\JobStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\WorkOrderResource;
+use App\Models\User;
 use App\Models\WorkOrder;
+use App\Services\JobNotifier;
 use Carbon\CarbonImmutable;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -21,7 +24,7 @@ use LogicException;
  */
 class JobStatusController extends Controller
 {
-    public function __invoke(Request $request, WorkOrder $job): JsonResponse
+    public function __invoke(Request $request, WorkOrder $job, #[CurrentUser] User $user, JobNotifier $notifier): JsonResponse
     {
         $request->validate([
             'status' => ['required', Rule::enum(JobStatus::class)],
@@ -37,6 +40,9 @@ class JobStatusController extends Controller
             $job->status = $status;
             $job->status_changed_at = $changedAt;
             $job->save();
+            if ($job->wasChanged('status')) {
+                $notifier->statusChanged($job, $user);
+            }
         }
 
         return response()->json([

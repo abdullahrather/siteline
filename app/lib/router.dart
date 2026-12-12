@@ -10,6 +10,7 @@ import 'screens/job_form_screen.dart';
 import 'screens/job_screen.dart';
 import 'screens/jobs_screen.dart';
 import 'screens/map_screen.dart';
+import 'screens/notifications_screen.dart';
 import 'screens/sign_in_screen.dart';
 import 'screens/team_screen.dart';
 import 'widgets/shell.dart';
@@ -80,6 +81,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(path: '/team', builder: (_, _) => const TeamScreen()),
           GoRoute(path: '/map', builder: (_, _) => const MapScreen()),
+          GoRoute(path: '/notifications', builder: (_, _) => const NotificationsScreen()),
         ],
       ),
     ],

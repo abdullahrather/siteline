@@ -9,6 +9,7 @@ import '../data/providers.dart';
 import '../l10n/app_localizations.dart';
 import '../widgets/async_view.dart';
 import '../widgets/shell.dart';
+import 'notifications_screen.dart';
 
 /// All customers, searchable, a page at a time.
 class CustomersScreen extends StatelessWidget {
@@ -18,7 +19,10 @@ class CustomersScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(t.customers), actions: const [AccountButton()]),
+      appBar: AppBar(
+        title: Text(t.customers),
+        actions: const [NotificationsButton(), AccountButton()],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/customers/new'),
         icon: const Icon(Icons.add),

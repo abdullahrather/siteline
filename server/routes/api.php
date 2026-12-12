@@ -7,6 +7,8 @@ use App\Http\Controllers\Api\JobPhotoController;
 use App\Http\Controllers\Api\JobReportController;
 use App\Http\Controllers\Api\JobSignatureController;
 use App\Http\Controllers\Api\JobStatusController;
+use App\Http\Controllers\Api\LiveController;
+use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\SiteController;
 use App\Http\Controllers\Api\SyncController;
 use App\Http\Controllers\Api\TeamController;
@@ -37,4 +39,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('time-entries', TimeEntryController::class)->only(['update', 'destroy'])
         ->parameters(['time-entries' => 'entry']);
     Route::get('/sync', SyncController::class);
+
+    Route::get('/live', LiveController::class);
+    Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::post('/notifications/read', [NotificationController::class, 'readAll']);
+    Route::post('/notifications/{notification}/read', [NotificationController::class, 'read'])->whereUuid('notification');
 });
