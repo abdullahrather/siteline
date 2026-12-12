@@ -136,6 +136,46 @@ class FakeServer {
   final sites = <Map<String, Object?>>[];
   final jobs = <Map<String, Object?>>[];
   final invoices = <Map<String, Object?>>[];
+  final quotes = <Map<String, Object?>>[];
+
+  /// Adds a quote for work at [site] with [lines] of `(description, quantity, unit, price)` at
+  /// 19 % VAT.
+  Map<String, Object?> addQuote(
+    String id, {
+    required String site,
+    String title = 'Garden lighting',
+    String status = 'draft',
+    String? number,
+    String? validUntil,
+    List<(String, num, String, num)> lines = const [('Light post', 2, 'piece', 240)],
+  }) {
+    final place = sites.firstWhere((each) => each['id'] == site);
+    final customer = customers.firstWhere((each) => each['id'] == place['customer_id']);
+    final quote = <String, Object?>{
+      'id': id,
+      'status': status,
+      'number': number,
+      'title': title,
+      'currency': 'EUR',
+      'customer': {'id': customer['id'], 'name': customer['name']},
+      'site': place,
+      'job': null,
+      'valid_until': validUntil,
+      'sent_on': status == 'draft' ? null : '2026-12-10',
+    };
+    _setLines(quote, [
+      for (final (description, quantity, unit, price) in lines)
+        {
+          'description': description,
+          'quantity': quantity,
+          'unit': unit,
+          'unit_price': price,
+          'vat_rate': 19,
+        },
+    ]);
+    quotes.add(quote);
+    return quote;
+  }
 
   /// Adds an invoice for [jobId] with [lines] of `(description, quantity, unit, price)` at 19 % VAT.
   Map<String, Object?> addInvoice(
@@ -343,6 +383,28 @@ class FakeServer {
       ),
       ('GET', ['sync']) => _sync(user),
       ('POST', ['jobs', final id, 'invoice']) when user['role'] != 'worker' => _jobInvoice(id),
+      ('GET', ['quotes']) when user['role'] != 'worker' => _json(
+        _page(
+          [
+            for (final quote in quotes.reversed)
+              if (request.url.queryParameters['status'] case final status
+                  when status == null || quote['status'] == status)
+                quote,
+          ],
+          1,
+          50,
+        ),
+      ),
+      ('POST', ['quotes']) when user['role'] != 'worker' => _saveQuote(body),
+      ('GET', ['quotes', final id]) => _one(quotes, id),
+      ('PUT', ['quotes', final id]) => _saveQuote(body, id: id),
+      ('DELETE', ['quotes', final id]) => _delete(quotes, id),
+      ('POST', ['quotes', final id, final action]) => _quoteAction(id, action),
+      ('GET', ['quotes', final id, 'pdf']) => http.Response.bytes(
+        utf8.encode('%PDF-1.7 quote $id'),
+        200,
+        headers: {'content-type': 'application/pdf'},
+      ),
       ('GET', ['invoices']) when user['role'] != 'worker' => _invoices(request.url.queryParameters),
       ('GET', ['invoices', final id]) => _one(invoices, id),
       ('PUT', ['invoices', final id]) => _saveInvoice(id, body),
@@ -593,6 +655,68 @@ class FakeServer {
     invoice['currency'] = body['currency'];
     _setLines(invoice, (body['lines'] as List).cast<Map<String, dynamic>>());
     return _json({'data': invoice});
+  }
+
+  /// Saves a draft quote like the server: a new one, or changes to one not sent yet.
+  http.Response _saveQuote(Map<String, dynamic> body, {String? id}) {
+    final before = quotes.where((each) => each['id'] == id).firstOrNull;
+    if (before != null && before['status'] != 'draft') return _json({'message': 'Sent.'}, 409);
+    final site = sites.firstWhere((each) => each['id'] == body['site_id']);
+    final customer = customers.firstWhere((each) => each['id'] == body['customer_id']);
+    final quote = before ?? {'id': 'quote-${quotes.length + 1}', 'status': 'draft', 'number': null};
+    quote.addAll({
+      'title': body['title'],
+      'currency': body['currency'],
+      'customer': {'id': customer['id'], 'name': customer['name']},
+      'site': site,
+      'job': null,
+      'valid_until': body['valid_until'],
+      'sent_on': null,
+    });
+    _setLines(quote, (body['lines'] as List).cast<Map<String, dynamic>>());
+    if (before == null) quotes.add(quote);
+    return _json({'data': quote}, before == null ? 201 : 200);
+  }
+
+  /// Sends, accepts or declines like the server; accepting makes the job.
+  http.Response _quoteAction(String id, String action) {
+    final quote = quotes.firstWhere((each) => each['id'] == id);
+    final from = action == 'send' ? 'draft' : 'sent';
+    if (quote['status'] != from) return _json({'message': 'Wrong state.'}, 409);
+    switch (action) {
+      case 'send':
+        final sent = quotes.where((each) => each['number'] != null).length;
+        quote.addAll({
+          'status': 'sent',
+          'number': '2026-${'${sent + 1}'.padLeft(4, '0')}',
+          'sent_on': '2026-12-14',
+        });
+      case 'accept':
+        final jobId = 'job-${jobs.length + 1}';
+        jobs.add({
+          'id': jobId,
+          'title': quote['title'],
+          'description': null,
+          'status': 'planned',
+          'starts_at': null,
+          'ends_at': null,
+          'customer': quote['customer'],
+          'site': quote['site'],
+          'assignees': <Object>[],
+          'checklist': <Object>[],
+          'time_entries': <Object>[],
+          'materials': <Object>[],
+          'photos': <Object>[],
+          'signature': null,
+        });
+        quote.addAll({
+          'status': 'accepted',
+          'job': {'id': jobId, 'title': quote['title']},
+        });
+      default:
+        quote['status'] = 'declined';
+    }
+    return _json({'data': quote});
   }
 
   /// Issues like the server: the next number, or what's missing.

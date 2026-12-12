@@ -167,3 +167,45 @@ final invoiceProvider = FutureProvider.autoDispose.family<Invoice, String>((ref,
   final response = await Api.call(() => ref.watch(apiProvider).invoices.invoicesShow(id));
   return response.data;
 });
+
+class QuotePage {
+  const QuotePage(this.quotes, {required this.page, required this.hasMore});
+
+  final List<Quote> quotes;
+  final int page;
+  final bool hasMore;
+}
+
+/// Quotes, newest first, a page at a time; all of them, or those with one status.
+final quoteListProvider = AsyncNotifierProvider.autoDispose
+    .family<QuoteList, QuotePage, QuoteStatus?>(QuoteList.new);
+
+class QuoteList extends AsyncNotifier<QuotePage> {
+  QuoteList(this.status);
+
+  final QuoteStatus? status;
+
+  @override
+  Future<QuotePage> build() => _load(1, const []);
+
+  Future<void> loadMore() async {
+    final current = state.value;
+    if (current == null || !current.hasMore || state.isLoading) return;
+    state = await AsyncValue.guard(() => _load(current.page + 1, current.quotes));
+  }
+
+  Future<QuotePage> _load(int page, List<Quote> before) async {
+    final api = ref.read(apiProvider);
+    final result = await Api.call(() => api.quotes.quotesIndex(status: status, page: page));
+    return QuotePage(
+      [...before, ...result.data],
+      page: page,
+      hasMore: result.meta.currentPage < result.meta.lastPage,
+    );
+  }
+}
+
+final quoteProvider = FutureProvider.autoDispose.family<Quote, String>((ref, id) async {
+  final response = await Api.call(() => ref.watch(apiProvider).quotes.quotesShow(id));
+  return response.data;
+});

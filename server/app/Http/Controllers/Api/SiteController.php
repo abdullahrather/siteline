@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\SiteRequest;
 use App\Http\Resources\SiteResource;
 use App\Models\Customer;
+use App\Models\Quote;
 use App\Models\Site;
 use App\Services\Geocoder;
 use Illuminate\Http\JsonResponse;
@@ -46,6 +47,7 @@ class SiteController extends Controller
         Gate::authorize('delete', $site);
 
         abort_if($site->workOrders()->exists(), 409, 'This site has jobs, so it can\'t be deleted.');
+        abort_if(Quote::query()->where('site_id', $site->id)->exists(), 409, 'This site has quotes, so it can\'t be deleted.');
 
         $site->delete();
 

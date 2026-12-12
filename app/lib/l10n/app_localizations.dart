@@ -1364,6 +1364,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a rate from 0 to 100.'**
   String get vatInvalid;
+
+  /// No description provided for @quotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Quotes'**
+  String get quotes;
+
+  /// No description provided for @quote.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote'**
+  String get quote;
+
+  /// No description provided for @noQuotes.
+  ///
+  /// In en, this message translates to:
+  /// **'No quotes here. Start one with New quote.'**
+  String get noQuotes;
+
+  /// No description provided for @newQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'New quote'**
+  String get newQuote;
+
+  /// No description provided for @editQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit quote'**
+  String get editQuote;
+
+  /// No description provided for @deleteQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete draft'**
+  String get deleteQuote;
+
+  /// No description provided for @filterOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get filterOpen;
+
+  /// No description provided for @filterAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get filterAccepted;
+
+  /// No description provided for @quoteDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get quoteDraft;
+
+  /// No description provided for @quoteSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get quoteSent;
+
+  /// No description provided for @quoteAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get quoteAccepted;
+
+  /// No description provided for @quoteDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get quoteDeclined;
+
+  /// No description provided for @validUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until {date}'**
+  String validUntil(String date);
+
+  /// No description provided for @sentOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent {date}'**
+  String sentOn(String date);
+
+  /// No description provided for @validUntilLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until'**
+  String get validUntilLabel;
+
+  /// No description provided for @noValidUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'No end date'**
+  String get noValidUntil;
+
+  /// No description provided for @sendQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as sent'**
+  String get sendQuote;
+
+  /// No description provided for @sendQuoteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark this quote as sent?'**
+  String get sendQuoteConfirmTitle;
+
+  /// No description provided for @sendQuoteConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It gets the next number and today\'s date. After that, it can\'t be changed or deleted.'**
+  String get sendQuoteConfirmBody;
+
+  /// No description provided for @acceptQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get acceptQuote;
+
+  /// No description provided for @declineQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get declineQuote;
+
+  /// No description provided for @quoteGrossTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get quoteGrossTotal;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

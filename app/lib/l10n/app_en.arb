@@ -350,5 +350,41 @@
   },
   "grossTotal": "Total due",
   "priceInvalid": "Enter an amount with up to two decimals.",
-  "vatInvalid": "Enter a rate from 0 to 100."
+  "vatInvalid": "Enter a rate from 0 to 100.",
+  "quotes": "Quotes",
+  "quote": "Quote",
+  "noQuotes": "No quotes here. Start one with New quote.",
+  "newQuote": "New quote",
+  "editQuote": "Edit quote",
+  "deleteQuote": "Delete draft",
+  "filterOpen": "Sent",
+  "filterAccepted": "Accepted",
+  "quoteDraft": "Draft",
+  "quoteSent": "Sent",
+  "quoteAccepted": "Accepted",
+  "quoteDeclined": "Declined",
+  "validUntil": "Valid until {date}",
+  "@validUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sentOn": "Sent {date}",
+  "@sentOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "validUntilLabel": "Valid until",
+  "noValidUntil": "No end date",
+  "sendQuote": "Mark as sent",
+  "sendQuoteConfirmTitle": "Mark this quote as sent?",
+  "sendQuoteConfirmBody": "It gets the next number and today's date. After that, it can't be changed or deleted.",
+  "acceptQuote": "Accepted",
+  "declineQuote": "Declined",
+  "quoteGrossTotal": "Total"
 }

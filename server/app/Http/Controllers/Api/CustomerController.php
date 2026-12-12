@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\CustomerRequest;
 use App\Http\Resources\CustomerResource;
 use App\Models\Customer;
+use App\Models\Quote;
 use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Database\Eloquent\Builder;
@@ -72,6 +73,7 @@ class CustomerController extends Controller
         Gate::authorize('delete', $customer);
 
         abort_if($customer->workOrders()->exists(), 409, 'This customer has jobs, so it can\'t be deleted.');
+        abort_if(Quote::query()->where('customer_id', $customer->id)->exists(), 409, 'This customer has quotes, so it can\'t be deleted.');
 
         $customer->delete();
 

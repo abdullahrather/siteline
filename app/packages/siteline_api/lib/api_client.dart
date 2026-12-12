@@ -209,6 +209,8 @@ class ApiClient {
           return CustomerRequest.fromJson(value);
         case 'CustomerResource':
           return CustomerResource.fromJson(value);
+        case 'CustomersDestroy409Response':
+          return CustomersDestroy409Response.fromJson(value);
         case 'CustomersIndex200Response':
           return CustomersIndex200Response.fromJson(value);
         case 'CustomersIndex200ResponseLinks':
@@ -269,6 +271,18 @@ class ApiClient {
           return NotificationResource.fromJson(value);
         case 'PushTokenStoreRequest':
           return PushTokenStoreRequest.fromJson(value);
+        case 'QuoteRequest':
+          return QuoteRequest.fromJson(value);
+        case 'QuoteResource':
+          return QuoteResource.fromJson(value);
+        case 'QuoteResourceJob':
+          return QuoteResourceJob.fromJson(value);
+        case 'QuoteStatus':
+          return QuoteStatusTypeTransformer().decode(value);
+        case 'QuotesIndex200Response':
+          return QuotesIndex200Response.fromJson(value);
+        case 'QuotesStore201Response':
+          return QuotesStore201Response.fromJson(value);
         case 'Role':
           return RoleTypeTransformer().decode(value);
         case 'SiteRequest':

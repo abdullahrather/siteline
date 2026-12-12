@@ -708,4 +708,75 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vatInvalid => 'Enter a rate from 0 to 100.';
+
+  @override
+  String get quotes => 'Quotes';
+
+  @override
+  String get quote => 'Quote';
+
+  @override
+  String get noQuotes => 'No quotes here. Start one with New quote.';
+
+  @override
+  String get newQuote => 'New quote';
+
+  @override
+  String get editQuote => 'Edit quote';
+
+  @override
+  String get deleteQuote => 'Delete draft';
+
+  @override
+  String get filterOpen => 'Sent';
+
+  @override
+  String get filterAccepted => 'Accepted';
+
+  @override
+  String get quoteDraft => 'Draft';
+
+  @override
+  String get quoteSent => 'Sent';
+
+  @override
+  String get quoteAccepted => 'Accepted';
+
+  @override
+  String get quoteDeclined => 'Declined';
+
+  @override
+  String validUntil(String date) {
+    return 'Valid until $date';
+  }
+
+  @override
+  String sentOn(String date) {
+    return 'Sent $date';
+  }
+
+  @override
+  String get validUntilLabel => 'Valid until';
+
+  @override
+  String get noValidUntil => 'No end date';
+
+  @override
+  String get sendQuote => 'Mark as sent';
+
+  @override
+  String get sendQuoteConfirmTitle => 'Mark this quote as sent?';
+
+  @override
+  String get sendQuoteConfirmBody =>
+      'It gets the next number and today\'s date. After that, it can\'t be changed or deleted.';
+
+  @override
+  String get acceptQuote => 'Accepted';
+
+  @override
+  String get declineQuote => 'Declined';
+
+  @override
+  String get quoteGrossTotal => 'Total';
 }

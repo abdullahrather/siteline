@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\InvoiceStatus;
 use App\Enums\Unit;
+use App\Models\Concerns\HasDocumentTotals;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -38,7 +39,7 @@ use RoundingMode;
 #[Fillable(['title', 'currency'])]
 class Invoice extends Model
 {
-    use HasUuids;
+    use HasDocumentTotals, HasUuids;
 
     protected function casts(): array
     {
@@ -54,13 +55,18 @@ class Invoice extends Model
     }
 
     /**
-     * A draft invoice for [job]: a line for the time worked at the company's hourly rate, and a
-     * line for each material, priced at 0 for the office to fill in. Line texts are in the
-     * current language.
+     * A draft invoice for [job]. For a job from a quote, the quote's lines and prices; otherwise a
+     * line for the time worked at the company's hourly rate, and a line for each material, priced
+     * at 0 for the office to fill in. Line texts are in the current language.
      */
     public static function startFor(WorkOrder $job): self
     {
         $company = $job->company;
+        if ($quote = $job->quote) {
+            return self::start($job, $quote->currency, array_values($quote->lines->map(fn (QuoteLine $line) => $line->only([
+                'description', 'quantity', 'unit', 'unit_price', 'vat_rate',
+            ]))->all()));
+        }
         $vatRate = $company->vat_rate ?? '0';
         $minutes = $job->timeEntries->sum(fn (TimeEntry $entry) => $entry->ended_at === null ? 0 : (int) $entry->started_at->diffInMinutes($entry->ended_at));
 
@@ -84,15 +90,21 @@ class Invoice extends Model
             ];
         }
 
-        return DB::transaction(function () use ($job, $company, $lines) {
+        return self::start($job, $company->currency, $lines);
+    }
+
+    /** @param  list<array<string, mixed>>  $lines */
+    private static function start(WorkOrder $job, string $currency, array $lines): self
+    {
+        return DB::transaction(function () use ($job, $currency, $lines) {
             $invoice = new self;
             $invoice->forceFill([
-                'company_id' => $company->id,
+                'company_id' => $job->company_id,
                 'customer_id' => $job->customer_id,
                 'work_order_id' => $job->id,
                 'status' => InvoiceStatus::Draft,
                 'title' => $job->title,
-                'currency' => $company->currency,
+                'currency' => $currency,
             ])->save();
             foreach ($lines as $position => $line) {
                 $invoice->lines()->create([...$line, 'position' => $position]);
@@ -124,33 +136,6 @@ class Invoice extends Model
     public function lines(): HasMany
     {
         return $this->hasMany(InvoiceLine::class)->orderBy('position');
-    }
-
-    /**
-     * The net total, VAT per rate and the total to pay, as decimal strings.
-     *
-     * @return array{net: string, vat: string, gross: string, vat_rates: list<array{rate: string, net: string, vat: string}>}
-     */
-    public function totals(): array
-    {
-        /** @var array<string, array{rate: numeric-string, net: numeric-string}> $byRate */
-        $byRate = [];
-        foreach ($this->lines as $line) {
-            $sum = $byRate[$line->vat_rate]['net'] ?? '0';
-            $byRate[$line->vat_rate] = ['rate' => $line->vat_rate, 'net' => bcadd($sum, $line->net(), 2)];
-        }
-        usort($byRate, fn (array $a, array $b) => bccomp($b['rate'], $a['rate'], 2));
-
-        $rates = [];
-        $net = $vat = '0';
-        foreach ($byRate as ['rate' => $rate, 'net' => $rateNet]) {
-            $rateVat = bcround(bcdiv(bcmul($rateNet, $rate, 4), '100', 6), 2, RoundingMode::HalfAwayFromZero);
-            $rates[] = ['rate' => $rate, 'net' => $rateNet, 'vat' => $rateVat];
-            $net = bcadd($net, $rateNet, 2);
-            $vat = bcadd($vat, $rateVat, 2);
-        }
-
-        return ['net' => $net, 'vat' => $vat, 'gross' => bcadd($net, $vat, 2), 'vat_rates' => $rates];
     }
 
     /**
@@ -223,14 +208,7 @@ class Invoice extends Model
             if (! $this->lockDraft()) {
                 return false;
             }
-            $next = 1 + (int) self::query()
-                ->where('company_id', $this->company_id)
-                ->where('number', 'like', $today->year.'-%')
-                ->pluck('number')
-                ->map(fn (mixed $number) => is_string($number) ? (int) substr($number, 5) : 0)
-                ->max();
-
-            $this->number = sprintf('%d-%04d', $today->year, $next);
+            $this->number = $this->nextNumber($today->year);
             $this->issued_on = $today;
             $this->due_on = $today->addDays($this->company->payment_days ?? 0);
             $this->seller = $this->seller();

@@ -16,6 +16,9 @@ import 'screens/job_screen.dart';
 import 'screens/jobs_screen.dart';
 import 'screens/map_screen.dart';
 import 'screens/notifications_screen.dart';
+import 'screens/quote_form_screen.dart';
+import 'screens/quote_screen.dart';
+import 'screens/quotes_screen.dart';
 import 'screens/sign_in_screen.dart';
 import 'screens/team_screen.dart';
 import 'widgets/shell.dart';
@@ -38,6 +41,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (path == '/sign-in' || path == '/') return '/jobs';
       final officeOnly =
           path.startsWith('/customers') ||
+          path.startsWith('/quotes') ||
           path.startsWith('/invoices') ||
           path == '/team' ||
           path == '/jobs/new' ||
@@ -81,6 +85,23 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'edit',
                     builder: (_, state) => CustomerFormScreen(id: state.pathParameters['id']),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          GoRoute(
+            path: '/quotes',
+            builder: (_, _) => const QuotesScreen(),
+            routes: [
+              GoRoute(path: 'new', builder: (_, _) => const QuoteFormScreen()),
+              GoRoute(
+                path: ':id',
+                builder: (_, state) => QuoteScreen(id: state.pathParameters['id']!),
+                routes: [
+                  GoRoute(
+                    path: 'edit',
+                    builder: (_, state) => QuoteFormScreen(id: state.pathParameters['id']),
                   ),
                 ],
               ),

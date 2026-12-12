@@ -148,12 +148,12 @@ class InvoiceScreen extends ConsumerWidget {
       ),
       bottomNavigationBar: switch (loaded?.status) {
         null => null,
-        InvoiceStatus.draft => _Action(
+        InvoiceStatus.draft => BottomAction(
           label: t.issueInvoice,
           icon: Icons.send_outlined,
           onPressed: () => _issue(context, ref),
         ),
-        InvoiceStatus.paid => _Action(
+        InvoiceStatus.paid => BottomAction(
           label: t.markUnpaid,
           icon: Icons.undo,
           tonal: true,
@@ -166,7 +166,7 @@ class InvoiceScreen extends ConsumerWidget {
             ),
           ),
         ),
-        _ => _Action(
+        _ => BottomAction(
           label: t.markPaid,
           icon: Icons.check,
           onPressed: () => _markPaid(context, ref, loaded!),
@@ -176,8 +176,10 @@ class InvoiceScreen extends ConsumerWidget {
   }
 }
 
-class _Action extends StatelessWidget {
-  const _Action({
+/// The main action at the bottom of a document screen.
+class BottomAction extends StatelessWidget {
+  const BottomAction({
+    super.key,
     required this.label,
     required this.icon,
     required this.onPressed,
@@ -262,18 +264,19 @@ class _Details extends StatelessWidget {
             trailing: Text(money(line.net)),
           ),
         const Divider(),
-        _Total(label: t.netTotal, amount: money(invoice.net)),
+        TotalRow(label: t.netTotal, amount: money(invoice.net)),
         for (final vat in invoice.vatRates)
-          _Total(label: t.vatAt(rate.format(vat.rate)), amount: money(vat.vat)),
-        _Total(label: t.grossTotal, amount: money(invoice.gross), style: total),
+          TotalRow(label: t.vatAt(rate.format(vat.rate)), amount: money(vat.vat)),
+        TotalRow(label: t.grossTotal, amount: money(invoice.gross), style: total),
         const SizedBox(height: 16),
       ],
     );
   }
 }
 
-class _Total extends StatelessWidget {
-  const _Total({required this.label, required this.amount, this.style});
+/// One amount under the lines: net, VAT or the total.
+class TotalRow extends StatelessWidget {
+  const TotalRow({super.key, required this.label, required this.amount, this.style});
 
   final String label;
   final String amount;

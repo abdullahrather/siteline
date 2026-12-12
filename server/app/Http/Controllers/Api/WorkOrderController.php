@@ -83,11 +83,12 @@ class WorkOrderController extends Controller
     public function update(WorkOrderRequest $request, WorkOrder $job, #[CurrentUser] User $user, JobNotifier $notifier): WorkOrderResource
     {
         Gate::authorize('update', $job);
-        // The invoice is the customer's; it can't move to another one with the job.
+        // The quote and invoice are the customer's; they can't move to another one with the job.
         abort_if(
-            $request->string('customer_id')->value() !== $job->customer_id && $job->invoice()->exists(),
+            $request->string('customer_id')->value() !== $job->customer_id
+                && ($job->invoice()->exists() || $job->quote()->exists()),
             409,
-            'This job has an invoice, so its customer can\'t change.',
+            'This job has a quote or invoice, so its customer can\'t change.',
         );
 
         [$assignments, $statusChanged] = DB::transaction(function () use ($request, $job) {
@@ -117,6 +118,7 @@ class WorkOrderController extends Controller
     {
         Gate::authorize('delete', $job);
         abort_if($job->invoice()->exists(), 409, 'This job has an invoice, so it can\'t be deleted.');
+        abort_if($job->quote()->exists(), 409, 'This job comes from a quote, so it can\'t be deleted.');
 
         $job->delete();
 
