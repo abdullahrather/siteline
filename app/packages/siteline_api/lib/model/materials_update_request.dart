@@ -25,7 +25,8 @@ class MaterialsUpdateRequest {
 
   num quantity;
 
-  Unit unit;
+  /// How material and work are counted. 
+  MaterialsUpdateRequestUnitEnum unit;
 
   @override
   bool operator ==(Object other) => identical(this, other) || other is MaterialsUpdateRequest &&
@@ -80,7 +81,7 @@ class MaterialsUpdateRequest {
         jobId: mapValueOfType<String>(json, r'job_id')!,
         description: mapValueOfType<String>(json, r'description')!,
         quantity: num.parse('${json[r'quantity']}'),
-        unit: Unit.fromJson(json[r'unit'])!,
+        unit: MaterialsUpdateRequestUnitEnum.fromJson(json[r'unit'])!,
       );
     }
     return null;
@@ -134,4 +135,90 @@ class MaterialsUpdateRequest {
     'unit',
   };
 }
+
+/// How material and work are counted. 
+enum MaterialsUpdateRequestUnitEnum {
+  piece._(r'piece'),
+  metre._(r'metre'),
+  squareMetre._(r'square_metre'),
+  cubicMetre._(r'cubic_metre'),
+  kilogram._(r'kilogram'),
+  litre._(r'litre'),
+  ;
+
+  /// Instantiate a new enum with the provided value.
+  const MaterialsUpdateRequestUnitEnum._(this._value);
+
+  /// The underlying value of this enum member.
+  final String _value;
+
+  @override
+  String toString() => _value;
+
+  /// Encodes this enum as a value suitable for JSON.
+  String toJson() => _value;
+
+  /// Returns the instance of [MaterialsUpdateRequestUnitEnum] that was successfully decoded
+  /// from the passed [value] on success, null otherwise.
+  static MaterialsUpdateRequestUnitEnum? fromJson(dynamic value) => MaterialsUpdateRequestUnitEnumTypeTransformer().decode(value);
+
+  /// Returns a [List] containing instances of [MaterialsUpdateRequestUnitEnum]
+  /// that were successfully decoded from the passed [JSON][json].
+  static List<MaterialsUpdateRequestUnitEnum> listFromJson(dynamic json, {bool growable = false,}) {
+    final result = <MaterialsUpdateRequestUnitEnum>[];
+    if (json is List && json.isNotEmpty) {
+      for (final row in json) {
+        final value = MaterialsUpdateRequestUnitEnum.fromJson(row);
+        if (value != null) {
+          result.add(value);
+        }
+      }
+    }
+    return result.toList(growable: growable);
+  }
+}
+
+/// Transformation class that can [encode] an instance of [MaterialsUpdateRequestUnitEnum] to String,
+/// and [decode] dynamic data back to [MaterialsUpdateRequestUnitEnum].
+class MaterialsUpdateRequestUnitEnumTypeTransformer {
+  factory MaterialsUpdateRequestUnitEnumTypeTransformer() => _instance ??= const MaterialsUpdateRequestUnitEnumTypeTransformer._();
+
+  const MaterialsUpdateRequestUnitEnumTypeTransformer._();
+
+  String encode(MaterialsUpdateRequestUnitEnum data) => data._value;
+
+  /// Returns the instance of [MaterialsUpdateRequestUnitEnum] that was successfully decoded
+  /// from the passed [data] value on success, null otherwise.
+  ///
+  /// If [allowNull] is true and the [dynamic value][data] cannot be decoded successfully,
+  /// then null is returned. However, if [allowNull] is false and the [dynamic value][data]
+  /// cannot be decoded successfully, then an [UnimplementedError] is thrown.
+  ///
+  /// The [allowNull] is very handy when an API changes and a new enum value is added or removed,
+  /// and users are still using an old app with the old code.
+  MaterialsUpdateRequestUnitEnum? decode(dynamic data, {bool allowNull = true}) {
+    if (data is MaterialsUpdateRequestUnitEnum) {
+      return data;
+    }
+    if (data != null) {
+      switch (data) {
+        case r'piece': return MaterialsUpdateRequestUnitEnum.piece;
+        case r'metre': return MaterialsUpdateRequestUnitEnum.metre;
+        case r'square_metre': return MaterialsUpdateRequestUnitEnum.squareMetre;
+        case r'cubic_metre': return MaterialsUpdateRequestUnitEnum.cubicMetre;
+        case r'kilogram': return MaterialsUpdateRequestUnitEnum.kilogram;
+        case r'litre': return MaterialsUpdateRequestUnitEnum.litre;
+        default:
+          if (!allowNull) {
+            throw ArgumentError('Unknown enum value to decode: $data');
+          }
+      }
+    }
+    return null;
+  }
+
+  /// The singleton instance of this transformer.
+  static MaterialsUpdateRequestUnitEnumTypeTransformer? _instance;
+}
+
 

@@ -1136,6 +1136,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved.'**
   String get saved;
+
+  /// No description provided for @invoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoices'**
+  String get invoices;
+
+  /// No description provided for @invoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice'**
+  String get invoice;
+
+  /// No description provided for @noInvoices.
+  ///
+  /// In en, this message translates to:
+  /// **'No invoices here. Start one from a job.'**
+  String get noInvoices;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// No description provided for @filterDrafts.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafts'**
+  String get filterDrafts;
+
+  /// No description provided for @filterUnpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid'**
+  String get filterUnpaid;
+
+  /// No description provided for @filterPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get filterPaid;
+
+  /// No description provided for @invoiceDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get invoiceDraft;
+
+  /// No description provided for @invoiceUnpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid'**
+  String get invoiceUnpaid;
+
+  /// No description provided for @invoicePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get invoicePaid;
+
+  /// No description provided for @invoiceOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get invoiceOverdue;
+
+  /// No description provided for @issuedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Issued {date}'**
+  String issuedOn(String date);
+
+  /// No description provided for @dueOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String dueOn(String date);
+
+  /// No description provided for @paidOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {date}'**
+  String paidOn(String date);
+
+  /// No description provided for @billTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill to'**
+  String get billTo;
+
+  /// No description provided for @editInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit invoice'**
+  String get editInvoice;
+
+  /// No description provided for @deleteInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete draft'**
+  String get deleteInvoice;
+
+  /// No description provided for @issueInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue invoice'**
+  String get issueInvoice;
+
+  /// No description provided for @issueConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue this invoice?'**
+  String get issueConfirmTitle;
+
+  /// No description provided for @issueConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It gets the next number and today\'s date. After that, it can\'t be changed or deleted.'**
+  String get issueConfirmBody;
+
+  /// No description provided for @issue.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue'**
+  String get issue;
+
+  /// No description provided for @issueNeedsCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the company\'s address and its VAT ID or tax number first, in the company details.'**
+  String get issueNeedsCompany;
+
+  /// No description provided for @issueNeedsCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the customer\'s billing address first.'**
+  String get issueNeedsCustomer;
+
+  /// No description provided for @issueNeedsLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one line first.'**
+  String get issueNeedsLines;
+
+  /// No description provided for @markPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as paid'**
+  String get markPaid;
+
+  /// No description provided for @markUnpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as unpaid'**
+  String get markUnpaid;
+
+  /// No description provided for @invoiceLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Lines'**
+  String get invoiceLines;
+
+  /// No description provided for @addLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Add line'**
+  String get addLine;
+
+  /// No description provided for @removeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove line'**
+  String get removeLine;
+
+  /// No description provided for @unitPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit price, net'**
+  String get unitPrice;
+
+  /// No description provided for @vatPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT %'**
+  String get vatPercent;
+
+  /// No description provided for @vat.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT'**
+  String get vat;
+
+  /// No description provided for @unitHour.
+  ///
+  /// In en, this message translates to:
+  /// **'h'**
+  String get unitHour;
+
+  /// No description provided for @netTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total net'**
+  String get netTotal;
+
+  /// No description provided for @vatAt.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT {rate} %'**
+  String vatAt(String rate);
+
+  /// No description provided for @grossTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total due'**
+  String get grossTotal;
+
+  /// No description provided for @priceInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount with up to two decimals.'**
+  String get priceInvalid;
+
+  /// No description provided for @vatInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a rate from 0 to 100.'**
+  String get vatInvalid;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -20,7 +20,7 @@ class AppShell extends ConsumerWidget {
   final String location;
   final Widget child;
 
-  static const _paths = ['/jobs', '/customers', '/team'];
+  static const _paths = ['/jobs', '/customers', '/invoices', '/team'];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -35,6 +35,7 @@ class AppShell extends ConsumerWidget {
     final destinations = [
       (Icons.event_note_outlined, Icons.event_note, t.jobs),
       (Icons.people_outline, Icons.people, t.customers),
+      (Icons.receipt_long_outlined, Icons.receipt_long, t.invoices),
       (Icons.badge_outlined, Icons.badge, t.team),
     ];
 

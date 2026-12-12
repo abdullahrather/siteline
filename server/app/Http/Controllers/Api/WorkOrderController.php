@@ -83,6 +83,12 @@ class WorkOrderController extends Controller
     public function update(WorkOrderRequest $request, WorkOrder $job, #[CurrentUser] User $user, JobNotifier $notifier): WorkOrderResource
     {
         Gate::authorize('update', $job);
+        // The invoice is the customer's; it can't move to another one with the job.
+        abort_if(
+            $request->string('customer_id')->value() !== $job->customer_id && $job->invoice()->exists(),
+            409,
+            'This job has an invoice, so its customer can\'t change.',
+        );
 
         [$assignments, $statusChanged] = DB::transaction(function () use ($request, $job) {
             $job->fill($request->jobFields());
@@ -106,9 +112,11 @@ class WorkOrderController extends Controller
         return new WorkOrderResource($job->load(WorkOrder::DETAILS));
     }
 
+    /** Jobs with an invoice stay, so the invoice keeps its job. */
     public function destroy(WorkOrder $job): Response
     {
         Gate::authorize('delete', $job);
+        abort_if($job->invoice()->exists(), 409, 'This job has an invoice, so it can\'t be deleted.');
 
         $job->delete();
 

@@ -135,6 +135,86 @@ class FakeServer {
 
   final sites = <Map<String, Object?>>[];
   final jobs = <Map<String, Object?>>[];
+  final invoices = <Map<String, Object?>>[];
+
+  /// Adds an invoice for [jobId] with [lines] of `(description, quantity, unit, price)` at 19 % VAT.
+  Map<String, Object?> addInvoice(
+    String id, {
+    required String jobId,
+    String status = 'draft',
+    String? number,
+    bool overdue = false,
+    String currency = 'EUR',
+    List<(String, num, String, num)> lines = const [('Labour', 2, 'hour', 68)],
+  }) {
+    final job = jobs.firstWhere((each) => each['id'] == jobId);
+    final invoice = <String, Object?>{
+      'id': id,
+      'status': status,
+      'overdue': overdue,
+      'number': number,
+      'title': job['title'],
+      'currency': currency,
+      'customer': job['customer'],
+      'job': {'id': job['id'], 'title': job['title']},
+      'issued_on': status == 'draft' ? null : '2026-12-10',
+      'due_on': status == 'draft' ? null : '2026-12-24',
+      'paid_on': status == 'paid' ? '2026-12-12' : null,
+      'seller': {
+        for (final field in ['street', 'postal_code', 'city', 'country', 'vat_id', 'tax_number'])
+          field: companyDetails[field],
+        'name': companyDetails['name'],
+        'iban': companyDetails['iban'],
+        'bic': companyDetails['bic'],
+      },
+      'buyer': {'name': (job['customer']! as Map)['name'], ..._billingAddress(jobId)},
+    };
+    _setLines(invoice, [
+      for (final (description, quantity, unit, price) in lines)
+        {
+          'description': description,
+          'quantity': quantity,
+          'unit': unit,
+          'unit_price': price,
+          'vat_rate': 19,
+        },
+    ]);
+    invoices.add(invoice);
+    return invoice;
+  }
+
+  Map<String, Object?> _billingAddress(String jobId) {
+    final job = jobs.firstWhere((each) => each['id'] == jobId);
+    final customer = customers.firstWhere((each) => each['id'] == (job['customer']! as Map)['id']);
+    return {
+      for (final field in ['street', 'postal_code', 'city', 'country']) field: customer[field],
+    };
+  }
+
+  /// Stores [lines] on [invoice] with their amounts and the totals, like the server.
+  void _setLines(Map<String, Object?> invoice, List<Map<String, dynamic>> lines) {
+    int cents(num amount) => (amount * 100).round();
+    final byRate = <num, int>{};
+    invoice['lines'] = [
+      for (final line in lines)
+        () {
+          final net = cents(line['quantity'] as num) * cents(line['unit_price'] as num) / 10000;
+          final rounded = cents(net);
+          byRate[line['vat_rate'] as num] = (byRate[line['vat_rate'] as num] ?? 0) + rounded;
+          return {...line, 'net': rounded / 100};
+        }(),
+    ];
+    final rates = [
+      for (final MapEntry(key: rate, value: net) in byRate.entries)
+        {'rate': rate, 'net': net / 100, 'vat': (net * rate / 100).round() / 100},
+    ];
+    final net = byRate.values.fold(0, (sum, each) => sum + each) / 100;
+    final vat = rates.fold<num>(0, (sum, each) => sum + each['vat']!);
+    invoice['vat_rates'] = rates;
+    invoice['net'] = net;
+    invoice['vat'] = (vat * 100).round() / 100;
+    invoice['gross'] = ((net + vat) * 100).round() / 100;
+  }
 
   static const _tokens = {'token-1': mara, 'token-2': leo};
 
@@ -262,6 +342,18 @@ class FakeServer {
         headers: {'content-type': 'application/pdf'},
       ),
       ('GET', ['sync']) => _sync(user),
+      ('POST', ['jobs', final id, 'invoice']) when user['role'] != 'worker' => _jobInvoice(id),
+      ('GET', ['invoices']) when user['role'] != 'worker' => _invoices(request.url.queryParameters),
+      ('GET', ['invoices', final id]) => _one(invoices, id),
+      ('PUT', ['invoices', final id]) => _saveInvoice(id, body),
+      ('DELETE', ['invoices', final id]) => _delete(invoices, id),
+      ('POST', ['invoices', final id, 'issue']) => _issue(id),
+      ('PUT', ['invoices', final id, 'payment']) => _payment(id, body),
+      ('GET', ['invoices', final id, 'pdf']) => http.Response.bytes(
+        utf8.encode('%PDF-1.7 invoice $id'),
+        200,
+        headers: {'content-type': 'application/pdf'},
+      ),
       ('POST', ['push-tokens']) => _registerDevice(body),
       ('GET', ['live']) => _json({'key': 'test-key', 'port': 8180, 'scheme': 'http'}),
       ('POST', ['broadcasting', 'auth']) => _authorize(body, user),
@@ -443,6 +535,91 @@ class FakeServer {
       (job['materials']! as List).removeWhere((material) => (material as Map)['id'] == id);
     }
     return http.Response('', 204);
+  }
+
+  /// The job's invoice: the one it has, or a new draft from its time and materials.
+  http.Response _jobInvoice(String jobId) {
+    if (invoices.where((each) => (each['job']! as Map)['id'] == jobId).firstOrNull
+        case final existing?) {
+      return _json({'data': existing});
+    }
+    final job = jobs.firstWhere((each) => each['id'] == jobId);
+    final minutes = (job['time_entries']! as List).cast<Map>().fold<int>(
+      0,
+      (sum, entry) => entry['ended_at'] == null
+          ? sum
+          : sum +
+                DateTime.parse(entry['ended_at'] as String)
+                    .difference(DateTime.parse(entry['started_at'] as String))
+                    .inMinutes,
+    );
+    final invoice = addInvoice(
+      'invoice-${invoices.length + 1}',
+      jobId: jobId,
+      lines: [
+        if (minutes > 0)
+          ('Labour: ${job['title']}', (minutes / 60 * 100).round() / 100, 'hour', 68),
+        for (final material in (job['materials']! as List).cast<Map>())
+          (
+            material['description'] as String,
+            material['quantity'] as num,
+            material['unit'] as String,
+            0,
+          ),
+      ],
+    );
+    return _json({'data': invoice}, 201);
+  }
+
+  http.Response _invoices(Map<String, String> query) => _json(
+    _page(
+      [
+        for (final invoice in invoices.reversed)
+          if (query['status'] == null || invoice['status'] == query['status']) invoice,
+      ],
+      1,
+      50,
+    ),
+  );
+
+  Map<String, Object?>? _invoice(String id) =>
+      invoices.where((each) => each['id'] == id).firstOrNull;
+
+  http.Response _saveInvoice(String id, Map<String, dynamic> body) {
+    final invoice = _invoice(id);
+    if (invoice == null) return _json({'message': 'Not found.'}, 404);
+    if (invoice['status'] != 'draft') return _json({'message': 'Issued.'}, 409);
+    invoice['title'] = body['title'];
+    invoice['currency'] = body['currency'];
+    _setLines(invoice, (body['lines'] as List).cast<Map<String, dynamic>>());
+    return _json({'data': invoice});
+  }
+
+  /// Issues like the server: the next number, or what's missing.
+  http.Response _issue(String id) {
+    final invoice = _invoice(id)!;
+    final missing = {
+      if (companyDetails['street'] == null || companyDetails['vat_id'] == null)
+        'company': ['The company needs its address and a VAT ID or tax number.'],
+      if ((invoice['buyer']! as Map)['street'] == null)
+        'customer': ['The customer needs a billing address.'],
+    };
+    if (missing.isNotEmpty) return _json({'message': 'Invalid.', 'errors': missing}, 422);
+    final issued = invoices.where((each) => each['number'] != null).length;
+    invoice.addAll({
+      'status': 'issued',
+      'number': '2026-${'${issued + 1}'.padLeft(4, '0')}',
+      'issued_on': '2026-12-14',
+      'due_on': '2026-12-28',
+    });
+    return _json({'data': invoice});
+  }
+
+  http.Response _payment(String id, Map<String, dynamic> body) {
+    final invoice = _invoice(id)!;
+    invoice['paid_on'] = body['paid_on'];
+    invoice['status'] = body['paid_on'] == null ? 'issued' : 'paid';
+    return _json({'data': invoice});
   }
 
   /// Saves the company's details like the server: IBAN in capitals without spaces.

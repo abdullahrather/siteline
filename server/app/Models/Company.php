@@ -57,6 +57,12 @@ class Company extends Model
         return $this->hasMany(Site::class);
     }
 
+    /** @return HasMany<Invoice, $this> */
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class);
+    }
+
     /** @return HasMany<WorkOrder, $this> */
     public function workOrders(): HasMany
     {

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:siteline_api/api.dart' as sl;
 
 import '../api/api.dart';
 import '../auth/auth_controller.dart';
@@ -48,6 +49,29 @@ class JobScreen extends ConsumerWidget {
     }
   }
 
+  /// Opens the job's invoice, starting a draft from its time and materials the first time.
+  Future<void> _invoice(BuildContext context, WidgetRef ref) async {
+    final t = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
+    try {
+      final invoice = await Api.call(
+        () => ref
+            .read(apiProvider)
+            .jobInvoice
+            .jobInvoice(
+              id,
+              jobInvoiceRequest: sl.JobInvoiceRequest(
+                locale: sl.JobInvoiceRequestLocaleEnum.fromJson(locale),
+              ),
+            ),
+      );
+      ref.invalidate(invoiceListProvider);
+      if (context.mounted) await context.push('/invoices/${invoice.data.id}');
+    } on ApiException catch (error) {
+      if (context.mounted) showMessage(context, failureMessage(t, error));
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
@@ -76,6 +100,11 @@ class JobScreen extends ConsumerWidget {
               onPressed: () => _report(context, ref, job.value!),
             ),
           if (managesWork && job.value != null) ...[
+            IconButton(
+              tooltip: t.invoice,
+              icon: const Icon(Icons.receipt_long_outlined),
+              onPressed: () => _invoice(context, ref),
+            ),
             IconButton(
               tooltip: t.edit,
               icon: const Icon(Icons.edit_outlined),

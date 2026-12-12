@@ -106,6 +106,7 @@ String unitLabel(AppLocalizations t, Unit unit) => switch (unit) {
   Unit.cubicMetre => t.unitCubicMetre,
   Unit.kilogram => t.unitKilogram,
   Unit.litre => t.unitLitre,
+  Unit.hour => t.unitHour,
 };
 
 /// A number typed with a decimal point or comma, as people write it in English or German.
@@ -203,7 +204,8 @@ class _MaterialDialogState extends State<MaterialDialog> {
                       initialValue: _unit,
                       decoration: InputDecoration(labelText: t.unit),
                       items: [
-                        for (final unit in Unit.values)
+                        // Hours are for work on invoices, not for material.
+                        for (final unit in Unit.values.where((unit) => unit != Unit.hour))
                           DropdownMenuItem(value: unit, child: Text(unitLabel(t, unit))),
                       ],
                       onChanged: (unit) => setState(() => _unit = unit!),

@@ -8,6 +8,9 @@ import 'screens/company_screen.dart';
 import 'screens/customer_form_screen.dart';
 import 'screens/customer_screen.dart';
 import 'screens/customers_screen.dart';
+import 'screens/invoice_form_screen.dart';
+import 'screens/invoice_screen.dart';
+import 'screens/invoices_screen.dart';
 import 'screens/job_form_screen.dart';
 import 'screens/job_screen.dart';
 import 'screens/jobs_screen.dart';
@@ -35,6 +38,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (path == '/sign-in' || path == '/') return '/jobs';
       final officeOnly =
           path.startsWith('/customers') ||
+          path.startsWith('/invoices') ||
           path == '/team' ||
           path == '/jobs/new' ||
           path.endsWith('/edit');
@@ -77,6 +81,22 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'edit',
                     builder: (_, state) => CustomerFormScreen(id: state.pathParameters['id']),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          GoRoute(
+            path: '/invoices',
+            builder: (_, _) => const InvoicesScreen(),
+            routes: [
+              GoRoute(
+                path: ':id',
+                builder: (_, state) => InvoiceScreen(id: state.pathParameters['id']!),
+                routes: [
+                  GoRoute(
+                    path: 'edit',
+                    builder: (_, state) => InvoiceFormScreen(id: state.pathParameters['id']!),
                   ),
                 ],
               ),

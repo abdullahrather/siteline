@@ -55,6 +55,9 @@ String parameterToString(dynamic value) {
   if (value is DateTime) {
     return value.toUtc().toIso8601String();
   }
+  if (value is InvoiceStatus) {
+    return InvoiceStatusTypeTransformer().encode(value).toString();
+  }
   if (value is JobStatus) {
     return JobStatusTypeTransformer().encode(value).toString();
   }

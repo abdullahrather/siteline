@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-/** How material is counted. */
+/** How material and work are counted. */
 enum Unit: string
 {
     case Piece = 'piece';
@@ -11,4 +11,6 @@ enum Unit: string
     case CubicMetre = 'cubic_metre';
     case Kilogram = 'kilogram';
     case Litre = 'litre';
+    /** For work on invoices, not for material. */
+    case Hour = 'hour';
 }

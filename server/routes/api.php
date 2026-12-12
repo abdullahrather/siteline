@@ -4,6 +4,9 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ChecklistItemController;
 use App\Http\Controllers\Api\CompanyController;
 use App\Http\Controllers\Api\CustomerController;
+use App\Http\Controllers\Api\InvoiceController;
+use App\Http\Controllers\Api\InvoicePdfController;
+use App\Http\Controllers\Api\JobInvoiceController;
 use App\Http\Controllers\Api\JobPhotoController;
 use App\Http\Controllers\Api\JobReportController;
 use App\Http\Controllers\Api\JobSignatureController;
@@ -46,6 +49,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('materials', MaterialController::class)->only(['update', 'destroy'])
         ->whereUuid('material');
     Route::get('/sync', SyncController::class);
+
+    Route::post('/jobs/{job}/invoice', JobInvoiceController::class);
+    Route::apiResource('invoices', InvoiceController::class)->only(['index', 'show', 'update', 'destroy']);
+    Route::post('/invoices/{invoice}/issue', [InvoiceController::class, 'issue']);
+    Route::put('/invoices/{invoice}/payment', [InvoiceController::class, 'payment']);
+    Route::get('/invoices/{invoice}/pdf', InvoicePdfController::class);
 
     Route::get('/live', LiveController::class);
     Route::get('/notifications', [NotificationController::class, 'index']);

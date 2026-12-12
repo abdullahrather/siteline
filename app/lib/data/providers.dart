@@ -125,3 +125,45 @@ final companyProvider = FutureProvider.autoDispose<CompanyDetails>((ref) async {
   final response = await Api.call(() => ref.watch(apiProvider).company.companyShow());
   return response.data;
 });
+
+class InvoicePage {
+  const InvoicePage(this.invoices, {required this.page, required this.hasMore});
+
+  final List<Invoice> invoices;
+  final int page;
+  final bool hasMore;
+}
+
+/// Invoices, newest first, a page at a time; all of them, or those with one status.
+final invoiceListProvider = AsyncNotifierProvider.autoDispose
+    .family<InvoiceList, InvoicePage, InvoiceStatus?>(InvoiceList.new);
+
+class InvoiceList extends AsyncNotifier<InvoicePage> {
+  InvoiceList(this.status);
+
+  final InvoiceStatus? status;
+
+  @override
+  Future<InvoicePage> build() => _load(1, const []);
+
+  Future<void> loadMore() async {
+    final current = state.value;
+    if (current == null || !current.hasMore || state.isLoading) return;
+    state = await AsyncValue.guard(() => _load(current.page + 1, current.invoices));
+  }
+
+  Future<InvoicePage> _load(int page, List<Invoice> before) async {
+    final api = ref.read(apiProvider);
+    final result = await Api.call(() => api.invoices.invoicesIndex(status: status, page: page));
+    return InvoicePage(
+      [...before, ...result.data],
+      page: page,
+      hasMore: result.meta.currentPage < result.meta.lastPage,
+    );
+  }
+}
+
+final invoiceProvider = FutureProvider.autoDispose.family<Invoice, String>((ref, id) async {
+  final response = await Api.call(() => ref.watch(apiProvider).invoices.invoicesShow(id));
+  return response.data;
+});

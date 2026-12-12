@@ -584,4 +584,128 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get saved => 'Saved.';
+
+  @override
+  String get invoices => 'Invoices';
+
+  @override
+  String get invoice => 'Invoice';
+
+  @override
+  String get noInvoices => 'No invoices here. Start one from a job.';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterDrafts => 'Drafts';
+
+  @override
+  String get filterUnpaid => 'Unpaid';
+
+  @override
+  String get filterPaid => 'Paid';
+
+  @override
+  String get invoiceDraft => 'Draft';
+
+  @override
+  String get invoiceUnpaid => 'Unpaid';
+
+  @override
+  String get invoicePaid => 'Paid';
+
+  @override
+  String get invoiceOverdue => 'Overdue';
+
+  @override
+  String issuedOn(String date) {
+    return 'Issued $date';
+  }
+
+  @override
+  String dueOn(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String paidOn(String date) {
+    return 'Paid $date';
+  }
+
+  @override
+  String get billTo => 'Bill to';
+
+  @override
+  String get editInvoice => 'Edit invoice';
+
+  @override
+  String get deleteInvoice => 'Delete draft';
+
+  @override
+  String get issueInvoice => 'Issue invoice';
+
+  @override
+  String get issueConfirmTitle => 'Issue this invoice?';
+
+  @override
+  String get issueConfirmBody =>
+      'It gets the next number and today\'s date. After that, it can\'t be changed or deleted.';
+
+  @override
+  String get issue => 'Issue';
+
+  @override
+  String get issueNeedsCompany =>
+      'Add the company\'s address and its VAT ID or tax number first, in the company details.';
+
+  @override
+  String get issueNeedsCustomer => 'Add the customer\'s billing address first.';
+
+  @override
+  String get issueNeedsLines => 'Add at least one line first.';
+
+  @override
+  String get markPaid => 'Mark as paid';
+
+  @override
+  String get markUnpaid => 'Mark as unpaid';
+
+  @override
+  String get invoiceLines => 'Lines';
+
+  @override
+  String get addLine => 'Add line';
+
+  @override
+  String get removeLine => 'Remove line';
+
+  @override
+  String get unitPrice => 'Unit price, net';
+
+  @override
+  String get vatPercent => 'VAT %';
+
+  @override
+  String get vat => 'VAT';
+
+  @override
+  String get unitHour => 'h';
+
+  @override
+  String get netTotal => 'Total net';
+
+  @override
+  String vatAt(String rate) {
+    return 'VAT $rate %';
+  }
+
+  @override
+  String get grossTotal => 'Total due';
+
+  @override
+  String get priceInvalid => 'Enter an amount with up to two decimals.';
+
+  @override
+  String get vatInvalid => 'Enter a rate from 0 to 100.';
 }

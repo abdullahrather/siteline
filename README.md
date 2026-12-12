@@ -4,7 +4,7 @@ Siteline is a job-site app for trade and field-service businesses. The office pl
 
 It's one Flutter codebase for Android, iOS, web, Windows, macOS and Linux, with a Laravel API behind it.
 
-> Early development. What works today: signing in on every platform, planning jobs for customers and their sites, and each worker's own job list with checklists, time tracking, materials used, photos and the customer's signature, which works offline, a map of the day's jobs, a PDF job report, live updates, and in-app and push notifications, in English and German.
+> Early development. What works today: signing in on every platform, planning jobs for customers and their sites, and each worker's own job list with checklists, time tracking, materials used, photos and the customer's signature, which works offline, a map of the day's jobs, a PDF job report, invoices from jobs, live updates, and in-app and push notifications, in English and German.
 
 ## Features
 
@@ -17,6 +17,7 @@ It's one Flutter codebase for Android, iOS, web, Windows, macOS and Linux, with 
 - **Customer's signature.** The customer writes their name and signs on the screen when the work is done.
 - **Map of the day.** The day's jobs as numbered pins on an OpenStreetMap map, in the order they start, with the list below. Sites are found on the map from their address.
 - **Job report.** A PDF of the job for the customer: the details, the checklist, the time, the materials, the photos and the signature, in the app's language. Share it from a phone, download it on the web, or save it on a desktop.
+- **Invoices.** The office starts an invoice from a job: a line for the time worked at the company's hourly rate and a line for each material. A draft can be changed freely (lines, prices, VAT rates, discounts, currency). Issuing it gives it the next number of the year (2026-0001, 2026-0002 and so on, without gaps), today's date and a due date from the payment term, and keeps the company's and customer's details as they were. After that it can't be changed or deleted, only marked paid or unpaid; unpaid ones past their due date show as overdue. Totals are worked out per VAT rate, to the cent, and the PDF comes in the app's language.
 - **Live updates.** The office's screens show changes as they happen, without reloading, and a worker's device fetches a job as soon as it's assigned or changed. Runs on Laravel Reverb, a WebSocket server that comes with the server.
 - **Notifications.** A bell with the number of unread notifications. Workers hear when they're put on or taken off a job and when a job of theirs is cancelled; the office hears when a job is finished. Tap one to open the job.
 - **Push notifications** on Android and the web, through Firebase Cloud Messaging, so they arrive when the app is closed. Each device gets them in its own language. Off until you add your own Firebase project; see [Push notifications](#push-notifications).

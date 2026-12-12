@@ -10,9 +10,9 @@
 
 part of openapi.api;
 
-class WorkOrderResourceCustomer {
-  /// Returns a new [WorkOrderResourceCustomer] instance.
-  WorkOrderResourceCustomer({
+class InvoiceResourceCustomer {
+  /// Returns a new [InvoiceResourceCustomer] instance.
+  InvoiceResourceCustomer({
     required this.id,
     required this.name,
   });
@@ -22,7 +22,7 @@ class WorkOrderResourceCustomer {
   String name;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is WorkOrderResourceCustomer &&
+  bool operator ==(Object other) => identical(this, other) || other is InvoiceResourceCustomer &&
     other.id == id &&
     other.name == name;
 
@@ -33,7 +33,7 @@ class WorkOrderResourceCustomer {
     (name.hashCode);
 
   @override
-  String toString() => 'WorkOrderResourceCustomer[id=$id, name=$name]';
+  String toString() => 'InvoiceResourceCustomer[id=$id, name=$name]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -42,10 +42,10 @@ class WorkOrderResourceCustomer {
     return json;
   }
 
-  /// Returns a new [WorkOrderResourceCustomer] instance and imports its values from
+  /// Returns a new [InvoiceResourceCustomer] instance and imports its values from
   /// [value] if it's a [Map], null otherwise.
   // ignore: prefer_constructors_over_static_methods
-  static WorkOrderResourceCustomer? fromJson(dynamic value) {
+  static InvoiceResourceCustomer? fromJson(dynamic value) {
     if (value is Map) {
       final json = value.cast<String, dynamic>();
 
@@ -53,14 +53,14 @@ class WorkOrderResourceCustomer {
       // Note 1: the values aren't checked for validity beyond being non-null.
       // Note 2: this code is stripped in release mode!
       assert(() {
-        assert(json.containsKey(r'id'), 'Required key "WorkOrderResourceCustomer[id]" is missing from JSON.');
-        assert(json[r'id'] != null, 'Required key "WorkOrderResourceCustomer[id]" has a null value in JSON.');
-        assert(json.containsKey(r'name'), 'Required key "WorkOrderResourceCustomer[name]" is missing from JSON.');
-        assert(json[r'name'] != null, 'Required key "WorkOrderResourceCustomer[name]" has a null value in JSON.');
+        assert(json.containsKey(r'id'), 'Required key "InvoiceResourceCustomer[id]" is missing from JSON.');
+        assert(json[r'id'] != null, 'Required key "InvoiceResourceCustomer[id]" has a null value in JSON.');
+        assert(json.containsKey(r'name'), 'Required key "InvoiceResourceCustomer[name]" is missing from JSON.');
+        assert(json[r'name'] != null, 'Required key "InvoiceResourceCustomer[name]" has a null value in JSON.');
         return true;
       }());
 
-      return WorkOrderResourceCustomer(
+      return InvoiceResourceCustomer(
         id: mapValueOfType<String>(json, r'id')!,
         name: mapValueOfType<String>(json, r'name')!,
       );
@@ -68,11 +68,11 @@ class WorkOrderResourceCustomer {
     return null;
   }
 
-  static List<WorkOrderResourceCustomer> listFromJson(dynamic json, {bool growable = false,}) {
-    final result = <WorkOrderResourceCustomer>[];
+  static List<InvoiceResourceCustomer> listFromJson(dynamic json, {bool growable = false,}) {
+    final result = <InvoiceResourceCustomer>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
-        final value = WorkOrderResourceCustomer.fromJson(row);
+        final value = InvoiceResourceCustomer.fromJson(row);
         if (value != null) {
           result.add(value);
         }
@@ -81,12 +81,12 @@ class WorkOrderResourceCustomer {
     return result.toList(growable: growable);
   }
 
-  static Map<String, WorkOrderResourceCustomer> mapFromJson(dynamic json) {
-    final map = <String, WorkOrderResourceCustomer>{};
+  static Map<String, InvoiceResourceCustomer> mapFromJson(dynamic json) {
+    final map = <String, InvoiceResourceCustomer>{};
     if (json is Map && json.isNotEmpty) {
       json = json.cast<String, dynamic>(); // ignore: parameter_assignments
       for (final entry in json.entries) {
-        final value = WorkOrderResourceCustomer.fromJson(entry.value);
+        final value = InvoiceResourceCustomer.fromJson(entry.value);
         if (value != null) {
           map[entry.key] = value;
         }
@@ -95,14 +95,14 @@ class WorkOrderResourceCustomer {
     return map;
   }
 
-  // maps a json object with a list of WorkOrderResourceCustomer-objects as value to a dart map
-  static Map<String, List<WorkOrderResourceCustomer>> mapListFromJson(dynamic json, {bool growable = false,}) {
-    final map = <String, List<WorkOrderResourceCustomer>>{};
+  // maps a json object with a list of InvoiceResourceCustomer-objects as value to a dart map
+  static Map<String, List<InvoiceResourceCustomer>> mapListFromJson(dynamic json, {bool growable = false,}) {
+    final map = <String, List<InvoiceResourceCustomer>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = WorkOrderResourceCustomer.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = InvoiceResourceCustomer.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
