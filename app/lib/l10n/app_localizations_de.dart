@@ -373,4 +373,51 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get deleteTimeEntry => 'Zeiteintrag löschen';
+
+  @override
+  String get photos => 'Fotos';
+
+  @override
+  String get noPhotosYet => 'Noch keine Fotos.';
+
+  @override
+  String get takePhoto => 'Foto aufnehmen';
+
+  @override
+  String get choosePhoto => 'Foto auswählen';
+
+  @override
+  String get deletePhoto => 'Foto löschen';
+
+  @override
+  String get notAvailableOffline => 'Offline nicht verfügbar';
+
+  @override
+  String get signature => 'Unterschrift des Kunden';
+
+  @override
+  String get notSignedYet => 'Noch nicht unterschrieben.';
+
+  @override
+  String get getSignature => 'Unterschreiben lassen';
+
+  @override
+  String get signAgain => 'Neu unterschreiben';
+
+  @override
+  String signedBy(String name, String when) {
+    return 'Unterschrieben von $name, $when';
+  }
+
+  @override
+  String get signerName => 'Name der unterschreibenden Person';
+
+  @override
+  String get signHere => 'Hier unterschreiben';
+
+  @override
+  String get clearSignature => 'Zurücksetzen';
+
+  @override
+  String get signatureRequired => 'Bitte zuerst unterschreiben.';
 }

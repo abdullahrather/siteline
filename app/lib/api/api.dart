@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 import 'package:siteline_api/api.dart' as sl;
@@ -17,6 +18,8 @@ typedef JobInput = sl.WorkOrderRequest;
 typedef ChecklistItem = sl.WorkOrderResourceChecklistInner;
 typedef ChecklistItemInput = sl.WorkOrderRequestChecklistInner;
 typedef TimeEntry = sl.WorkOrderResourceTimeEntriesInner;
+typedef Photo = sl.WorkOrderResourcePhotosInner;
+typedef Signature = sl.WorkOrderResourceSignature;
 
 /// Why a request failed, in terms the screens can explain to people.
 enum ApiFailure {
@@ -62,7 +65,23 @@ class Api {
   late final jobStatus = sl.JobStatusApi(client);
   late final checklist = sl.ChecklistItemApi(client);
   late final timeEntries = sl.TimeEntryApi(client);
+  late final photos = sl.JobPhotoApi(client);
+  late final signature = sl.JobSignatureApi(client);
   late final sync = sl.SyncApi(client);
+
+  /// Sends a form with one file to [path], such as a photo, and returns the job it was added to.
+  ///
+  /// The generated upload methods also send a text field named like the file, which Laravel
+  /// then validates instead of the file; so the form is built here.
+  Future<Job> uploadToJob(String path, Map<String, String> fields, http.MultipartFile file) =>
+      call(() async {
+        final form = http.MultipartRequest('POST', Uri.parse(path))
+          ..fields.addAll(fields)
+          ..files.add(file);
+        final response = await client.invokeAPI(path, 'POST', [], form, {}, {}, null);
+        if (response.statusCode >= 400) throw sl.ApiException(response.statusCode, response.body);
+        return Job.fromJson((jsonDecode(response.body) as Map<String, dynamic>)['data']);
+      });
 
   /// Runs [request] and returns its result. Failures become an [ApiException].
   static Future<T> call<T extends Object>(Future<T?> Function() request) async {
@@ -73,6 +92,20 @@ class Api {
       throw _failure(error);
     }
     return result ?? (throw const ApiException(ApiFailure.server));
+  }
+
+  /// Runs a [request] for a file, such as a photo, and returns its bytes.
+  static Future<Uint8List> bytes(Future<http.Response> Function() request) async {
+    final http.Response response;
+    try {
+      response = await request();
+    } on sl.ApiException catch (error) {
+      throw _failure(error);
+    }
+    if (response.statusCode >= 400) {
+      throw _failure(sl.ApiException(response.statusCode, response.body));
+    }
+    return response.bodyBytes;
   }
 
   /// Runs a [request] that answers without a body. Failures become an [ApiException].

@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 import 'package:siteline_api/api.dart' as sl;
 
 import '../api/api.dart';
@@ -80,8 +82,35 @@ class SyncController extends Notifier<SyncState> {
   Future<void> deleteTimeEntry(Job job, TimeEntry entry) =>
       _change(job, ChangeKind.deleteTime, {'id': entry.id});
 
-  Future<void> _change(Job job, ChangeKind kind, Map<String, Object?> payload) async {
-    await _db.addChange(job.id, kind, jsonDecode(jsonEncode(payload)), DateTime.now());
+  /// Adds a photo now; it's uploaded from the outbox as soon as the server can be reached.
+  Future<void> addPhoto(Job job, Uint8List bytes, String fileName) {
+    final me = ref.read(authProvider).value!.user;
+    final photo = Photo(
+      id: _uuid(),
+      user: sl.WorkOrderResourceAssigneesInner(id: me.id, name: me.name),
+      takenAt: ref.read(clockProvider)(),
+    );
+    return _change(job, ChangeKind.photo, {...photo.toJson(), 'file_name': fileName}, file: bytes);
+  }
+
+  Future<void> deletePhoto(Job job, Photo photo) =>
+      _change(job, ChangeKind.deletePhoto, {'id': photo.id});
+
+  /// Keeps the customer's signature, a PNG, and uploads it like a photo.
+  Future<void> sign(Job job, String name, Uint8List png) => _change(
+    job,
+    ChangeKind.signature,
+    Signature(name: name, signedAt: ref.read(clockProvider)()).toJson(),
+    file: png,
+  );
+
+  Future<void> _change(
+    Job job,
+    ChangeKind kind,
+    Map<String, Object?> payload, {
+    Uint8List? file,
+  }) async {
+    await _db.addChange(job.id, kind, jsonDecode(jsonEncode(payload)), DateTime.now(), file: file);
     unawaited(sync());
   }
 
@@ -157,6 +186,32 @@ class SyncController extends Notifier<SyncState> {
         final id = payload['id']! as String;
         await Api.send(() => _api.timeEntries.timeEntriesDestroy(id));
         return null;
+      case ChangeKind.photo:
+        final photo = Photo.fromJson(payload)!;
+        final file = http.MultipartFile.fromBytes(
+          'photo',
+          change.file!,
+          filename: payload['file_name']! as String,
+        );
+        return _api.uploadToJob('/jobs/${change.jobId}/photos', {
+          'id': photo.id,
+          'taken_at': photo.takenAt.toUtc().toIso8601String(),
+        }, file);
+      case ChangeKind.deletePhoto:
+        final id = payload['id']! as String;
+        await Api.send(() => _api.photos.photosDestroy(id));
+        return null;
+      case ChangeKind.signature:
+        final signature = Signature.fromJson(payload)!;
+        final file = http.MultipartFile.fromBytes(
+          'signature',
+          change.file!,
+          filename: 'signature.png',
+        );
+        return _api.uploadToJob('/jobs/${change.jobId}/signature', {
+          'name': signature.name,
+          'signed_at': signature.signedAt.toUtc().toIso8601String(),
+        }, file);
     }
   }
 

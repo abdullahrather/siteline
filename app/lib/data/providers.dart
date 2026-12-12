@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:siteline_api/api.dart' as sl;
 
 import '../api/api.dart';
@@ -31,6 +34,29 @@ final jobProvider = FutureProvider.autoDispose.family<Job, String>((ref, id) asy
   final response = await Api.call(() => ref.watch(apiProvider).jobs.jobsShow(id));
   return response.data;
 });
+
+/// A job photo's image, fetched with the device's token.
+final photoBytesProvider = FutureProvider.autoDispose.family<Uint8List, String>(
+  (ref, id) => Api.bytes(() => ref.watch(apiProvider).photos.photosShowWithHttpInfo(id)),
+);
+
+/// The image of a job's signature; [Signature.signedAt] tells a new signature from an older one.
+final signatureBytesProvider = FutureProvider.autoDispose
+    .family<Uint8List, ({String jobId, DateTime signedAt})>(
+      (ref, key) =>
+          Api.bytes(() => ref.watch(apiProvider).signature.jobSignatureShowWithHttpInfo(key.jobId)),
+    );
+
+/// Lets someone take or choose a photo, made smaller for the upload. Null when they cancel.
+final pickPhotoProvider = Provider<Future<XFile?> Function(ImageSource source)>(
+  (ref) =>
+      (source) => ImagePicker().pickImage(
+        source: source,
+        maxWidth: 2000,
+        maxHeight: 2000,
+        imageQuality: 85,
+      ),
+);
 
 final customerProvider = FutureProvider.autoDispose.family<CustomerDetail, String>((ref, id) async {
   final response = await Api.call(() => ref.watch(apiProvider).customers.customersShow(id));

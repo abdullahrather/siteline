@@ -107,5 +107,20 @@
   "stopTimer": "Zeit stoppen",
   "timerRunning": "läuft",
   "hoursMinutes": "{hours} Std. {minutes} Min.",
-  "deleteTimeEntry": "Zeiteintrag löschen"
+  "deleteTimeEntry": "Zeiteintrag löschen",
+  "photos": "Fotos",
+  "noPhotosYet": "Noch keine Fotos.",
+  "takePhoto": "Foto aufnehmen",
+  "choosePhoto": "Foto auswählen",
+  "deletePhoto": "Foto löschen",
+  "notAvailableOffline": "Offline nicht verfügbar",
+  "signature": "Unterschrift des Kunden",
+  "notSignedYet": "Noch nicht unterschrieben.",
+  "getSignature": "Unterschreiben lassen",
+  "signAgain": "Neu unterschreiben",
+  "signedBy": "Unterschrieben von {name}, {when}",
+  "signerName": "Name der unterschreibenden Person",
+  "signHere": "Hier unterschreiben",
+  "clearSignature": "Zurücksetzen",
+  "signatureRequired": "Bitte zuerst unterschreiben."
 }

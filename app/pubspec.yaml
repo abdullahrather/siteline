@@ -47,6 +47,7 @@ dependencies:
     path: packages/siteline_api
   drift: ^2.36.0
   drift_flutter: ^0.3.1
+  image_picker: ^1.2.4
 
 dev_dependencies:
   flutter_test:

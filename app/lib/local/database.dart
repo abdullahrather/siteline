@@ -26,6 +26,11 @@ final localJobProvider = StreamProvider.autoDispose.family<Job?, String>(
 );
 
 /// The job of each change still waiting to be sent.
+/// The photos and signature of a job still waiting to be uploaded; see [AppDatabase.watchPendingFiles].
+final pendingFilesProvider = StreamProvider.autoDispose.family<Map<String, Uint8List>, String>(
+  (ref, jobId) => ref.watch(databaseProvider).watchPendingFiles(jobId),
+);
+
 final pendingJobIdsProvider = StreamProvider.autoDispose<List<String>>(
   (ref) => ref.watch(databaseProvider).watchPendingJobIds(),
 );
@@ -53,6 +58,15 @@ enum ChangeKind {
 
   /// Deletes a time entry: `{"id": "…"}`.
   deleteTime,
+
+  /// Uploads a photo, kept in the change's file: `{"id": "…", "user": {…}, "taken_at": "…", "file_name": "…"}`.
+  photo,
+
+  /// Deletes a photo: `{"id": "…"}`.
+  deletePhoto,
+
+  /// Uploads the customer's signature, a PNG in the change's file: `{"name": "…", "signed_at": "…"}`.
+  signature,
 }
 
 /// Changes made on the device, waiting to be sent, oldest first.
@@ -64,6 +78,9 @@ class Outbox extends Table {
   /// What changed, as JSON; its shape depends on [kind].
   TextColumn get payload => text()();
   DateTimeColumn get changedAt => dateTime()();
+
+  /// A photo or signature waiting to be uploaded.
+  BlobColumn get file => blob().nullable()();
 }
 
 /// Small values the sync keeps between runs, such as its cursor.
@@ -92,7 +109,7 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -106,10 +123,12 @@ class AppDatabase extends _$AppDatabase {
               outbox.kind: Constant(ChangeKind.status.name),
               outbox.payload: const CustomExpression<String>("json_object('status', status)"),
             },
-            newColumns: [outbox.kind, outbox.payload],
+            newColumns: [outbox.kind, outbox.payload, outbox.file],
           ),
         );
       }
+      // Rebuilding the table above already adds it, from today's definition.
+      if (from == 2) await m.addColumn(outbox, outbox.file);
     },
   );
 
@@ -141,18 +160,56 @@ class AppDatabase extends _$AppDatabase {
     String jobId,
     ChangeKind kind,
     Map<String, Object?> payload,
-    DateTime changedAt,
-  ) => transaction(() async {
+    DateTime changedAt, {
+    Uint8List? file,
+  }) => transaction(() async {
+    // A photo deleted before it was uploaded never needs to reach the server.
+    if (kind == ChangeKind.deletePhoto) {
+      final upload = (await _changes(jobId)).where(
+        (change) =>
+            change.kind == ChangeKind.photo && jsonDecode(change.payload)['id'] == payload['id'],
+      );
+      if (upload.isNotEmpty) {
+        await removeChange(upload.first.id);
+        final row = await (select(
+          localJobs,
+        )..where((job) => job.id.equals(jobId))).getSingleOrNull();
+        if (row == null) return;
+        final job = _job(row);
+        job.photos = [
+          for (final photo in job.photos)
+            if (photo.id != payload['id']) photo,
+        ];
+        await into(localJobs).insertOnConflictUpdate(_row(job));
+        return;
+      }
+    }
     await into(outbox).insert(
       OutboxCompanion.insert(
         jobId: jobId,
         kind: kind,
         payload: jsonEncode(payload),
         changedAt: changedAt,
+        file: Value(file),
       ),
     );
     await _applyPending(jobId);
   });
+
+  /// The photos and signature of [jobId] still waiting to be uploaded, by photo ID, or
+  /// `signature`.
+  Stream<Map<String, Uint8List>> watchPendingFiles(String jobId) =>
+      (select(
+        outbox,
+      )..where((change) => change.jobId.equals(jobId) & change.file.isNotNull())).watch().map(
+        (rows) => {
+          for (final change in rows)
+            if (change.kind == ChangeKind.signature)
+              'signature': change.file!
+            else
+              jsonDecode(change.payload)['id'] as String: change.file!,
+        },
+      );
 
   Future<void> removeChange(int id) =>
       (delete(outbox)..where((change) => change.id.equals(id))).go();
@@ -188,12 +245,14 @@ class AppDatabase extends _$AppDatabase {
   });
 
   /// Shows the changes waiting to be sent for [jobId] in the stored job, oldest first.
+  Future<List<OutboxData>> _changes(String jobId) =>
+      (select(outbox)
+            ..where((change) => change.jobId.equals(jobId))
+            ..orderBy([(change) => OrderingTerm(expression: change.id)]))
+          .get();
+
   Future<void> _applyPending(String jobId) async {
-    final changes =
-        await (select(outbox)
-              ..where((change) => change.jobId.equals(jobId))
-              ..orderBy([(change) => OrderingTerm(expression: change.id)]))
-            .get();
+    final changes = await _changes(jobId);
     final row = await (select(localJobs)..where((job) => job.id.equals(jobId))).getSingleOrNull();
     if (changes.isEmpty || row == null) return;
     final job = _job(row);
@@ -218,6 +277,20 @@ class AppDatabase extends _$AppDatabase {
             for (final entry in job.timeEntries)
               if (entry.id != payload['id']) entry,
           ];
+        case ChangeKind.photo:
+          final photo = Photo.fromJson(payload)!;
+          job.photos = [
+            for (final other in job.photos)
+              if (other.id != photo.id) other,
+            photo,
+          ]..sort((a, b) => a.takenAt.compareTo(b.takenAt));
+        case ChangeKind.deletePhoto:
+          job.photos = [
+            for (final photo in job.photos)
+              if (photo.id != payload['id']) photo,
+          ];
+        case ChangeKind.signature:
+          job.signature = Signature.fromJson(payload);
       }
     }
     await into(localJobs).insertOnConflictUpdate(_row(job));

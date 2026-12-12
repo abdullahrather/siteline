@@ -734,6 +734,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete time entry'**
   String get deleteTimeEntry;
+
+  /// No description provided for @photos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get photos;
+
+  /// No description provided for @noPhotosYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No photos yet.'**
+  String get noPhotosYet;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get takePhoto;
+
+  /// No description provided for @choosePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photo'**
+  String get choosePhoto;
+
+  /// No description provided for @deletePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete photo'**
+  String get deletePhoto;
+
+  /// No description provided for @notAvailableOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available offline'**
+  String get notAvailableOffline;
+
+  /// No description provided for @signature.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer\'s signature'**
+  String get signature;
+
+  /// No description provided for @notSignedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not signed yet.'**
+  String get notSignedYet;
+
+  /// No description provided for @getSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'Get signature'**
+  String get getSignature;
+
+  /// No description provided for @signAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign again'**
+  String get signAgain;
+
+  /// No description provided for @signedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed by {name}, {when}'**
+  String signedBy(String name, String when);
+
+  /// No description provided for @signerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name of the person signing'**
+  String get signerName;
+
+  /// No description provided for @signHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign here'**
+  String get signHere;
+
+  /// No description provided for @clearSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clearSignature;
+
+  /// No description provided for @signatureRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign first.'**
+  String get signatureRequired;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

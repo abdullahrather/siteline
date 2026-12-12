@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
@@ -7,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:siteline/api/api.dart';
 import 'package:siteline/auth/auth_controller.dart';
@@ -150,6 +152,8 @@ class FakeServer {
           {'id': '$id-item-${index + 1}', 'label': label, 'done': false},
       ],
       'time_entries': <Object>[],
+      'photos': <Object>[],
+      'signature': null,
     });
   }
 
@@ -172,7 +176,10 @@ class FakeServer {
     final user = _tokens[request.headers['Authorization']?.replaceFirst('Bearer ', '')];
     if (path == '/api/login') return _login(request);
     if (user == null) return _json({'message': 'Unauthenticated.'}, 401);
-    final body = request.body.isEmpty
+    final multipart = request.headers['content-type']?.startsWith('multipart/') ?? false;
+    final body = multipart
+        ? _formFields(request)
+        : request.body.isEmpty
         ? <String, dynamic>{}
         : jsonDecode(request.body) as Map<String, dynamic>;
     final segments = request.url.pathSegments.skip(1).toList();
@@ -192,6 +199,11 @@ class FakeServer {
       ('POST', ['checklist-items', final id, 'check']) => _check(id, body, user),
       ('PUT', ['time-entries', final id]) => _saveTime(id, body, user),
       ('DELETE', ['time-entries', final id]) => _deleteTime(id),
+      ('POST', ['jobs', final id, 'photos']) => _savePhoto(id, body, user),
+      ('GET', ['photos', final id]) => _file(files['photo-$id']),
+      ('DELETE', ['photos', final id]) => _deletePhoto(id),
+      ('POST', ['jobs', final id, 'signature']) => _sign(id, body),
+      ('GET', ['jobs', final id, 'signature']) => _file(files['signature-$id']),
       ('GET', ['sync']) => _sync(user),
       ('GET', ['customers']) => _customers(request.url.queryParameters),
       ('GET', ['customers', final id]) => _customer(id),
@@ -285,6 +297,70 @@ class FakeServer {
       (job['time_entries']! as List).removeWhere((entry) => (entry as Map)['id'] == id);
     }
     return http.Response('', 204);
+  }
+
+  /// Uploaded photos (`photo-<id>`) and signatures (`signature-<job id>`).
+  final files = <String, Uint8List>{};
+
+  http.Response _savePhoto(String jobId, Map<String, dynamic> body, Map<String, Object?> user) {
+    final job = jobs.where((each) => each['id'] == jobId).firstOrNull;
+    if (job == null || !_visibleTo(job, user)) return _json({'message': 'Not found.'}, 404);
+    if (body['photo'] is! Uint8List) {
+      return validationError({'photo': 'The photo field must be an image.'});
+    }
+    files['photo-${body['id']}'] = body['photo'] as Uint8List;
+    job['photos'] = [
+      ...(job['photos']! as List).where((photo) => (photo as Map)['id'] != body['id']),
+      {
+        'id': body['id'],
+        'user': {'id': user['id'], 'name': user['name']},
+        'taken_at': body['taken_at'],
+      },
+    ];
+    return _json({'data': job});
+  }
+
+  http.Response _deletePhoto(String id) {
+    for (final job in jobs) {
+      job['photos'] = [...(job['photos']! as List).where((photo) => (photo as Map)['id'] != id)];
+    }
+    files.remove('photo-$id');
+    return http.Response('', 204);
+  }
+
+  http.Response _sign(String jobId, Map<String, dynamic> body) {
+    final job = jobs.firstWhere((each) => each['id'] == jobId);
+    if (body['signature'] is! Uint8List) {
+      return validationError({'signature': 'The signature field must be an image.'});
+    }
+    files['signature-$jobId'] = body['signature'] as Uint8List;
+    job['signature'] = {'name': body['name'], 'signed_at': body['signed_at']};
+    return _json({'data': job});
+  }
+
+  http.Response _file(Uint8List? bytes) => bytes == null
+      ? _json({'message': 'Not found.'}, 404)
+      : http.Response.bytes(bytes, 200, headers: {'content-type': 'image/png'});
+
+  /// The fields of a multipart form; files come as their bytes.
+  static Map<String, dynamic> _formFields(http.Request request) {
+    final boundary = request.headers['content-type']!.split('boundary=').last;
+    final body = latin1.decode(request.bodyBytes);
+    final fields = <String, dynamic>{};
+    for (final part in body.split('--$boundary')) {
+      final split = part.indexOf('\r\n\r\n');
+      if (split < 0) continue;
+      final headers = part.substring(0, split);
+      final value = part.substring(split + 4, part.length - 2); // without the closing CRLF
+      final name = RegExp(r'name="([^"]*)"').firstMatch(headers)!.group(1)!;
+      // As in Laravel, a text field wins over a file of the same name.
+      if (headers.contains('filename=')) {
+        fields.putIfAbsent(name, () => Uint8List.fromList(latin1.encode(value)));
+      } else {
+        fields[name] = utf8.decode(latin1.encode(value));
+      }
+    }
+    return fields;
   }
 
   http.Response _jobs(Map<String, String> query, Map<String, Object?> user) {
@@ -390,6 +466,8 @@ class FakeServer {
           },
       ],
       'time_entries': before?['time_entries'] ?? <Object>[],
+      'photos': before?['photos'] ?? <Object>[],
+      'signature': before?['signature'],
     };
     jobs.add(job);
     return _json({'data': job}, 201);
@@ -446,6 +524,11 @@ class FakeServer {
   );
 }
 
+/// A real PNG of one pixel.
+final onePixelPng = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+);
+
 /// A database in memory, standing in for the one on the device.
 AppDatabase memoryDatabase() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -478,6 +561,9 @@ Future<void> pumpApp(
         tokenStoreProvider.overrideWithValue(tokens),
         clockProvider.overrideWithValue(() => today),
         databaseProvider.overrideWithValue(database ?? memoryDatabase()),
+        pickPhotoProvider.overrideWithValue(
+          (source) async => XFile.fromData(onePixelPng, name: 'board.png'),
+        ),
       ],
       child: const SitelineApp(),
     ),

@@ -4,7 +4,7 @@ Siteline is a job-site app for trade and field-service businesses. The office pl
 
 It's one Flutter codebase for Android, iOS, web, Windows, macOS and Linux, with a Laravel API behind it.
 
-> Early development. What works today: signing in on every platform, planning jobs for customers and their sites, and each worker's own job list with checklists and time tracking, which works offline, in English and German.
+> Early development. What works today: signing in on every platform, planning jobs for customers and their sites, and each worker's own job list with checklists, time tracking, photos and the customer's signature, which works offline, in English and German.
 
 ## Features
 
@@ -12,8 +12,10 @@ It's one Flutter codebase for Android, iOS, web, Windows, macOS and Linux, with 
 - **Job planning.** A week of jobs, day by day. The office creates and edits jobs: customer, site, time, status and who does the work.
 - **Checklists.** The office lists what to do on a job; workers tick it off on site.
 - **Time tracking.** Workers start and stop a timer on a job. Everyone's time and the total show on the job.
+- **Photos.** Workers take photos on a job, or pick them from the device. They're kept on the device until uploaded.
+- **Customer's signature.** The customer writes their name and signs on the screen when the work is done.
 - **Customers and sites.** Search customers, page through them, and keep each customer's sites (a house, a shop, a building site).
-- **Works offline.** Workers' jobs from a week ago to a month ahead are kept on the device, so they open without a connection, also after restarting the app. Starting and finishing a job, ticking off the checklist and recording time work offline too; each change waits in an outbox and is sent when the connection is back. See [Offline and sync](#offline-and-sync).
+- **Works offline.** Workers' jobs from a week ago to a month ahead are kept on the device, so they open without a connection, also after restarting the app. Starting and finishing a job, ticking off the checklist, recording time, taking photos and getting the signature work offline too; each change waits in an outbox and is sent when the connection is back. See [Offline and sync](#offline-and-sync).
 - **Roles.** Owners and the office plan the work; workers see only the jobs they're assigned to. Each company sees only its own data.
 - **Fits the screen.** A side rail on desktop, web and tablets; a bottom bar on phones.
 - **Typed API client.** The server describes its API in OpenAPI (docs at http://localhost:8100/docs/api in development), and the app's Dart client is generated from it.
@@ -97,7 +99,8 @@ Workers' apps keep their jobs in a local SQLite database (Drift; on the web, SQL
 
 - **Sync:** every 30 seconds, when the app opens and on pull-to-refresh, the app first sends its outbox, oldest change first, then asks `GET /api/sync?since=<cursor>` for the jobs changed since the last sync. The answer also lists every job the device should keep, so jobs that were deleted, reassigned or are now outside the window disappear.
 - **Conflicts:** a status change or a tick carries the time it was made. The later change wins, whether it was made on a device or in the office. A device clock that runs ahead counts as the server's current time.
-- **Time entries** get their ID on the device, so sending one again saves the same entry, and deleting one that's already gone is fine. People change only their own time.
+- **Time entries and photos** get their ID on the device, so sending one again saves the same one, and deleting one that's already gone is fine. People change only their own time and photos.
+- **Uploads:** photos and signatures wait in the outbox, with their image, and are uploaded while the app is open, oldest first. A photo deleted before it was uploaded never leaves the device. Uploaded images are fetched from the server when shown, so they need a connection. The server keeps them on its local disk (`storage/app/private/jobs/<job id>`) and serves them only to people who can see the job.
 - **Rejected changes:** a change for a job that was deleted or given to someone else is dropped, and the app says so.
 - **Signing out** removes the jobs and any changes not sent yet from the device; the app asks first if there are any.
 

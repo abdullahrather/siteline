@@ -11,6 +11,7 @@ import '../local/database.dart';
 import '../local/sync.dart';
 import '../widgets/async_view.dart';
 import '../widgets/messages.dart';
+import 'job_media.dart';
 import 'jobs_screen.dart';
 
 /// One job: when, where, for whom and who does it.
@@ -142,7 +143,7 @@ class _Details extends ConsumerWidget {
         if (job.description case final description? when description.isNotEmpty)
           Padding(padding: const EdgeInsets.all(16), child: Text(description)),
         if (job.checklist.isNotEmpty) ...[
-          _Heading(
+          SectionHeading(
             title: t.checklist,
             trailing: t.checklistProgress(
               job.checklist.where((item) => item.done).length,
@@ -160,28 +161,10 @@ class _Details extends ConsumerWidget {
             ),
         ],
         _TimeEntries(job: job, worker: worker),
+        JobPhotos(job: job, worker: worker),
+        JobSignature(job: job, worker: worker),
+        const SizedBox(height: 16),
       ],
-    );
-  }
-}
-
-class _Heading extends StatelessWidget {
-  const _Heading({required this.title, this.trailing});
-
-  final String title;
-  final String? trailing;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
-      child: Row(
-        children: [
-          Expanded(child: Text(title, style: theme.titleMedium)),
-          if (trailing != null) Text(trailing!, style: theme.bodyMedium),
-        ],
-      ),
     );
   }
 }
@@ -210,7 +193,7 @@ class _TimeEntries extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _Heading(title: t.timeWorked, trailing: duration(t, total)),
+        SectionHeading(title: t.timeWorked, trailing: duration(t, total)),
         if (job.timeEntries.isEmpty)
           Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Text(t.noTimeYet)),
         for (final entry in job.timeEntries)

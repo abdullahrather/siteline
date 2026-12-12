@@ -27,7 +27,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // Record IDs are UUIDs; anything else is not found, instead of a database error.
-        foreach (['customer', 'site', 'job', 'item', 'entry'] as $parameter) {
+        foreach (['customer', 'site', 'job', 'item', 'entry', 'photo'] as $parameter) {
             Route::pattern($parameter, '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}');
         }
 
