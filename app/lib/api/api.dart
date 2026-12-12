@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import 'package:siteline_api/api.dart' as sl;
 
-export 'package:siteline_api/api.dart' show JobStatus, Role;
+export 'package:siteline_api/api.dart' show JobStatus, Role, Unit;
 
 /// Shorter names for the generated API models.
 typedef Me = sl.AuthLogin200ResponseUser;
@@ -18,8 +18,11 @@ typedef JobInput = sl.WorkOrderRequest;
 typedef ChecklistItem = sl.WorkOrderResourceChecklistInner;
 typedef ChecklistItemInput = sl.WorkOrderRequestChecklistInner;
 typedef TimeEntry = sl.WorkOrderResourceTimeEntriesInner;
+typedef JobMaterial = sl.WorkOrderResourceMaterialsInner;
 typedef Photo = sl.WorkOrderResourcePhotosInner;
 typedef Signature = sl.WorkOrderResourceSignature;
+typedef CompanyDetails = sl.CompanyDetailsResource;
+typedef CompanyInput = sl.CompanyRequest;
 typedef Notice = sl.NotificationResource;
 typedef NoticeKind = sl.NotificationResourceKindEnum;
 
@@ -64,9 +67,11 @@ class Api {
   late final sites = sl.SiteApi(client);
   late final jobs = sl.WorkOrderApi(client);
   late final team = sl.TeamApi(client);
+  late final company = sl.CompanyApi(client);
   late final jobStatus = sl.JobStatusApi(client);
   late final checklist = sl.ChecklistItemApi(client);
   late final timeEntries = sl.TimeEntryApi(client);
+  late final materials = sl.MaterialApi(client);
   late final photos = sl.JobPhotoApi(client);
   late final signature = sl.JobSignatureApi(client);
   late final report = sl.JobReportApi(client);

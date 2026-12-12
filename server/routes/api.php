@@ -2,12 +2,14 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ChecklistItemController;
+use App\Http\Controllers\Api\CompanyController;
 use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\JobPhotoController;
 use App\Http\Controllers\Api\JobReportController;
 use App\Http\Controllers\Api\JobSignatureController;
 use App\Http\Controllers\Api\JobStatusController;
 use App\Http\Controllers\Api\LiveController;
+use App\Http\Controllers\Api\MaterialController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\PushTokenController;
 use App\Http\Controllers\Api\SiteController;
@@ -24,6 +26,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
 
     Route::get('/team', [TeamController::class, 'index']);
+    Route::get('/company', [CompanyController::class, 'show']);
+    Route::put('/company', [CompanyController::class, 'update']);
 
     Route::apiResource('customers', CustomerController::class);
     Route::post('/customers/{customer}/sites', [SiteController::class, 'store']);
@@ -39,6 +43,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/checklist-items/{item}/check', ChecklistItemController::class);
     Route::apiResource('time-entries', TimeEntryController::class)->only(['update', 'destroy'])
         ->parameters(['time-entries' => 'entry']);
+    Route::apiResource('materials', MaterialController::class)->only(['update', 'destroy'])
+        ->whereUuid('material');
     Route::get('/sync', SyncController::class);
 
     Route::get('/live', LiveController::class);

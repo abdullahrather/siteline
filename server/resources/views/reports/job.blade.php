@@ -93,6 +93,24 @@
     </table>
 @endif
 
+@if ($job->materials->isNotEmpty())
+    <h2>{{ __('report.materials') }}</h2>
+    <table>
+        <tr>
+            <th>{{ __('report.material') }}</th>
+            <th class="num">{{ __('report.quantity') }}</th>
+            <th>{{ __('report.unit') }}</th>
+        </tr>
+        @foreach ($job->materials as $material)
+            <tr>
+                <td>{{ $material->description }}</td>
+                <td class="num">{{ Number::format((float) $material->quantity, maxPrecision: 3, locale: App::getLocale()) }}</td>
+                <td>{{ __('report.units.'.$material->unit->value) }}</td>
+            </tr>
+        @endforeach
+    </table>
+@endif
+
 @if ($job->photos->isNotEmpty())
     <h2>{{ __('report.photos') }}</h2>
     @foreach ($job->photos as $photo)

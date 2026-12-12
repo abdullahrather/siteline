@@ -11,6 +11,7 @@ import '../local/database.dart';
 import '../local/sync.dart';
 import '../widgets/async_view.dart';
 import '../widgets/messages.dart';
+import 'job_materials.dart';
 import 'job_media.dart';
 import 'jobs_screen.dart';
 
@@ -181,6 +182,7 @@ class _Details extends ConsumerWidget {
             ),
         ],
         _TimeEntries(job: job, worker: worker),
+        JobMaterials(job: job, worker: worker),
         JobPhotos(job: job, worker: worker),
         JobSignature(job: job, worker: worker),
         const SizedBox(height: 16),

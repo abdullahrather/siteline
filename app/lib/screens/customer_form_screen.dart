@@ -46,12 +46,27 @@ class _CustomerFormState extends ConsumerState<_CustomerForm> {
   late final _email = TextEditingController(text: widget.customer?.email);
   late final _phone = TextEditingController(text: widget.customer?.phone);
   late final _notes = TextEditingController(text: widget.customer?.notes);
+  late final _street = TextEditingController(text: widget.customer?.street);
+  late final _postalCode = TextEditingController(text: widget.customer?.postalCode);
+  late final _city = TextEditingController(text: widget.customer?.city);
+  late final _country = TextEditingController(
+    text: widget.customer?.country ?? ref.read(authProvider).value?.user.company.country,
+  );
   final _errors = <String, String>{}; // Updated in place: the validators read it.
   bool _busy = false;
 
   @override
   void dispose() {
-    for (final controller in [_name, _email, _phone, _notes]) {
+    for (final controller in [
+      _name,
+      _email,
+      _phone,
+      _notes,
+      _street,
+      _postalCode,
+      _city,
+      _country,
+    ]) {
       controller.dispose();
     }
     super.dispose();
@@ -59,6 +74,14 @@ class _CustomerFormState extends ConsumerState<_CustomerForm> {
 
   String? _text(TextEditingController controller) =>
       controller.text.trim().isEmpty ? null : controller.text.trim();
+
+  /// The billing address goes whole or not at all; the country alone, filled in from the
+  /// company, doesn't count.
+  bool get _hasAddress => [_street, _postalCode, _city].any((field) => _text(field) != null);
+
+  String? _addressPart(String? value) => _hasAddress && (value ?? '').trim().isEmpty
+      ? AppLocalizations.of(context).billingAddressIncomplete
+      : null;
 
   Future<void> _save() async {
     _errors.clear(); // Earlier answers from the server no longer apply.
@@ -69,6 +92,10 @@ class _CustomerFormState extends ConsumerState<_CustomerForm> {
       email: _text(_email),
       phone: _text(_phone),
       notes: _text(_notes),
+      street: _hasAddress ? _text(_street) : null,
+      postalCode: _hasAddress ? _text(_postalCode) : null,
+      city: _hasAddress ? _text(_city) : null,
+      country: _hasAddress ? _country.text.trim().toUpperCase() : null,
     );
     final customers = ref.read(apiProvider).customers;
     final existing = widget.customer;
@@ -140,6 +167,48 @@ class _CustomerFormState extends ConsumerState<_CustomerForm> {
               decoration: InputDecoration(labelText: t.notes, alignLabelWithHint: true),
               minLines: 3,
               maxLines: 8,
+            ),
+            const SizedBox(height: 24),
+            Text(t.billingAddress, style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: 8),
+            TextFormField(
+              controller: _street,
+              decoration: InputDecoration(labelText: t.street),
+              validator: serverChecked(_errors, 'street', _addressPart),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: 140,
+                  child: TextFormField(
+                    controller: _postalCode,
+                    decoration: InputDecoration(labelText: t.postalCode),
+                    validator: serverChecked(_errors, 'postal_code', _addressPart),
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: TextFormField(
+                    controller: _city,
+                    decoration: InputDecoration(labelText: t.city),
+                    validator: serverChecked(_errors, 'city', _addressPart),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _country,
+              decoration: InputDecoration(labelText: t.country),
+              validator: serverChecked(
+                _errors,
+                'country',
+                (value) => !_hasAddress || RegExp(r'^[A-Za-z]{2}$').hasMatch((value ?? '').trim())
+                    ? null
+                    : t.countryInvalid,
+              ),
             ),
             const SizedBox(height: 24),
             FilledButton(onPressed: _busy ? null : _save, child: Text(t.save)),

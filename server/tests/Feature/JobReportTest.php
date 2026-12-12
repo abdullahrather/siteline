@@ -64,6 +64,18 @@ it('writes the report in German, with times in the company\'s time zone', functi
     expect($text)->toContain('Arbeitsbericht', 'Nicht unterschrieben.', '08:00 – 10:00');
 });
 
+it('lists the materials used, in the report\'s language', function () {
+    $worker = member(Role::Worker);
+    $job = reportJob($worker, [$worker->id]);
+    $job->materials()->forceCreate(['user_id' => $worker->id, 'description' => 'Installation cable', 'quantity' => '12.5', 'unit' => 'metre']);
+    $job->materials()->forceCreate(['user_id' => $worker->id, 'description' => 'Socket outlet', 'quantity' => '4', 'unit' => 'piece']);
+
+    expect(pdfText($this->get("/api/jobs/{$job->id}/report")->getContent()))
+        ->toContain('Materials used', 'Installation cable', '12.5', 'Socket outlet', 'pcs');
+    expect(pdfText($this->get("/api/jobs/{$job->id}/report?locale=de")->getContent()))
+        ->toContain('Verwendetes Material', '12,5', 'Stk.');
+});
+
 it('hides the report of jobs a worker is not assigned to', function () {
     $worker = member(Role::Worker);
     $job = reportJob($worker);

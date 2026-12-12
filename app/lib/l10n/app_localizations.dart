@@ -932,6 +932,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notifications are blocked for Siteline on this device. Allow them in the device\'s settings to get them when Siteline is closed.'**
   String get pushBlocked;
+
+  /// No description provided for @materials.
+  ///
+  /// In en, this message translates to:
+  /// **'Materials used'**
+  String get materials;
+
+  /// No description provided for @noMaterialsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No materials recorded yet.'**
+  String get noMaterialsYet;
+
+  /// No description provided for @addMaterial.
+  ///
+  /// In en, this message translates to:
+  /// **'Add material'**
+  String get addMaterial;
+
+  /// No description provided for @editMaterial.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit material'**
+  String get editMaterial;
+
+  /// No description provided for @deleteMaterial.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete material'**
+  String get deleteMaterial;
+
+  /// No description provided for @materialDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Material'**
+  String get materialDescription;
+
+  /// No description provided for @materialDescriptionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Say what was used.'**
+  String get materialDescriptionRequired;
+
+  /// No description provided for @quantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get quantity;
+
+  /// No description provided for @quantityInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number above 0, with up to three decimals.'**
+  String get quantityInvalid;
+
+  /// No description provided for @unit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get unit;
+
+  /// No description provided for @unitPiece.
+  ///
+  /// In en, this message translates to:
+  /// **'pcs'**
+  String get unitPiece;
+
+  /// No description provided for @unitMetre.
+  ///
+  /// In en, this message translates to:
+  /// **'m'**
+  String get unitMetre;
+
+  /// No description provided for @unitSquareMetre.
+  ///
+  /// In en, this message translates to:
+  /// **'m²'**
+  String get unitSquareMetre;
+
+  /// No description provided for @unitCubicMetre.
+  ///
+  /// In en, this message translates to:
+  /// **'m³'**
+  String get unitCubicMetre;
+
+  /// No description provided for @unitKilogram.
+  ///
+  /// In en, this message translates to:
+  /// **'kg'**
+  String get unitKilogram;
+
+  /// No description provided for @unitLitre.
+  ///
+  /// In en, this message translates to:
+  /// **'l'**
+  String get unitLitre;
+
+  /// No description provided for @billingAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing address'**
+  String get billingAddress;
+
+  /// No description provided for @billingAddressIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the whole address, or leave it empty.'**
+  String get billingAddressIncomplete;
+
+  /// No description provided for @companyDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Company details'**
+  String get companyDetails;
+
+  /// No description provided for @companyDetailsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown on quotes and invoices.'**
+  String get companyDetailsHint;
+
+  /// No description provided for @address.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get address;
+
+  /// No description provided for @taxAndBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax and bank'**
+  String get taxAndBank;
+
+  /// No description provided for @invoiceDefaults.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoices'**
+  String get invoiceDefaults;
+
+  /// No description provided for @currency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency code'**
+  String get currency;
+
+  /// No description provided for @currencyInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a three-letter code such as EUR.'**
+  String get currencyInvalid;
+
+  /// No description provided for @vatId.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT ID'**
+  String get vatId;
+
+  /// No description provided for @taxNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax number'**
+  String get taxNumber;
+
+  /// No description provided for @iban.
+  ///
+  /// In en, this message translates to:
+  /// **'IBAN'**
+  String get iban;
+
+  /// No description provided for @bic.
+  ///
+  /// In en, this message translates to:
+  /// **'BIC'**
+  String get bic;
+
+  /// No description provided for @hourlyRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Hourly rate, net'**
+  String get hourlyRate;
+
+  /// No description provided for @vatRate.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT rate in %'**
+  String get vatRate;
+
+  /// No description provided for @paymentDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment term in days'**
+  String get paymentDays;
+
+  /// No description provided for @numberInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number.'**
+  String get numberInvalid;
+
+  /// No description provided for @saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved.'**
+  String get saved;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

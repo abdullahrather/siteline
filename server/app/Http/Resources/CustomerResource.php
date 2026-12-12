@@ -18,6 +18,10 @@ class CustomerResource extends JsonResource
             'email' => $this->email,
             'phone' => $this->phone,
             'notes' => $this->notes,
+            'street' => $this->street,
+            'postal_code' => $this->postal_code,
+            'city' => $this->city,
+            'country' => $this->country,
             'sites_count' => $this->whenCounted('sites'),
             'sites' => SiteResource::collection($this->whenLoaded('sites')),
         ];

@@ -17,6 +17,10 @@ class CustomerRequest {
     this.email,
     this.phone,
     this.notes,
+    this.street,
+    this.postalCode,
+    this.city,
+    this.country,
   });
 
   String name;
@@ -27,12 +31,26 @@ class CustomerRequest {
 
   String? notes;
 
+  /// The billing address: all of it or none of it.
+  String? street;
+
+  String? postalCode;
+
+  String? city;
+
+  /// ISO 3166-1 alpha-2, such as DE or GB.
+  String? country;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is CustomerRequest &&
     other.name == name &&
     other.email == email &&
     other.phone == phone &&
-    other.notes == notes;
+    other.notes == notes &&
+    other.street == street &&
+    other.postalCode == postalCode &&
+    other.city == city &&
+    other.country == country;
 
   @override
   int get hashCode =>
@@ -40,10 +58,14 @@ class CustomerRequest {
     (name.hashCode) +
     (email == null ? 0 : email!.hashCode) +
     (phone == null ? 0 : phone!.hashCode) +
-    (notes == null ? 0 : notes!.hashCode);
+    (notes == null ? 0 : notes!.hashCode) +
+    (street == null ? 0 : street!.hashCode) +
+    (postalCode == null ? 0 : postalCode!.hashCode) +
+    (city == null ? 0 : city!.hashCode) +
+    (country == null ? 0 : country!.hashCode);
 
   @override
-  String toString() => 'CustomerRequest[name=$name, email=$email, phone=$phone, notes=$notes]';
+  String toString() => 'CustomerRequest[name=$name, email=$email, phone=$phone, notes=$notes, street=$street, postalCode=$postalCode, city=$city, country=$country]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -62,6 +84,26 @@ class CustomerRequest {
       json[r'notes'] = this.notes;
     } else {
       json[r'notes'] = null;
+    }
+    if (this.street != null) {
+      json[r'street'] = this.street;
+    } else {
+      json[r'street'] = null;
+    }
+    if (this.postalCode != null) {
+      json[r'postal_code'] = this.postalCode;
+    } else {
+      json[r'postal_code'] = null;
+    }
+    if (this.city != null) {
+      json[r'city'] = this.city;
+    } else {
+      json[r'city'] = null;
+    }
+    if (this.country != null) {
+      json[r'country'] = this.country;
+    } else {
+      json[r'country'] = null;
     }
     return json;
   }
@@ -87,6 +129,10 @@ class CustomerRequest {
         email: mapValueOfType<String>(json, r'email'),
         phone: mapValueOfType<String>(json, r'phone'),
         notes: mapValueOfType<String>(json, r'notes'),
+        street: mapValueOfType<String>(json, r'street'),
+        postalCode: mapValueOfType<String>(json, r'postal_code'),
+        city: mapValueOfType<String>(json, r'city'),
+        country: mapValueOfType<String>(json, r'country'),
       );
     }
     return null;

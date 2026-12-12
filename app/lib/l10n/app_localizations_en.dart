@@ -482,4 +482,106 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pushBlocked =>
       'Notifications are blocked for Siteline on this device. Allow them in the device\'s settings to get them when Siteline is closed.';
+
+  @override
+  String get materials => 'Materials used';
+
+  @override
+  String get noMaterialsYet => 'No materials recorded yet.';
+
+  @override
+  String get addMaterial => 'Add material';
+
+  @override
+  String get editMaterial => 'Edit material';
+
+  @override
+  String get deleteMaterial => 'Delete material';
+
+  @override
+  String get materialDescription => 'Material';
+
+  @override
+  String get materialDescriptionRequired => 'Say what was used.';
+
+  @override
+  String get quantity => 'Quantity';
+
+  @override
+  String get quantityInvalid => 'Enter a number above 0, with up to three decimals.';
+
+  @override
+  String get unit => 'Unit';
+
+  @override
+  String get unitPiece => 'pcs';
+
+  @override
+  String get unitMetre => 'm';
+
+  @override
+  String get unitSquareMetre => 'm²';
+
+  @override
+  String get unitCubicMetre => 'm³';
+
+  @override
+  String get unitKilogram => 'kg';
+
+  @override
+  String get unitLitre => 'l';
+
+  @override
+  String get billingAddress => 'Billing address';
+
+  @override
+  String get billingAddressIncomplete => 'Fill in the whole address, or leave it empty.';
+
+  @override
+  String get companyDetails => 'Company details';
+
+  @override
+  String get companyDetailsHint => 'Shown on quotes and invoices.';
+
+  @override
+  String get address => 'Address';
+
+  @override
+  String get taxAndBank => 'Tax and bank';
+
+  @override
+  String get invoiceDefaults => 'Invoices';
+
+  @override
+  String get currency => 'Currency code';
+
+  @override
+  String get currencyInvalid => 'Use a three-letter code such as EUR.';
+
+  @override
+  String get vatId => 'VAT ID';
+
+  @override
+  String get taxNumber => 'Tax number';
+
+  @override
+  String get iban => 'IBAN';
+
+  @override
+  String get bic => 'BIC';
+
+  @override
+  String get hourlyRate => 'Hourly rate, net';
+
+  @override
+  String get vatRate => 'VAT rate in %';
+
+  @override
+  String get paymentDays => 'Payment term in days';
+
+  @override
+  String get numberInvalid => 'Enter a number.';
+
+  @override
+  String get saved => 'Saved.';
 }

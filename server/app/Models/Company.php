@@ -9,12 +9,35 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/** A business using Siteline. Everything else belongs to exactly one company. */
-#[Fillable(['name', 'country', 'currency', 'timezone'])]
+/**
+ * A business using Siteline. Everything else belongs to exactly one company.
+ *
+ * @property string|null $street
+ * @property string|null $postal_code
+ * @property string|null $city
+ * @property string|null $email
+ * @property string|null $phone
+ * @property string|null $vat_id
+ * @property string|null $tax_number
+ * @property string|null $iban
+ * @property string|null $bic
+ * @property string|null $hourly_rate
+ * @property string|null $vat_rate
+ * @property int|null $payment_days
+ */
+#[Fillable(['name', 'country', 'currency', 'timezone', 'street', 'postal_code', 'city', 'email', 'phone', 'vat_id', 'tax_number', 'iban', 'bic', 'hourly_rate', 'vat_rate', 'payment_days'])]
 class Company extends Model
 {
     /** @use HasFactory<CompanyFactory> */
     use HasFactory, HasUuids;
+
+    protected function casts(): array
+    {
+        return [
+            'hourly_rate' => 'decimal:2',
+            'vat_rate' => 'decimal:2',
+        ];
+    }
 
     /** @return HasMany<User, $this> */
     public function users(): HasMany

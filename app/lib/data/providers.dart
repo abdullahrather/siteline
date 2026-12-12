@@ -119,3 +119,9 @@ class CustomerList extends AsyncNotifier<CustomerPage> {
     );
   }
 }
+
+/// The company with its billing details, for owners and the office.
+final companyProvider = FutureProvider.autoDispose<CompanyDetails>((ref) async {
+  final response = await Api.call(() => ref.watch(apiProvider).company.companyShow());
+  return response.data;
+});

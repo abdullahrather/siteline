@@ -2,7 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'api/api.dart';
 import 'auth/auth_controller.dart';
+import 'screens/company_screen.dart';
 import 'screens/customer_form_screen.dart';
 import 'screens/customer_screen.dart';
 import 'screens/customers_screen.dart';
@@ -37,6 +39,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           path == '/jobs/new' ||
           path.endsWith('/edit');
       if (officeOnly && !session.managesWork) return '/jobs';
+      if (path == '/company' && session.user.role != Role.owner) return '/jobs';
       return null;
     },
     routes: [
@@ -81,6 +84,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(path: '/team', builder: (_, _) => const TeamScreen()),
           GoRoute(path: '/map', builder: (_, _) => const MapScreen()),
+          GoRoute(path: '/company', builder: (_, _) => const CompanyScreen()),
           GoRoute(path: '/notifications', builder: (_, _) => const NotificationsScreen()),
         ],
       ),

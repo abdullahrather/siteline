@@ -37,6 +37,7 @@ use Illuminate\Support\Facades\Storage;
  * @property-read Collection<int, ChecklistItem> $checklistItems
  * @property-read Collection<int, TimeEntry> $timeEntries
  * @property-read Collection<int, JobPhoto> $photos
+ * @property-read Collection<int, Material> $materials
  */
 #[Fillable(['title', 'description', 'status', 'starts_at', 'ends_at'])]
 class WorkOrder extends Model
@@ -115,6 +116,12 @@ class WorkOrder extends Model
         return $this->hasMany(TimeEntry::class)->orderBy('started_at');
     }
 
+    /** @return HasMany<Material, $this> */
+    public function materials(): HasMany
+    {
+        return $this->hasMany(Material::class)->orderBy('created_at')->orderBy('id');
+    }
+
     /** @return HasMany<JobPhoto, $this> */
     public function photos(): HasMany
     {
@@ -171,7 +178,7 @@ class WorkOrder extends Model
     }
 
     /** The relations the job resource shows. */
-    public const DETAILS = ['customer', 'site', 'assignees', 'checklistItems', 'timeEntries.user', 'photos.user'];
+    public const DETAILS = ['customer', 'site', 'assignees', 'checklistItems', 'timeEntries.user', 'materials.user', 'photos.user'];
 
     /** @return BelongsToMany<User, $this> */
     public function assignees(): BelongsToMany

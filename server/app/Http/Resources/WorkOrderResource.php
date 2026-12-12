@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use App\Models\ChecklistItem;
 use App\Models\JobPhoto;
+use App\Models\Material;
 use App\Models\TimeEntry;
 use App\Models\WorkOrder;
 use Carbon\CarbonImmutable;
@@ -36,6 +37,13 @@ class WorkOrderResource extends JsonResource
                 'user' => ['id' => $entry->user->id, 'name' => $entry->user->name],
                 'started_at' => $entry->started_at,
                 'ended_at' => $entry->ended_at,
+            ])->values(),
+            'materials' => $this->materials->map(fn (Material $material) => [
+                'id' => $material->id,
+                'user' => ['id' => $material->user->id, 'name' => $material->user->name],
+                'description' => $material->description,
+                'quantity' => (float) $material->quantity,
+                'unit' => $material->unit,
             ])->values(),
             // Fetch the images from GET /api/photos/{id} and GET /api/jobs/{id}/signature.
             'photos' => $this->photos->map(fn (JobPhoto $photo) => [

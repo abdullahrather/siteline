@@ -197,8 +197,14 @@ class ApiClient {
           return ChecklistItem200Response.fromJson(value);
         case 'ChecklistItemRequest':
           return ChecklistItemRequest.fromJson(value);
+        case 'CompanyDetailsResource':
+          return CompanyDetailsResource.fromJson(value);
+        case 'CompanyRequest':
+          return CompanyRequest.fromJson(value);
         case 'CompanyResource':
           return CompanyResource.fromJson(value);
+        case 'CompanyShow200Response':
+          return CompanyShow200Response.fromJson(value);
         case 'CustomerRequest':
           return CustomerRequest.fromJson(value);
         case 'CustomerResource':
@@ -227,6 +233,8 @@ class ApiClient {
           return JobsIndex200Response.fromJson(value);
         case 'Live200Response':
           return Live200Response.fromJson(value);
+        case 'MaterialsUpdateRequest':
+          return MaterialsUpdateRequest.fromJson(value);
         case 'NotificationIndex200Response':
           return NotificationIndex200Response.fromJson(value);
         case 'NotificationResource':
@@ -247,6 +255,8 @@ class ApiClient {
           return TeamIndex200Response.fromJson(value);
         case 'TimeEntriesUpdateRequest':
           return TimeEntriesUpdateRequest.fromJson(value);
+        case 'Unit':
+          return UnitTypeTransformer().decode(value);
         case 'UserResource':
           return UserResource.fromJson(value);
         case 'WorkOrderRequest':
@@ -261,6 +271,8 @@ class ApiClient {
           return WorkOrderResourceChecklistInner.fromJson(value);
         case 'WorkOrderResourceCustomer':
           return WorkOrderResourceCustomer.fromJson(value);
+        case 'WorkOrderResourceMaterialsInner':
+          return WorkOrderResourceMaterialsInner.fromJson(value);
         case 'WorkOrderResourcePhotosInner':
           return WorkOrderResourcePhotosInner.fromJson(value);
         case 'WorkOrderResourceSignature':

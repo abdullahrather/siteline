@@ -97,6 +97,28 @@ class SyncController extends Notifier<SyncState> {
   Future<void> deleteTimeEntry(Job job, TimeEntry entry) =>
       _change(job, ChangeKind.deleteTime, {'id': entry.id});
 
+  /// Records material used on [job], or corrects [material] the signed-in person recorded.
+  Future<void> saveMaterial(
+    Job job, {
+    JobMaterial? material,
+    required String description,
+    required num quantity,
+    required Unit unit,
+  }) {
+    final me = ref.read(authProvider).value!.user;
+    final saved = JobMaterial(
+      id: material?.id ?? _uuid(),
+      user: sl.WorkOrderResourceAssigneesInner(id: me.id, name: me.name),
+      description: description,
+      quantity: quantity,
+      unit: unit,
+    );
+    return _change(job, ChangeKind.material, saved.toJson());
+  }
+
+  Future<void> deleteMaterial(Job job, JobMaterial material) =>
+      _change(job, ChangeKind.deleteMaterial, {'id': material.id});
+
   /// Adds a photo now; it's uploaded from the outbox as soon as the server can be reached.
   Future<void> addPhoto(Job job, Uint8List bytes, String fileName) {
     final me = ref.read(authProvider).value!.user;
@@ -215,6 +237,19 @@ class SyncController extends Notifier<SyncState> {
       case ChangeKind.deletePhoto:
         final id = payload['id']! as String;
         await Api.send(() => _api.photos.photosDestroy(id));
+        return null;
+      case ChangeKind.material:
+        final material = JobMaterial.fromJson(payload)!;
+        final request = sl.MaterialsUpdateRequest(
+          jobId: change.jobId,
+          description: material.description,
+          quantity: material.quantity,
+          unit: material.unit,
+        );
+        return (await Api.call(() => _api.materials.materialsUpdate(material.id, request))).data;
+      case ChangeKind.deleteMaterial:
+        final id = payload['id']! as String;
+        await Api.send(() => _api.materials.materialsDestroy(id));
         return null;
       case ChangeKind.signature:
         final signature = Signature.fromJson(payload)!;

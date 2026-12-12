@@ -62,7 +62,17 @@ void main() {
     await tapSave(tester);
 
     final body = server.lastBody('POST', '/api/customers');
-    expect(body, {'name': 'Café Nordlicht', 'email': null, 'phone': '+49 30 555', 'notes': null});
+    expect(body, {
+      'name': 'Café Nordlicht',
+      'email': null,
+      'phone': '+49 30 555',
+      'notes': null,
+      // No address: the country filled in from the company doesn't count on its own.
+      'street': null,
+      'postal_code': null,
+      'city': null,
+      'country': null,
+    });
     expect(find.text('Café Nordlicht'), findsOneWidget);
     expect(find.text('No sites yet.'), findsOneWidget);
   });
