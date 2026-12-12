@@ -172,5 +172,30 @@
       }
     }
   },
-  "deleteTimeEntry": "Delete time entry"
+  "deleteTimeEntry": "Delete time entry",
+  "photos": "Photos",
+  "noPhotosYet": "No photos yet.",
+  "takePhoto": "Take photo",
+  "choosePhoto": "Choose photo",
+  "deletePhoto": "Delete photo",
+  "notAvailableOffline": "Not available offline",
+  "signature": "Customer's signature",
+  "notSignedYet": "Not signed yet.",
+  "getSignature": "Get signature",
+  "signAgain": "Sign again",
+  "signedBy": "Signed by {name}, {when}",
+  "@signedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "signerName": "Name of the person signing",
+  "signHere": "Sign here",
+  "clearSignature": "Clear",
+  "signatureRequired": "Please sign first."
 }

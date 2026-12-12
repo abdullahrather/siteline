@@ -370,4 +370,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteTimeEntry => 'Delete time entry';
+
+  @override
+  String get photos => 'Photos';
+
+  @override
+  String get noPhotosYet => 'No photos yet.';
+
+  @override
+  String get takePhoto => 'Take photo';
+
+  @override
+  String get choosePhoto => 'Choose photo';
+
+  @override
+  String get deletePhoto => 'Delete photo';
+
+  @override
+  String get notAvailableOffline => 'Not available offline';
+
+  @override
+  String get signature => 'Customer\'s signature';
+
+  @override
+  String get notSignedYet => 'Not signed yet.';
+
+  @override
+  String get getSignature => 'Get signature';
+
+  @override
+  String get signAgain => 'Sign again';
+
+  @override
+  String signedBy(String name, String when) {
+    return 'Signed by $name, $when';
+  }
+
+  @override
+  String get signerName => 'Name of the person signing';
+
+  @override
+  String get signHere => 'Sign here';
+
+  @override
+  String get clearSignature => 'Clear';
+
+  @override
+  String get signatureRequired => 'Please sign first.';
 }

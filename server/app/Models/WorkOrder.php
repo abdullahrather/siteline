@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * A job: work for a customer at one of their sites, done by one or more team members.
@@ -23,11 +24,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable|null $starts_at
  * @property CarbonImmutable|null $ends_at
  * @property CarbonImmutable|null $status_changed_at
+ * @property string|null $signature_path
+ * @property string|null $signed_by
+ * @property CarbonImmutable|null $signed_at
  * @property CarbonImmutable $updated_at
  * @property-read Customer $customer
  * @property-read Site $site
  * @property-read Collection<int, ChecklistItem> $checklistItems
  * @property-read Collection<int, TimeEntry> $timeEntries
+ * @property-read Collection<int, JobPhoto> $photos
  */
 #[Fillable(['title', 'description', 'status', 'starts_at', 'ends_at'])]
 class WorkOrder extends Model
@@ -42,6 +47,7 @@ class WorkOrder extends Model
             'starts_at' => 'immutable_datetime',
             'ends_at' => 'immutable_datetime',
             'status_changed_at' => 'immutable_datetime',
+            'signed_at' => 'immutable_datetime',
             'updated_at' => 'immutable_datetime',
         ];
     }
@@ -54,6 +60,8 @@ class WorkOrder extends Model
                 $job->status_changed_at = CarbonImmutable::now();
             }
         });
+        // Photos and the signature go with the job.
+        static::deleted(fn (self $job) => Storage::deleteDirectory($job->folder()));
     }
 
     /**
@@ -90,6 +98,18 @@ class WorkOrder extends Model
         return $this->hasMany(TimeEntry::class)->orderBy('started_at');
     }
 
+    /** @return HasMany<JobPhoto, $this> */
+    public function photos(): HasMany
+    {
+        return $this->hasMany(JobPhoto::class)->orderBy('taken_at');
+    }
+
+    /** Where the job's files are kept on the local disk. */
+    public function folder(): string
+    {
+        return "jobs/{$this->id}";
+    }
+
     /**
      * Makes the checklist match [items] in that order: items with a known id keep their tick,
      * new ones are added, and the rest go.
@@ -111,7 +131,7 @@ class WorkOrder extends Model
     }
 
     /** The relations the job resource shows. */
-    public const DETAILS = ['customer', 'site', 'assignees', 'checklistItems', 'timeEntries.user'];
+    public const DETAILS = ['customer', 'site', 'assignees', 'checklistItems', 'timeEntries.user', 'photos.user'];
 
     /** @return BelongsToMany<User, $this> */
     public function assignees(): BelongsToMany

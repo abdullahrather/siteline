@@ -100,7 +100,7 @@ class TimeEntryApi {
   /// * [String] entry (required):
   ///
   /// * [TimeEntriesUpdateRequest] timeEntriesUpdateRequest (required):
-  Future<TimeEntriesUpdate200Response?> timeEntriesUpdate(String entry, TimeEntriesUpdateRequest timeEntriesUpdateRequest, { Future<void>? abortTrigger, }) async {
+  Future<JobPhotoStore200Response?> timeEntriesUpdate(String entry, TimeEntriesUpdateRequest timeEntriesUpdateRequest, { Future<void>? abortTrigger, }) async {
     final response = await timeEntriesUpdateWithHttpInfo(entry, timeEntriesUpdateRequest, abortTrigger: abortTrigger,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
@@ -109,7 +109,7 @@ class TimeEntryApi {
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'TimeEntriesUpdate200Response',) as TimeEntriesUpdate200Response;
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'JobPhotoStore200Response',) as JobPhotoStore200Response;
     
     }
     return null;

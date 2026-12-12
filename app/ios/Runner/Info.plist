@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Siteline takes photos of your work on a job.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Siteline adds photos from your library to a job.</string>
 	<!-- Allows a development server on the local network over plain HTTP. -->
 	<key>NSAppTransportSecurity</key>
 	<dict>

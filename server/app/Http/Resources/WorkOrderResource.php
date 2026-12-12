@@ -3,8 +3,10 @@
 namespace App\Http\Resources;
 
 use App\Models\ChecklistItem;
+use App\Models\JobPhoto;
 use App\Models\TimeEntry;
 use App\Models\WorkOrder;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -35,6 +37,23 @@ class WorkOrderResource extends JsonResource
                 'started_at' => $entry->started_at,
                 'ended_at' => $entry->ended_at,
             ])->values(),
+            // Fetch the images from GET /api/photos/{id} and GET /api/jobs/{id}/signature.
+            'photos' => $this->photos->map(fn (JobPhoto $photo) => [
+                'id' => $photo->id,
+                'user' => ['id' => $photo->user->id, 'name' => $photo->user->name],
+                'taken_at' => $photo->taken_at,
+            ])->values(),
+            'signature' => $this->signature(),
         ];
+    }
+
+    /** @return array{name: string, signed_at: CarbonImmutable}|null */
+    private function signature(): ?array
+    {
+        if ($this->signed_by === null || $this->signed_at === null) {
+            return null;
+        }
+
+        return ['name' => $this->signed_by, 'signed_at' => $this->signed_at];
     }
 }

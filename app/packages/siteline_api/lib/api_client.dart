@@ -217,6 +217,8 @@ class ApiClient {
           return CustomersStore201ResponseData.fromJson(value);
         case 'InlineObject':
           return InlineObject.fromJson(value);
+        case 'JobPhotoStore200Response':
+          return JobPhotoStore200Response.fromJson(value);
         case 'JobStatus':
           return JobStatusTypeTransformer().decode(value);
         case 'JobStatusRequest':
@@ -235,8 +237,6 @@ class ApiClient {
           return Sync200Response.fromJson(value);
         case 'TeamIndex200Response':
           return TeamIndex200Response.fromJson(value);
-        case 'TimeEntriesUpdate200Response':
-          return TimeEntriesUpdate200Response.fromJson(value);
         case 'TimeEntriesUpdateRequest':
           return TimeEntriesUpdateRequest.fromJson(value);
         case 'UserResource':
@@ -253,6 +253,10 @@ class ApiClient {
           return WorkOrderResourceChecklistInner.fromJson(value);
         case 'WorkOrderResourceCustomer':
           return WorkOrderResourceCustomer.fromJson(value);
+        case 'WorkOrderResourcePhotosInner':
+          return WorkOrderResourcePhotosInner.fromJson(value);
+        case 'WorkOrderResourceSignature':
+          return WorkOrderResourceSignature.fromJson(value);
         case 'WorkOrderResourceTimeEntriesInner':
           return WorkOrderResourceTimeEntriesInner.fromJson(value);
         default:

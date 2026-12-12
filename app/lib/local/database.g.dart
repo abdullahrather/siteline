@@ -320,8 +320,24 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _fileMeta = const VerificationMeta('file');
   @override
-  List<GeneratedColumn> get $columns => [id, jobId, kind, payload, changedAt];
+  late final GeneratedColumn<Uint8List> file = GeneratedColumn<Uint8List>(
+    'file',
+    aliasedName,
+    true,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    jobId,
+    kind,
+    payload,
+    changedAt,
+    file,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -361,6 +377,12 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
     } else if (isInserting) {
       context.missing(_changedAtMeta);
     }
+    if (data.containsKey('file')) {
+      context.handle(
+        _fileMeta,
+        file.isAcceptableOrUnknown(data['file']!, _fileMeta),
+      );
+    }
     return context;
   }
 
@@ -392,6 +414,10 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}changed_at'],
       )!,
+      file: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}file'],
+      ),
     );
   }
 
@@ -412,12 +438,16 @@ class OutboxData extends DataClass implements Insertable<OutboxData> {
   /// What changed, as JSON; its shape depends on [kind].
   final String payload;
   final DateTime changedAt;
+
+  /// A photo or signature waiting to be uploaded.
+  final Uint8List? file;
   const OutboxData({
     required this.id,
     required this.jobId,
     required this.kind,
     required this.payload,
     required this.changedAt,
+    this.file,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -429,6 +459,9 @@ class OutboxData extends DataClass implements Insertable<OutboxData> {
     }
     map['payload'] = Variable<String>(payload);
     map['changed_at'] = Variable<DateTime>(changedAt);
+    if (!nullToAbsent || file != null) {
+      map['file'] = Variable<Uint8List>(file);
+    }
     return map;
   }
 
@@ -439,6 +472,7 @@ class OutboxData extends DataClass implements Insertable<OutboxData> {
       kind: Value(kind),
       payload: Value(payload),
       changedAt: Value(changedAt),
+      file: file == null && nullToAbsent ? const Value.absent() : Value(file),
     );
   }
 
@@ -455,6 +489,7 @@ class OutboxData extends DataClass implements Insertable<OutboxData> {
       ),
       payload: serializer.fromJson<String>(json['payload']),
       changedAt: serializer.fromJson<DateTime>(json['changedAt']),
+      file: serializer.fromJson<Uint8List?>(json['file']),
     );
   }
   @override
@@ -468,6 +503,7 @@ class OutboxData extends DataClass implements Insertable<OutboxData> {
       ),
       'payload': serializer.toJson<String>(payload),
       'changedAt': serializer.toJson<DateTime>(changedAt),
+      'file': serializer.toJson<Uint8List?>(file),
     };
   }
 
@@ -477,12 +513,14 @@ class OutboxData extends DataClass implements Insertable<OutboxData> {
     ChangeKind? kind,
     String? payload,
     DateTime? changedAt,
+    Value<Uint8List?> file = const Value.absent(),
   }) => OutboxData(
     id: id ?? this.id,
     jobId: jobId ?? this.jobId,
     kind: kind ?? this.kind,
     payload: payload ?? this.payload,
     changedAt: changedAt ?? this.changedAt,
+    file: file.present ? file.value : this.file,
   );
   OutboxData copyWithCompanion(OutboxCompanion data) {
     return OutboxData(
@@ -491,6 +529,7 @@ class OutboxData extends DataClass implements Insertable<OutboxData> {
       kind: data.kind.present ? data.kind.value : this.kind,
       payload: data.payload.present ? data.payload.value : this.payload,
       changedAt: data.changedAt.present ? data.changedAt.value : this.changedAt,
+      file: data.file.present ? data.file.value : this.file,
     );
   }
 
@@ -501,13 +540,21 @@ class OutboxData extends DataClass implements Insertable<OutboxData> {
           ..write('jobId: $jobId, ')
           ..write('kind: $kind, ')
           ..write('payload: $payload, ')
-          ..write('changedAt: $changedAt')
+          ..write('changedAt: $changedAt, ')
+          ..write('file: $file')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, jobId, kind, payload, changedAt);
+  int get hashCode => Object.hash(
+    id,
+    jobId,
+    kind,
+    payload,
+    changedAt,
+    $driftBlobEquality.hash(file),
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -516,7 +563,8 @@ class OutboxData extends DataClass implements Insertable<OutboxData> {
           other.jobId == this.jobId &&
           other.kind == this.kind &&
           other.payload == this.payload &&
-          other.changedAt == this.changedAt);
+          other.changedAt == this.changedAt &&
+          $driftBlobEquality.equals(other.file, this.file));
 }
 
 class OutboxCompanion extends UpdateCompanion<OutboxData> {
@@ -525,12 +573,14 @@ class OutboxCompanion extends UpdateCompanion<OutboxData> {
   final Value<ChangeKind> kind;
   final Value<String> payload;
   final Value<DateTime> changedAt;
+  final Value<Uint8List?> file;
   const OutboxCompanion({
     this.id = const Value.absent(),
     this.jobId = const Value.absent(),
     this.kind = const Value.absent(),
     this.payload = const Value.absent(),
     this.changedAt = const Value.absent(),
+    this.file = const Value.absent(),
   });
   OutboxCompanion.insert({
     this.id = const Value.absent(),
@@ -538,6 +588,7 @@ class OutboxCompanion extends UpdateCompanion<OutboxData> {
     required ChangeKind kind,
     required String payload,
     required DateTime changedAt,
+    this.file = const Value.absent(),
   }) : jobId = Value(jobId),
        kind = Value(kind),
        payload = Value(payload),
@@ -548,6 +599,7 @@ class OutboxCompanion extends UpdateCompanion<OutboxData> {
     Expression<String>? kind,
     Expression<String>? payload,
     Expression<DateTime>? changedAt,
+    Expression<Uint8List>? file,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -555,6 +607,7 @@ class OutboxCompanion extends UpdateCompanion<OutboxData> {
       if (kind != null) 'kind': kind,
       if (payload != null) 'payload': payload,
       if (changedAt != null) 'changed_at': changedAt,
+      if (file != null) 'file': file,
     });
   }
 
@@ -564,6 +617,7 @@ class OutboxCompanion extends UpdateCompanion<OutboxData> {
     Value<ChangeKind>? kind,
     Value<String>? payload,
     Value<DateTime>? changedAt,
+    Value<Uint8List?>? file,
   }) {
     return OutboxCompanion(
       id: id ?? this.id,
@@ -571,6 +625,7 @@ class OutboxCompanion extends UpdateCompanion<OutboxData> {
       kind: kind ?? this.kind,
       payload: payload ?? this.payload,
       changedAt: changedAt ?? this.changedAt,
+      file: file ?? this.file,
     );
   }
 
@@ -594,6 +649,9 @@ class OutboxCompanion extends UpdateCompanion<OutboxData> {
     if (changedAt.present) {
       map['changed_at'] = Variable<DateTime>(changedAt.value);
     }
+    if (file.present) {
+      map['file'] = Variable<Uint8List>(file.value);
+    }
     return map;
   }
 
@@ -604,7 +662,8 @@ class OutboxCompanion extends UpdateCompanion<OutboxData> {
           ..write('jobId: $jobId, ')
           ..write('kind: $kind, ')
           ..write('payload: $payload, ')
-          ..write('changedAt: $changedAt')
+          ..write('changedAt: $changedAt, ')
+          ..write('file: $file')
           ..write(')'))
         .toString();
   }
@@ -1004,6 +1063,7 @@ typedef $$OutboxTableCreateCompanionBuilder = OutboxCompanion Function({
   required ChangeKind kind,
   required String payload,
   required DateTime changedAt,
+  Value<Uint8List?> file,
 });
 typedef $$OutboxTableUpdateCompanionBuilder = OutboxCompanion Function({
   Value<int> id,
@@ -1011,6 +1071,7 @@ typedef $$OutboxTableUpdateCompanionBuilder = OutboxCompanion Function({
   Value<ChangeKind> kind,
   Value<String> payload,
   Value<DateTime> changedAt,
+  Value<Uint8List?> file,
 });
 
 class $$OutboxTableFilterComposer
@@ -1045,6 +1106,11 @@ class $$OutboxTableFilterComposer
 
   ColumnFilters<DateTime> get changedAt => $composableBuilder(
     column: $table.changedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get file => $composableBuilder(
+    column: $table.file,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -1082,6 +1148,11 @@ class $$OutboxTableOrderingComposer
     column: $table.changedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<Uint8List> get file => $composableBuilder(
+    column: $table.file,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$OutboxTableAnnotationComposer
@@ -1107,6 +1178,9 @@ class $$OutboxTableAnnotationComposer
 
   GeneratedColumn<DateTime> get changedAt =>
       $composableBuilder(column: $table.changedAt, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get file =>
+      $composableBuilder(column: $table.file, builder: (column) => column);
 }
 
 class $$OutboxTableTableManager
@@ -1142,12 +1216,14 @@ class $$OutboxTableTableManager
                 Value<ChangeKind> kind = const Value.absent(),
                 Value<String> payload = const Value.absent(),
                 Value<DateTime> changedAt = const Value.absent(),
+                Value<Uint8List?> file = const Value.absent(),
               }) => OutboxCompanion(
                 id: id,
                 jobId: jobId,
                 kind: kind,
                 payload: payload,
                 changedAt: changedAt,
+                file: file,
               ),
           createCompanionCallback:
               ({
@@ -1156,12 +1232,14 @@ class $$OutboxTableTableManager
                 required ChangeKind kind,
                 required String payload,
                 required DateTime changedAt,
+                Value<Uint8List?> file = const Value.absent(),
               }) => OutboxCompanion.insert(
                 id: id,
                 jobId: jobId,
                 kind: kind,
                 payload: payload,
                 changedAt: changedAt,
+                file: file,
               ),
           withReferenceMapper: (p0) => p0
               .map(

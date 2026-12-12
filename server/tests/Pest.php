@@ -4,6 +4,7 @@ use App\Enums\Role;
 use App\Models\Company;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
 
 /*
@@ -59,4 +60,14 @@ function member(Role $role, ?Company $company = null): User
     test()->actingAs($user);
 
     return $user;
+}
+
+/** A real 1×1 image, as the server image has no GD to draw fake ones. */
+function fakeImage(string $name): UploadedFile
+{
+    $bytes = str_ends_with($name, '.png')
+        ? 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
+        : '/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=';
+
+    return UploadedFile::fake()->createWithContent($name, base64_decode($bytes));
 }
