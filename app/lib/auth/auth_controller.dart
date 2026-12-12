@@ -6,6 +6,7 @@ import 'package:siteline_api/api.dart' as sl;
 import '../api/api.dart';
 import '../config.dart';
 import '../local/database.dart';
+import '../push/push.dart';
 import 'token_store.dart';
 
 final apiProvider = Provider<Api>((ref) => Api(baseUrl: apiBaseUrl));
@@ -81,6 +82,12 @@ class AuthController extends AsyncNotifier<Session?> {
   Future<void> signOut() async {
     state = const AsyncData(null);
     await signOutLocally();
+    try {
+      // Even without the server, the device then stops getting this person's notifications.
+      await ref.read(pushMessagingProvider)?.forget();
+    } on Exception {
+      // Push was never set up on this device.
+    }
     try {
       await Api.send(_api.auth.authLogout);
     } on ApiException {

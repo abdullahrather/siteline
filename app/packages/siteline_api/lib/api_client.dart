@@ -231,6 +231,8 @@ class ApiClient {
           return NotificationIndex200Response.fromJson(value);
         case 'NotificationResource':
           return NotificationResource.fromJson(value);
+        case 'PushTokenStoreRequest':
+          return PushTokenStoreRequest.fromJson(value);
         case 'Role':
           return RoleTypeTransformer().decode(value);
         case 'SiteRequest':

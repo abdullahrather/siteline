@@ -15,9 +15,11 @@ import 'package:siteline/auth/auth_controller.dart';
 import 'package:siteline/auth/token_store.dart';
 import 'package:siteline/data/providers.dart';
 import 'package:siteline/live/live.dart';
+import 'package:siteline/push/push.dart';
 import 'package:siteline/local/database.dart';
 import 'package:siteline/main.dart';
 import 'package:siteline/screens/map_screen.dart';
+import 'package:siteline_api/api.dart' as sl;
 import 'package:stream_channel/stream_channel.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
@@ -220,6 +222,7 @@ class FakeServer {
         headers: {'content-type': 'application/pdf'},
       ),
       ('GET', ['sync']) => _sync(user),
+      ('POST', ['push-tokens']) => _registerDevice(body),
       ('GET', ['live']) => _json({'key': 'test-key', 'port': 8180, 'scheme': 'http'}),
       ('POST', ['broadcasting', 'auth']) => _authorize(body, user),
       ('GET', ['notifications']) => _notifications(user),
@@ -260,6 +263,14 @@ class FakeServer {
 
   /// The live connection the app opened, as Reverb would see it.
   final live = FakeLive();
+
+  /// The devices registered for push notifications, as they were sent.
+  final pushDevices = <Map<String, dynamic>>[];
+
+  http.Response _registerDevice(Map<String, dynamic> body) {
+    pushDevices.add(body);
+    return http.Response('', 204);
+  }
 
   /// Notifications, each with the `user_id` it is for.
   final notifications = <Map<String, Object?>>[];
@@ -605,6 +616,54 @@ class FakeServer {
   );
 }
 
+/// A stand-in for Firebase Cloud Messaging on an Android phone.
+class FakePush implements PushMessaging {
+  FakePush({this.permission, this.answer = true, this.launchJobId});
+
+  /// Whether notifications are allowed: null until the person is asked.
+  bool? permission;
+
+  /// What the person answers when asked.
+  final bool answer;
+
+  /// The job of the notification that started the app.
+  final String? launchJobId;
+
+  String deviceToken = 'fcm-token-1';
+  int asked = 0;
+  bool forgotten = false;
+  final refreshed = StreamController<String>.broadcast();
+  final tapped = StreamController<String>.broadcast();
+
+  @override
+  sl.PushTokenStoreRequestPlatformEnum get platform => sl.PushTokenStoreRequestPlatformEnum.android;
+
+  @override
+  Future<bool?> allowed() async => permission;
+
+  @override
+  Future<bool> askPermission() async {
+    asked++;
+    if (answer) permission = true; // A "no" stays as it was set: for good, or not on Android.
+    return answer;
+  }
+
+  @override
+  Future<String?> token() async => deviceToken;
+
+  @override
+  Stream<String> get tokenRefreshed => refreshed.stream;
+
+  @override
+  Stream<String> get openedJobIds => tapped.stream;
+
+  @override
+  Future<String?> openedJobIdAtLaunch() async => launchJobId;
+
+  @override
+  Future<void> forget() async => forgotten = true;
+}
+
 /// A stand-in for Reverb: takes the app's connections and sends it events.
 class FakeLive {
   static const socketId = '1234.5678';
@@ -678,6 +737,7 @@ Future<void> pumpApp(
   Locale? locale,
   Size size = const Size(1280, 800),
   AppDatabase? database,
+  PushMessaging? push,
 }) async {
   await tester.pumpWidget(const SizedBox.shrink()); // A fresh start, as after closing the app.
   if (locale != null) tester.platformDispatcher.localesTestValue = [locale];
@@ -696,6 +756,7 @@ Future<void> pumpApp(
         databaseProvider.overrideWithValue(database ?? memoryDatabase()),
         mapTilesProvider.overrideWithValue(() => const SizedBox.shrink()),
         liveSocketProvider.overrideWithValue(server.live.connect),
+        pushMessagingProvider.overrideWithValue(push),
         sharePdfProvider.overrideWithValue(
           (pdf, fileName) async => server.sharedPdfs.add((pdf, fileName)),
         ),
@@ -728,12 +789,14 @@ Future<void> pumpSignedIn(
   Size size = const Size(1280, 800),
   AppDatabase? database,
   MemoryTokenStore? tokens,
+  PushMessaging? push,
 }) => pumpApp(
   tester,
   server: server,
   tokens: tokens ?? (MemoryTokenStore()..token = worker ? 'token-2' : 'token-1'),
   size: size,
   database: database,
+  push: push,
 );
 
 /// Taps the form's Save button, scrolling to it first.

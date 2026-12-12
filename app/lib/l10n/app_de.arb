@@ -172,5 +172,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "pushOff": "Erhalte Benachrichtigungen auf diesem Gerät, auch wenn Siteline geschlossen ist.",
+  "turnOn": "Einschalten",
+  "pushBlocked": "Benachrichtigungen sind für Siteline auf diesem Gerät blockiert. Erlaube sie in den Einstellungen des Geräts, um sie auch bei geschlossener App zu erhalten."
 }

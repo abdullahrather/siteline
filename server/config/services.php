@@ -40,4 +40,10 @@ return [
         'url' => env('GEOCODER_URL', 'https://nominatim.openstreetmap.org'),
     ],
 
+    // Firebase Cloud Messaging, for push notifications: the path of a service account key
+    // (JSON) from the Firebase console. Without it, push is off.
+    'fcm' => [
+        'credentials' => env('FCM_CREDENTIALS'),
+    ],
+
 ];

@@ -914,6 +914,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Starts {when}'**
   String noticeStarts(String when);
+
+  /// No description provided for @pushOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Get notifications on this device, even when Siteline is closed.'**
+  String get pushOff;
+
+  /// No description provided for @turnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get turnOn;
+
+  /// No description provided for @pushBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are blocked for Siteline on this device. Allow them in the device\'s settings to get them when Siteline is closed.'**
+  String get pushBlocked;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
