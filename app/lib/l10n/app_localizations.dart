@@ -171,23 +171,437 @@ abstract class AppLocalizations {
   /// **'Something went wrong on the server. Try again in a moment.'**
   String get serverError;
 
-  /// No description provided for @welcome.
-  ///
-  /// In en, this message translates to:
-  /// **'Hello, {name}'**
-  String welcome(String name);
-
   /// No description provided for @signedInAs.
   ///
   /// In en, this message translates to:
   /// **'Signed in as {email}'**
   String signedInAs(String email);
 
-  /// No description provided for @comingSoon.
+  /// No description provided for @jobs.
   ///
   /// In en, this message translates to:
-  /// **'Jobs, customers and invoices arrive in the next phases.'**
-  String get comingSoon;
+  /// **'Jobs'**
+  String get jobs;
+
+  /// No description provided for @myJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'My jobs'**
+  String get myJobs;
+
+  /// No description provided for @customers.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers'**
+  String get customers;
+
+  /// No description provided for @team.
+  ///
+  /// In en, this message translates to:
+  /// **'Team'**
+  String get team;
+
+  /// No description provided for @account.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get account;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get retry;
+
+  /// No description provided for @loadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get loadMore;
+
+  /// No description provided for @required.
+  ///
+  /// In en, this message translates to:
+  /// **'Required.'**
+  String get required;
+
+  /// No description provided for @notFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This no longer exists, or it isn\'t yours to see.'**
+  String get notFound;
+
+  /// No description provided for @forbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have access to this.'**
+  String get forbidden;
+
+  /// No description provided for @checkFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Some fields need another look.'**
+  String get checkFields;
+
+  /// No description provided for @thisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get thisWeek;
+
+  /// No description provided for @previousWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous week'**
+  String get previousWeek;
+
+  /// No description provided for @nextWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get nextWeek;
+
+  /// No description provided for @noJobsThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'No jobs this week.'**
+  String get noJobsThisWeek;
+
+  /// No description provided for @newJob.
+  ///
+  /// In en, this message translates to:
+  /// **'New job'**
+  String get newJob;
+
+  /// No description provided for @editJob.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit job'**
+  String get editJob;
+
+  /// No description provided for @deleteJob.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete job'**
+  String get deleteJob;
+
+  /// No description provided for @title.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get title;
+
+  /// No description provided for @description.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get description;
+
+  /// No description provided for @status.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get status;
+
+  /// No description provided for @customer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get customer;
+
+  /// No description provided for @site.
+  ///
+  /// In en, this message translates to:
+  /// **'Site'**
+  String get site;
+
+  /// No description provided for @starts.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts'**
+  String get starts;
+
+  /// No description provided for @ends.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends'**
+  String get ends;
+
+  /// No description provided for @assignees.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned to'**
+  String get assignees;
+
+  /// No description provided for @nobodyAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody assigned yet'**
+  String get nobodyAssigned;
+
+  /// No description provided for @chooseCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a customer'**
+  String get chooseCustomer;
+
+  /// No description provided for @noSitesForCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer has no sites yet. Add one on the customer\'s page first.'**
+  String get noSitesForCustomer;
+
+  /// No description provided for @titleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a title.'**
+  String get titleRequired;
+
+  /// No description provided for @customerRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a customer.'**
+  String get customerRequired;
+
+  /// No description provided for @siteRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a site.'**
+  String get siteRequired;
+
+  /// No description provided for @endsBeforeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'The end can\'t be before the start.'**
+  String get endsBeforeStart;
+
+  /// No description provided for @notScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Not scheduled'**
+  String get notScheduled;
+
+  /// No description provided for @statusPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get statusPlanned;
+
+  /// No description provided for @statusInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get statusInProgress;
+
+  /// No description provided for @statusDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get statusDone;
+
+  /// No description provided for @statusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get statusCancelled;
+
+  /// No description provided for @roleOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get roleOwner;
+
+  /// No description provided for @roleOffice.
+  ///
+  /// In en, this message translates to:
+  /// **'Office'**
+  String get roleOffice;
+
+  /// No description provided for @roleWorker.
+  ///
+  /// In en, this message translates to:
+  /// **'Worker'**
+  String get roleWorker;
+
+  /// No description provided for @newCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'New customer'**
+  String get newCustomer;
+
+  /// No description provided for @editCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit customer'**
+  String get editCustomer;
+
+  /// No description provided for @deleteCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete customer'**
+  String get deleteCustomer;
+
+  /// No description provided for @searchCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name, email or phone'**
+  String get searchCustomers;
+
+  /// No description provided for @noCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'No customers yet.'**
+  String get noCustomers;
+
+  /// No description provided for @noCustomersFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No customers match.'**
+  String get noCustomersFound;
+
+  /// No description provided for @customerHasJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer has jobs, so it can\'t be deleted.'**
+  String get customerHasJobs;
+
+  /// No description provided for @name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get name;
+
+  /// No description provided for @phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get phone;
+
+  /// No description provided for @notes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get notes;
+
+  /// No description provided for @nameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name.'**
+  String get nameRequired;
+
+  /// No description provided for @sites.
+  ///
+  /// In en, this message translates to:
+  /// **'Sites'**
+  String get sites;
+
+  /// No description provided for @noSites.
+  ///
+  /// In en, this message translates to:
+  /// **'No sites yet.'**
+  String get noSites;
+
+  /// No description provided for @addSite.
+  ///
+  /// In en, this message translates to:
+  /// **'Add site'**
+  String get addSite;
+
+  /// No description provided for @editSite.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit site'**
+  String get editSite;
+
+  /// No description provided for @deleteSite.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete site'**
+  String get deleteSite;
+
+  /// No description provided for @siteHasJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'This site has jobs, so it can\'t be deleted.'**
+  String get siteHasJobs;
+
+  /// No description provided for @siteName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (optional), such as \"Shop\"'**
+  String get siteName;
+
+  /// No description provided for @street.
+  ///
+  /// In en, this message translates to:
+  /// **'Street'**
+  String get street;
+
+  /// No description provided for @postalCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Postal code'**
+  String get postalCode;
+
+  /// No description provided for @city.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get city;
+
+  /// No description provided for @country.
+  ///
+  /// In en, this message translates to:
+  /// **'Country code'**
+  String get country;
+
+  /// No description provided for @countryInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a two-letter code such as DE.'**
+  String get countryInvalid;
+
+  /// No description provided for @sitesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No sites} =1{1 site} other{{count} sites}}'**
+  String sitesCount(int count);
+
+  /// No description provided for @deleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"? This can\'t be undone.'**
+  String deleteConfirm(String name);
+
+  /// No description provided for @weekOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} – {end}'**
+  String weekOf(String start, String end);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

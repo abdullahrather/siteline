@@ -1,0 +1,138 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'helpers.dart';
+
+Future<void> openCustomers(WidgetTester tester, FakeServer server) async {
+  await pumpSignedIn(tester, server);
+  await tester.tap(find.text('Customers'));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  late FakeServer server;
+
+  setUp(() => server = FakeServer());
+
+  testWidgets('lists customers with their sites and searches them', (tester) async {
+    await openCustomers(tester, server);
+
+    expect(find.text('Greta Wolf'), findsOneWidget);
+    expect(find.text('hallo@hoffmann.example · 1 site'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'wolf');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Greta Wolf'), findsOneWidget);
+    expect(find.text('Hoffmann Bakery'), findsNothing);
+
+    await tester.enterText(find.byType(TextField), 'nobody');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    expect(find.text('No customers match.'), findsOneWidget);
+  });
+
+  testWidgets('loads more customers a page at a time', (tester) async {
+    server.customersPerPage = 1;
+    await openCustomers(tester, server);
+
+    expect(find.text('Greta Wolf'), findsOneWidget);
+    expect(find.text('Hoffmann Bakery'), findsNothing);
+
+    await tester.tap(find.text('Load more'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hoffmann Bakery'), findsOneWidget);
+    expect(find.text('Load more'), findsNothing);
+  });
+
+  testWidgets('adds a customer, then opens it', (tester) async {
+    await openCustomers(tester, server);
+    await tester.tap(find.text('New customer'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.widgetWithText(TextFormField, 'Email'), 'not-an-email');
+    await tapSave(tester);
+    expect(find.text('Enter a name.'), findsOneWidget);
+    expect(find.text('Enter a valid email address.'), findsOneWidget);
+
+    await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'Café Nordlicht');
+    await tester.enterText(find.widgetWithText(TextFormField, 'not-an-email'), '');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Phone'), '+49 30 555');
+    await tapSave(tester);
+
+    final body = server.lastBody('POST', '/api/customers');
+    expect(body, {'name': 'Café Nordlicht', 'email': null, 'phone': '+49 30 555', 'notes': null});
+    expect(find.text('Café Nordlicht'), findsOneWidget);
+    expect(find.text('No sites yet.'), findsOneWidget);
+  });
+
+  testWidgets('adds, edits and deletes sites', (tester) async {
+    await openCustomers(tester, server);
+    await tester.tap(find.text('Greta Wolf'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Add site'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextFormField, 'DE'), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextFormField, 'Street'), 'Gartenweg 3');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Postal code'), '14467');
+    await tester.enterText(find.widgetWithText(TextFormField, 'City'), 'Potsdam');
+    await tapSave(tester);
+
+    expect(server.lastBody('POST', '/api/customers/cust-wolf/sites'), {
+      'name': null,
+      'street': 'Gartenweg 3',
+      'postal_code': '14467',
+      'city': 'Potsdam',
+      'country': 'DE',
+      'notes': null,
+    });
+    expect(find.text('14467 Potsdam'), findsOneWidget);
+
+    await tester.tap(find.text('Gartenweg 3'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextFormField, 'Potsdam'), 'Werder');
+    await tapSave(tester);
+    expect(find.text('14467 Werder'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Delete site').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    await tester.pumpAndSettle();
+    expect(find.text('Gartenweg 3'), findsNothing);
+  });
+
+  testWidgets('explains why a site or customer with jobs stays', (tester) async {
+    await openCustomers(tester, server);
+    await tester.tap(find.text('Greta Wolf'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Delete site'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    await tester.pumpAndSettle();
+    expect(find.text("This site has jobs, so it can't be deleted."), findsOneWidget);
+    expect(find.text('Oranienstraße 5'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Delete customer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    await tester.pumpAndSettle();
+    expect(find.text("This customer has jobs, so it can't be deleted."), findsOneWidget);
+  });
+
+  testWidgets('edits a customer', (tester) async {
+    await openCustomers(tester, server);
+    await tester.tap(find.text('Greta Wolf'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Edit'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.widgetWithText(TextFormField, 'Greta Wolf'), 'Greta Wolf-Berg');
+    await tapSave(tester);
+
+    expect(server.lastBody('PUT', '/api/customers/cust-wolf')['name'], 'Greta Wolf-Berg');
+    expect(find.text('Greta Wolf-Berg'), findsWidgets);
+  });
+}

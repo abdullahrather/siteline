@@ -86,7 +86,16 @@ it('deletes a customer only while it has no jobs', function () {
     $busy = WorkOrder::factory()->for(Site::factory()->for(Customer::factory()->for($office->company)))->create()->customer;
     $idle = Customer::factory()->for($office->company)->create();
 
-    $this->deleteJson("/api/customers/{$busy->id}")->assertConflict();
+    $this->deleteJson("/api/customers/{$busy->id}")->assertConflict()->assertJsonPath('message', 'This customer has jobs, so it can\'t be deleted.');
     $this->deleteJson("/api/customers/{$idle->id}")->assertNoContent();
     expect(Customer::pluck('id')->all())->toBe([$busy->id]);
+});
+
+it('pages through customers, 50 at a time', function () {
+    $office = member(Role::Office);
+    Customer::factory()->count(51)->for($office->company)->create();
+
+    $this->getJson('/api/customers')->assertJsonCount(50, 'data')->assertJsonPath('meta.last_page', 2);
+    $this->getJson('/api/customers?page=2')->assertJsonCount(1, 'data');
+    $this->getJson('/api/customers?page=0')->assertJsonValidationErrors('page');
 });

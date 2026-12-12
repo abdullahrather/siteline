@@ -32,6 +32,7 @@ class WorkOrderController extends Controller
             'status' => ['nullable', Rule::enum(JobStatus::class)],
             'customer_id' => ['nullable', 'uuid'],
             'assignee_id' => ['nullable', 'integer'],
+            'page' => ['nullable', 'integer', 'min:1'],
         ]);
 
         $jobs = $user->company->workOrders()

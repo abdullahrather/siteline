@@ -60,6 +60,17 @@ jobs:
         run: vendor/bin/pest
       - name: Audit Composer packages
         run: composer audit
+      - name: API spec and app client are up to date
+        working-directory: .
+        env:
+          DB_DATABASE: siteline_testing
+        run: |
+          (cd server && php artisan migrate --force --no-interaction)
+          scripts/generate-api.sh
+          git status --porcelain server/openapi.json app/packages/siteline_api
+          git diff --exit-code server/openapi.json app/packages/siteline_api
+          test -z "$(git status --porcelain server/openapi.json app/packages/siteline_api)" \
+            || { echo "Run scripts/generate-api.sh and commit the result."; exit 1; }
 
   app:
     name: App

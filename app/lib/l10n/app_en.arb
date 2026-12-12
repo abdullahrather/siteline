@@ -14,9 +14,107 @@
   "tooManyAttempts": "Too many attempts. Wait a minute, then try again.",
   "offline": "Can't reach the server. Check your connection and try again.",
   "serverError": "Something went wrong on the server. Try again in a moment.",
-  "welcome": "Hello, {name}",
-  "@welcome": { "placeholders": { "name": { "type": "String" } } },
   "signedInAs": "Signed in as {email}",
-  "@signedInAs": { "placeholders": { "email": { "type": "String" } } },
-  "comingSoon": "Jobs, customers and invoices arrive in the next phases."
+  "@signedInAs": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "jobs": "Jobs",
+  "myJobs": "My jobs",
+  "customers": "Customers",
+  "team": "Team",
+  "account": "Account",
+  "save": "Save",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "edit": "Edit",
+  "retry": "Try again",
+  "loadMore": "Load more",
+  "required": "Required.",
+  "notFound": "This no longer exists, or it isn't yours to see.",
+  "forbidden": "You don't have access to this.",
+  "checkFields": "Some fields need another look.",
+  "thisWeek": "This week",
+  "previousWeek": "Previous week",
+  "nextWeek": "Next week",
+  "noJobsThisWeek": "No jobs this week.",
+  "newJob": "New job",
+  "editJob": "Edit job",
+  "deleteJob": "Delete job",
+  "title": "Title",
+  "description": "Description",
+  "status": "Status",
+  "customer": "Customer",
+  "site": "Site",
+  "starts": "Starts",
+  "ends": "Ends",
+  "assignees": "Assigned to",
+  "nobodyAssigned": "Nobody assigned yet",
+  "chooseCustomer": "Choose a customer",
+  "noSitesForCustomer": "This customer has no sites yet. Add one on the customer's page first.",
+  "titleRequired": "Enter a title.",
+  "customerRequired": "Choose a customer.",
+  "siteRequired": "Choose a site.",
+  "endsBeforeStart": "The end can't be before the start.",
+  "notScheduled": "Not scheduled",
+  "statusPlanned": "Planned",
+  "statusInProgress": "In progress",
+  "statusDone": "Done",
+  "statusCancelled": "Cancelled",
+  "roleOwner": "Owner",
+  "roleOffice": "Office",
+  "roleWorker": "Worker",
+  "newCustomer": "New customer",
+  "editCustomer": "Edit customer",
+  "deleteCustomer": "Delete customer",
+  "searchCustomers": "Search by name, email or phone",
+  "noCustomers": "No customers yet.",
+  "noCustomersFound": "No customers match.",
+  "customerHasJobs": "This customer has jobs, so it can't be deleted.",
+  "name": "Name",
+  "phone": "Phone",
+  "notes": "Notes",
+  "nameRequired": "Enter a name.",
+  "sites": "Sites",
+  "noSites": "No sites yet.",
+  "addSite": "Add site",
+  "editSite": "Edit site",
+  "deleteSite": "Delete site",
+  "siteHasJobs": "This site has jobs, so it can't be deleted.",
+  "siteName": "Name (optional), such as \"Shop\"",
+  "street": "Street",
+  "postalCode": "Postal code",
+  "city": "City",
+  "country": "Country code",
+  "countryInvalid": "Use a two-letter code such as DE.",
+  "sitesCount": "{count, plural, =0{No sites} =1{1 site} other{{count} sites}}",
+  "@sitesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteConfirm": "Delete \"{name}\"? This can't be undone.",
+  "@deleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "weekOf": "{start} – {end}",
+  "@weekOf": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  }
 }

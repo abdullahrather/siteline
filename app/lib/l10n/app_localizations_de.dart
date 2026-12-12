@@ -54,15 +54,234 @@ class AppLocalizationsDe extends AppLocalizations {
       'Auf dem Server ist etwas schiefgelaufen. Versuche es gleich noch einmal.';
 
   @override
-  String welcome(String name) {
-    return 'Hallo, $name';
-  }
-
-  @override
   String signedInAs(String email) {
     return 'Angemeldet als $email';
   }
 
   @override
-  String get comingSoon => 'Aufträge, Kunden und Rechnungen kommen in den nächsten Phasen.';
+  String get jobs => 'Aufträge';
+
+  @override
+  String get myJobs => 'Meine Aufträge';
+
+  @override
+  String get customers => 'Kunden';
+
+  @override
+  String get team => 'Team';
+
+  @override
+  String get account => 'Konto';
+
+  @override
+  String get save => 'Speichern';
+
+  @override
+  String get cancel => 'Abbrechen';
+
+  @override
+  String get delete => 'Löschen';
+
+  @override
+  String get edit => 'Bearbeiten';
+
+  @override
+  String get retry => 'Erneut versuchen';
+
+  @override
+  String get loadMore => 'Mehr laden';
+
+  @override
+  String get required => 'Pflichtfeld.';
+
+  @override
+  String get notFound => 'Das gibt es nicht mehr, oder Sie haben keinen Zugriff darauf.';
+
+  @override
+  String get forbidden => 'Sie haben keinen Zugriff darauf.';
+
+  @override
+  String get checkFields => 'Einige Felder müssen noch korrigiert werden.';
+
+  @override
+  String get thisWeek => 'Diese Woche';
+
+  @override
+  String get previousWeek => 'Vorherige Woche';
+
+  @override
+  String get nextWeek => 'Nächste Woche';
+
+  @override
+  String get noJobsThisWeek => 'Keine Aufträge in dieser Woche.';
+
+  @override
+  String get newJob => 'Neuer Auftrag';
+
+  @override
+  String get editJob => 'Auftrag bearbeiten';
+
+  @override
+  String get deleteJob => 'Auftrag löschen';
+
+  @override
+  String get title => 'Titel';
+
+  @override
+  String get description => 'Beschreibung';
+
+  @override
+  String get status => 'Status';
+
+  @override
+  String get customer => 'Kunde';
+
+  @override
+  String get site => 'Einsatzort';
+
+  @override
+  String get starts => 'Beginn';
+
+  @override
+  String get ends => 'Ende';
+
+  @override
+  String get assignees => 'Zugewiesen an';
+
+  @override
+  String get nobodyAssigned => 'Noch niemand zugewiesen';
+
+  @override
+  String get chooseCustomer => 'Kunden auswählen';
+
+  @override
+  String get noSitesForCustomer =>
+      'Dieser Kunde hat noch keine Einsatzorte. Legen Sie zuerst einen auf der Kundenseite an.';
+
+  @override
+  String get titleRequired => 'Geben Sie einen Titel ein.';
+
+  @override
+  String get customerRequired => 'Wählen Sie einen Kunden.';
+
+  @override
+  String get siteRequired => 'Wählen Sie einen Einsatzort.';
+
+  @override
+  String get endsBeforeStart => 'Das Ende kann nicht vor dem Beginn liegen.';
+
+  @override
+  String get notScheduled => 'Nicht geplant';
+
+  @override
+  String get statusPlanned => 'Geplant';
+
+  @override
+  String get statusInProgress => 'In Arbeit';
+
+  @override
+  String get statusDone => 'Erledigt';
+
+  @override
+  String get statusCancelled => 'Abgesagt';
+
+  @override
+  String get roleOwner => 'Inhaber';
+
+  @override
+  String get roleOffice => 'Büro';
+
+  @override
+  String get roleWorker => 'Monteur';
+
+  @override
+  String get newCustomer => 'Neuer Kunde';
+
+  @override
+  String get editCustomer => 'Kunde bearbeiten';
+
+  @override
+  String get deleteCustomer => 'Kunde löschen';
+
+  @override
+  String get searchCustomers => 'Nach Name, E-Mail oder Telefon suchen';
+
+  @override
+  String get noCustomers => 'Noch keine Kunden.';
+
+  @override
+  String get noCustomersFound => 'Keine passenden Kunden.';
+
+  @override
+  String get customerHasJobs => 'Dieser Kunde hat Aufträge und kann daher nicht gelöscht werden.';
+
+  @override
+  String get name => 'Name';
+
+  @override
+  String get phone => 'Telefon';
+
+  @override
+  String get notes => 'Notizen';
+
+  @override
+  String get nameRequired => 'Geben Sie einen Namen ein.';
+
+  @override
+  String get sites => 'Einsatzorte';
+
+  @override
+  String get noSites => 'Noch keine Einsatzorte.';
+
+  @override
+  String get addSite => 'Einsatzort hinzufügen';
+
+  @override
+  String get editSite => 'Einsatzort bearbeiten';
+
+  @override
+  String get deleteSite => 'Einsatzort löschen';
+
+  @override
+  String get siteHasJobs => 'Dieser Einsatzort hat Aufträge und kann daher nicht gelöscht werden.';
+
+  @override
+  String get siteName => 'Name (optional), z. B. „Laden“';
+
+  @override
+  String get street => 'Straße';
+
+  @override
+  String get postalCode => 'Postleitzahl';
+
+  @override
+  String get city => 'Ort';
+
+  @override
+  String get country => 'Ländercode';
+
+  @override
+  String get countryInvalid => 'Verwenden Sie einen Code aus zwei Buchstaben, z. B. DE.';
+
+  @override
+  String sitesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Einsatzorte',
+      one: '1 Einsatzort',
+      zero: 'Keine Einsatzorte',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteConfirm(String name) {
+    return '„$name“ löschen? Das lässt sich nicht rückgängig machen.';
+  }
+
+  @override
+  String weekOf(String start, String end) {
+    return '$start – $end';
+  }
 }

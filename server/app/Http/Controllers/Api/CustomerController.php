@@ -22,6 +22,11 @@ class CustomerController extends Controller
     {
         Gate::authorize('viewAny', Customer::class);
 
+        $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'page' => ['nullable', 'integer', 'min:1'],
+        ]);
+
         $search = $request->string('q')->trim()->value();
         $customers = $user->company->customers()
             ->when($search !== '', fn (Builder $query) => $query->where(fn (Builder $match) => $match
@@ -61,13 +66,12 @@ class CustomerController extends Controller
     }
 
     /** Customers with jobs stay, so the job history keeps its customer. */
-    public function destroy(Customer $customer): Response|JsonResponse
+    public function destroy(Customer $customer): Response
     {
         Gate::authorize('delete', $customer);
 
-        if ($customer->workOrders()->exists()) {
-            return response()->json(['message' => 'This customer has jobs, so it can\'t be deleted.'], 409);
-        }
+        abort_if($customer->workOrders()->exists(), 409, 'This customer has jobs, so it can\'t be deleted.');
+
         $customer->delete();
 
         return response()->noContent();

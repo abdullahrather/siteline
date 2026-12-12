@@ -52,15 +52,234 @@ class AppLocalizationsEn extends AppLocalizations {
   String get serverError => 'Something went wrong on the server. Try again in a moment.';
 
   @override
-  String welcome(String name) {
-    return 'Hello, $name';
-  }
-
-  @override
   String signedInAs(String email) {
     return 'Signed in as $email';
   }
 
   @override
-  String get comingSoon => 'Jobs, customers and invoices arrive in the next phases.';
+  String get jobs => 'Jobs';
+
+  @override
+  String get myJobs => 'My jobs';
+
+  @override
+  String get customers => 'Customers';
+
+  @override
+  String get team => 'Team';
+
+  @override
+  String get account => 'Account';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get retry => 'Try again';
+
+  @override
+  String get loadMore => 'Load more';
+
+  @override
+  String get required => 'Required.';
+
+  @override
+  String get notFound => 'This no longer exists, or it isn\'t yours to see.';
+
+  @override
+  String get forbidden => 'You don\'t have access to this.';
+
+  @override
+  String get checkFields => 'Some fields need another look.';
+
+  @override
+  String get thisWeek => 'This week';
+
+  @override
+  String get previousWeek => 'Previous week';
+
+  @override
+  String get nextWeek => 'Next week';
+
+  @override
+  String get noJobsThisWeek => 'No jobs this week.';
+
+  @override
+  String get newJob => 'New job';
+
+  @override
+  String get editJob => 'Edit job';
+
+  @override
+  String get deleteJob => 'Delete job';
+
+  @override
+  String get title => 'Title';
+
+  @override
+  String get description => 'Description';
+
+  @override
+  String get status => 'Status';
+
+  @override
+  String get customer => 'Customer';
+
+  @override
+  String get site => 'Site';
+
+  @override
+  String get starts => 'Starts';
+
+  @override
+  String get ends => 'Ends';
+
+  @override
+  String get assignees => 'Assigned to';
+
+  @override
+  String get nobodyAssigned => 'Nobody assigned yet';
+
+  @override
+  String get chooseCustomer => 'Choose a customer';
+
+  @override
+  String get noSitesForCustomer =>
+      'This customer has no sites yet. Add one on the customer\'s page first.';
+
+  @override
+  String get titleRequired => 'Enter a title.';
+
+  @override
+  String get customerRequired => 'Choose a customer.';
+
+  @override
+  String get siteRequired => 'Choose a site.';
+
+  @override
+  String get endsBeforeStart => 'The end can\'t be before the start.';
+
+  @override
+  String get notScheduled => 'Not scheduled';
+
+  @override
+  String get statusPlanned => 'Planned';
+
+  @override
+  String get statusInProgress => 'In progress';
+
+  @override
+  String get statusDone => 'Done';
+
+  @override
+  String get statusCancelled => 'Cancelled';
+
+  @override
+  String get roleOwner => 'Owner';
+
+  @override
+  String get roleOffice => 'Office';
+
+  @override
+  String get roleWorker => 'Worker';
+
+  @override
+  String get newCustomer => 'New customer';
+
+  @override
+  String get editCustomer => 'Edit customer';
+
+  @override
+  String get deleteCustomer => 'Delete customer';
+
+  @override
+  String get searchCustomers => 'Search by name, email or phone';
+
+  @override
+  String get noCustomers => 'No customers yet.';
+
+  @override
+  String get noCustomersFound => 'No customers match.';
+
+  @override
+  String get customerHasJobs => 'This customer has jobs, so it can\'t be deleted.';
+
+  @override
+  String get name => 'Name';
+
+  @override
+  String get phone => 'Phone';
+
+  @override
+  String get notes => 'Notes';
+
+  @override
+  String get nameRequired => 'Enter a name.';
+
+  @override
+  String get sites => 'Sites';
+
+  @override
+  String get noSites => 'No sites yet.';
+
+  @override
+  String get addSite => 'Add site';
+
+  @override
+  String get editSite => 'Edit site';
+
+  @override
+  String get deleteSite => 'Delete site';
+
+  @override
+  String get siteHasJobs => 'This site has jobs, so it can\'t be deleted.';
+
+  @override
+  String get siteName => 'Name (optional), such as \"Shop\"';
+
+  @override
+  String get street => 'Street';
+
+  @override
+  String get postalCode => 'Postal code';
+
+  @override
+  String get city => 'City';
+
+  @override
+  String get country => 'Country code';
+
+  @override
+  String get countryInvalid => 'Use a two-letter code such as DE.';
+
+  @override
+  String sitesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sites',
+      one: '1 site',
+      zero: 'No sites',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteConfirm(String name) {
+    return 'Delete \"$name\"? This can\'t be undone.';
+  }
+
+  @override
+  String weekOf(String start, String end) {
+    return '$start – $end';
+  }
 }

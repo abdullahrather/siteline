@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\CompanyResource;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
@@ -32,13 +31,13 @@ class AuthController extends Controller
 
         return response()->json([
             'token' => $user->createToken($request->string('device_name')->value())->plainTextToken,
-            'user' => $this->present($user),
+            'user' => new UserResource($user->load('company')),
         ]);
     }
 
     public function me(#[CurrentUser] User $user): JsonResponse
     {
-        return response()->json(['user' => $this->present($user)]);
+        return response()->json(['user' => new UserResource($user->load('company'))]);
     }
 
     /** Signs out this device only; other devices stay signed in. */
@@ -47,17 +46,5 @@ class AuthController extends Controller
         $user->currentAccessToken()->delete();
 
         return response()->noContent();
-    }
-
-    /** @return array<string, mixed> */
-    private function present(User $user): array
-    {
-        /** @var array<string, mixed> $fields */
-        $fields = (new UserResource($user))->resolve();
-
-        return [
-            ...$fields,
-            'company' => (new CompanyResource($user->company))->resolve(),
-        ];
     }
 }

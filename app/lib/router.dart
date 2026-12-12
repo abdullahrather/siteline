@@ -3,29 +3,83 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'auth/auth_controller.dart';
-import 'screens/home_screen.dart';
+import 'screens/customer_form_screen.dart';
+import 'screens/customer_screen.dart';
+import 'screens/customers_screen.dart';
+import 'screens/job_form_screen.dart';
+import 'screens/job_screen.dart';
+import 'screens/jobs_screen.dart';
 import 'screens/sign_in_screen.dart';
+import 'screens/team_screen.dart';
+import 'widgets/shell.dart';
 
-/// Sends signed-out people to sign-in and signed-in people away from it.
+/// Sends signed-out people to sign-in, and keeps workers to their jobs.
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier(0);
   ref.listen(authProvider, (_, _) => refresh.value++);
   ref.onDispose(refresh.dispose);
 
   return GoRouter(
+    initialLocation: '/jobs',
     refreshListenable: refresh,
     redirect: (context, state) {
       final auth = ref.read(authProvider);
       if (auth.isLoading) return null;
-      final signedIn = auth.value != null;
-      final onSignIn = state.matchedLocation == '/sign-in';
-      if (!signedIn && !onSignIn) return '/sign-in';
-      if (signedIn && onSignIn) return '/';
+      final session = auth.value;
+      final path = state.matchedLocation;
+      if (session == null) return path == '/sign-in' ? null : '/sign-in';
+      if (path == '/sign-in' || path == '/') return '/jobs';
+      final officeOnly =
+          path.startsWith('/customers') ||
+          path == '/team' ||
+          path == '/jobs/new' ||
+          path.endsWith('/edit');
+      if (officeOnly && !session.managesWork) return '/jobs';
       return null;
     },
     routes: [
-      GoRoute(path: '/', builder: (_, _) => const HomeScreen()),
+      GoRoute(path: '/', redirect: (_, _) => '/jobs'),
       GoRoute(path: '/sign-in', builder: (_, _) => const SignInScreen()),
+      ShellRoute(
+        builder: (_, state, child) => AppShell(location: state.matchedLocation, child: child),
+        routes: [
+          GoRoute(
+            path: '/jobs',
+            builder: (_, _) => const JobsScreen(),
+            routes: [
+              GoRoute(path: 'new', builder: (_, _) => const JobFormScreen()),
+              GoRoute(
+                path: ':id',
+                builder: (_, state) => JobScreen(id: state.pathParameters['id']!),
+                routes: [
+                  GoRoute(
+                    path: 'edit',
+                    builder: (_, state) => JobFormScreen(id: state.pathParameters['id']),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          GoRoute(
+            path: '/customers',
+            builder: (_, _) => const CustomersScreen(),
+            routes: [
+              GoRoute(path: 'new', builder: (_, _) => const CustomerFormScreen()),
+              GoRoute(
+                path: ':id',
+                builder: (_, state) => CustomerScreen(id: state.pathParameters['id']!),
+                routes: [
+                  GoRoute(
+                    path: 'edit',
+                    builder: (_, state) => CustomerFormScreen(id: state.pathParameters['id']),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          GoRoute(path: '/team', builder: (_, _) => const TeamScreen()),
+        ],
+      ),
     ],
   );
 });

@@ -9,7 +9,7 @@ ThemeData sitelineTheme(Brightness brightness) {
     colorScheme: scheme,
     inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
     filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+      style: FilledButton.styleFrom(minimumSize: const Size(64, 52)),
     ),
   );
 }

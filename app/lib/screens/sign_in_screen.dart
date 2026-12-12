@@ -2,9 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../api/api_client.dart';
+import '../api/api.dart';
 import '../auth/auth_controller.dart';
 import '../l10n/app_localizations.dart';
+import '../widgets/messages.dart';
 
 class SignInScreen extends ConsumerStatefulWidget {
   const SignInScreen({super.key});
@@ -50,9 +51,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
   String _message(AppLocalizations t, ApiFailure failure) => switch (failure) {
     ApiFailure.invalidCredentials || ApiFailure.unauthorized => t.invalidCredentials,
-    ApiFailure.tooManyAttempts => t.tooManyAttempts,
-    ApiFailure.offline => t.offline,
-    ApiFailure.server => t.serverError,
+    _ => failureMessage(t, ApiException(failure)),
   };
 
   @override
