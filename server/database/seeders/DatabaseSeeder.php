@@ -2,17 +2,89 @@
 
 namespace Database\Seeders;
 
+use App\Enums\JobStatus;
+use App\Enums\Role;
+use App\Models\Company;
+use App\Models\Site;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 
-/** Fictional demo data. Everyone here is made up. */
+/** Fictional demo data: the company, its team, customers and jobs are all made up. */
 class DatabaseSeeder extends Seeder
 {
+    private const PASSWORD = 'siteline-demo';
+
     public function run(): void
     {
-        User::updateOrCreate(
-            ['email' => 'owner@example.com'],
-            ['name' => 'Mara Lindqvist', 'password' => 'siteline-demo'],
+        $company = Company::firstOrCreate(
+            ['name' => 'Lindqvist Electrical'],
+            ['country' => 'DE', 'currency' => 'EUR', 'timezone' => 'Europe/Berlin'],
         );
+
+        $team = collect([
+            ['owner@example.com', 'Mara Lindqvist', Role::Owner],
+            ['office@example.com', 'Jonas Weber', Role::Office],
+            ['worker@example.com', 'Leo Brandt', Role::Worker],
+            ['worker2@example.com', 'Aylin Kaya', Role::Worker],
+        ])->mapWithKeys(fn (array $member) => [$member[0] => User::updateOrCreate(
+            ['email' => $member[0]],
+            ['company_id' => $company->id, 'name' => $member[1], 'role' => $member[2], 'password' => self::PASSWORD],
+        )]);
+
+        if ($company->customers()->exists()) {
+            return;
+        }
+
+        $customers = [
+            ['Hoffmann Bakery', 'orders@hoffmann-bakery.example', [['Main shop', 'Lindenstraße 12', '10969', 'Berlin'], ['Warehouse', 'Am Speicher 3', '12435', 'Berlin']]],
+            ['Greta Schulz', 'greta.schulz@example.com', [[null, 'Birkenweg 7', '14167', 'Berlin']]],
+            ['Café Nordlicht', 'hallo@cafe-nordlicht.example', [[null, 'Oranienstraße 88', '10999', 'Berlin']]],
+            ['Peter and Ines Wolf', 'wolf.family@example.com', [[null, 'Kastanienallee 41', '10435', 'Berlin']]],
+            ['Spree Dental Practice', 'praxis@spree-dental.example', [[null, 'Friedrichstraße 150', '10117', 'Berlin']]],
+            ['Kaya Property Management', 'service@kaya-properties.example', [['Block A', 'Weserstraße 20', '12047', 'Berlin'], ['Block B', 'Weserstraße 24', '12047', 'Berlin']]],
+        ];
+
+        /** @var Collection<int, Site> $sites */
+        $sites = collect();
+        foreach ($customers as [$name, $email, $addresses]) {
+            $customer = $company->customers()->create(['name' => $name, 'email' => $email]);
+            foreach ($addresses as [$siteName, $street, $postalCode, $city]) {
+                $site = $customer->sites()->make(['name' => $siteName, 'street' => $street, 'postal_code' => $postalCode, 'city' => $city, 'country' => 'DE']);
+                $site->company_id = $company->id;
+                $site->save();
+                $sites->push($site);
+            }
+        }
+
+        $monday = Carbon::now($company->timezone)->startOfWeek();
+        $jobs = [
+            [0, 'Replace kitchen sockets', 0, 8, 2, ['worker@example.com'], JobStatus::Done],
+            [2, 'Install lights in the dining room', 0, 13, 3, ['worker@example.com', 'worker2@example.com'], JobStatus::Done],
+            [3, 'Fault: oven keeps tripping the fuse', 1, 9, 2, ['worker2@example.com'], JobStatus::InProgress],
+            [6, 'Annual safety check, stairwell', 1, 14, 4, ['worker@example.com'], JobStatus::Planned],
+            [5, 'Wire the new treatment room', 2, 8, 6, ['worker@example.com', 'worker2@example.com'], JobStatus::Planned],
+            [1, 'Warehouse cold room: new circuit', 3, 10, 5, ['worker2@example.com'], JobStatus::Planned],
+            [4, 'Wallbox for an electric car', 4, 9, 4, ['worker@example.com'], JobStatus::Planned],
+            [7, 'Doorbell and intercom, Block B', 7, 9, 3, ['worker2@example.com'], JobStatus::Planned],
+            [0, 'Emergency lighting test', 8, 7, 2, ['worker@example.com'], JobStatus::Planned],
+            [2, 'Quote visit: garden lighting', 9, 16, 1, [], JobStatus::Planned],
+        ];
+
+        foreach ($jobs as [$siteIndex, $title, $day, $hour, $hours, $assignees, $status]) {
+            $site = $sites[$siteIndex];
+            $start = $monday->copy()->addDays($day)->setTime($hour, 0);
+            $job = $company->workOrders()->make([
+                'title' => $title,
+                'status' => $status,
+                'starts_at' => $start,
+                'ends_at' => $start->copy()->addHours($hours),
+            ]);
+            $job->customer_id = $site->customer_id;
+            $job->site_id = $site->id;
+            $job->save();
+            $job->assignees()->sync($team->only($assignees)->pluck('id'));
+        }
     }
 }

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\CompanyResource;
+use App\Http\Resources\UserResource;
 use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\JsonResponse;
@@ -47,9 +49,15 @@ class AuthController extends Controller
         return response()->noContent();
     }
 
-    /** @return array{id: int, name: string, email: string} */
+    /** @return array<string, mixed> */
     private function present(User $user): array
     {
-        return ['id' => $user->id, 'name' => $user->name, 'email' => $user->email];
+        /** @var array<string, mixed> $fields */
+        $fields = (new UserResource($user))->resolve();
+
+        return [
+            ...$fields,
+            'company' => (new CompanyResource($user->company))->resolve(),
+        ];
     }
 }
