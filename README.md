@@ -4,13 +4,14 @@ Siteline is a job-site app for trade and field-service businesses. The office pl
 
 It's one Flutter codebase for Android, iOS, web, Windows, macOS and Linux, with a Laravel API behind it.
 
-> Early development. What works today: signing in on every platform, planning jobs for customers and their sites, and each worker's own job list, in English and German.
+> Early development. What works today: signing in on every platform, planning jobs for customers and their sites, and each worker's own job list, which works offline, in English and German.
 
 ## Features
 
 - **Sign-in on every device.** Each device gets its own token, kept in the platform's secure storage (Keychain, Keystore, and so on). Signing out on one device leaves the others signed in.
 - **Job planning.** A week of jobs, day by day. The office creates and edits jobs: customer, site, time, status and who does the work.
 - **Customers and sites.** Search customers, page through them, and keep each customer's sites (a house, a shop, a building site).
+- **Works offline.** Workers' jobs from a week ago to a month ahead are kept on the device, so they open without a connection, also after restarting the app. Starting and finishing a job works offline too; the change waits in an outbox and is sent when the connection is back. See [Offline and sync](#offline-and-sync).
 - **Roles.** Owners and the office plan the work; workers see only the jobs they're assigned to. Each company sees only its own data.
 - **Fits the screen.** A side rail on desktop, web and tablets; a bottom bar on phones.
 - **Typed API client.** The server describes its API in OpenAPI (docs at http://localhost:8100/docs/api in development), and the app's Dart client is generated from it.
@@ -21,7 +22,7 @@ It's one Flutter codebase for Android, iOS, web, Windows, macOS and Linux, with 
 
 | Part | Technology |
 |---|---|
-| Apps | Flutter 3.50 (Dart), Riverpod, go_router, flutter_secure_storage, a client generated with OpenAPI Generator |
+| Apps | Flutter 3.50 (Dart), Riverpod, go_router, Drift (SQLite) for offline data, flutter_secure_storage, a client generated with OpenAPI Generator |
 | Server | Laravel 13 (PHP 8.5), PostgreSQL 18, Sanctum tokens, Scramble (OpenAPI) |
 | Quality | Pest, Larastan (max level), Pint, `flutter analyze`, `flutter test` |
 | CI | GitHub Actions: server and app checks, plus a build for all six platforms on every change |
@@ -85,8 +86,19 @@ Debug builds allow plain HTTP to a development server; release builds expect HTT
 
 ```bash
 docker compose run --rm server sh -c "vendor/bin/pint --test && vendor/bin/phpstan analyse && vendor/bin/pest"
-cd app && dart format --set-exit-if-changed lib test && flutter analyze && flutter test
+cd app && dart format --set-exit-if-changed $(find lib test -name '*.dart' ! -name '*.g.dart') && flutter analyze && flutter test
 ```
+
+## Offline and sync
+
+Workers' apps keep their jobs in a local SQLite database (Drift; on the web, SQLite in WebAssembly). Office screens work online.
+
+- **Sync:** every 30 seconds, when the app opens and on pull-to-refresh, the app first sends its outbox, oldest change first, then asks `GET /api/sync?since=<cursor>` for the jobs changed since the last sync. The answer also lists every job the device should keep, so jobs that were deleted, reassigned or are now outside the window disappear.
+- **Conflicts:** a status change carries the time it was made. The later change wins, whether it was made on a device or in the office. A device clock that runs ahead counts as the server's current time.
+- **Rejected changes:** a change for a job that was deleted or given to someone else is dropped, and the app says so.
+- **Signing out** removes the jobs and any changes not sent yet from the device; the app asks first if there are any.
+
+On the web, Drift needs `app/web/sqlite3.wasm` (from sqlite3.dart 3.9.3) and `app/web/drift_worker.js` (from drift 2.36.0). Replace both when those packages are upgraded.
 
 ## Changing the API
 

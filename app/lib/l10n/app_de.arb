@@ -85,5 +85,15 @@
   "countryInvalid": "Verwenden Sie einen Code aus zwei Buchstaben, z. B. DE.",
   "sitesCount": "{count, plural, =0{Keine Einsatzorte} =1{1 Einsatzort} other{{count} Einsatzorte}}",
   "deleteConfirm": "„{name}“ löschen? Das lässt sich nicht rückgängig machen.",
-  "weekOf": "{start} – {end}"
+  "weekOf": "{start} – {end}",
+  "offlineBanner": "Sie sind offline. Das sind die auf diesem Gerät gespeicherten Aufträge; Ihre Änderungen werden gesendet, sobald Sie wieder online sind.",
+  "syncFailed": "Abgleich mit dem Server fehlgeschlagen. Neuer Versuch in Kürze.",
+  "changeRejected": "Eine Änderung konnte nicht gespeichert werden, weil der Auftrag entfernt oder neu vergeben wurde.",
+  "startJob": "Auftrag beginnen",
+  "finishJob": "Als erledigt markieren",
+  "waitingToSend": "Wird noch gesendet",
+  "notSentTitle": "Änderungen noch nicht gesendet",
+  "signOutAnyway": "Trotzdem abmelden",
+  "pendingChanges": "{count, plural, =1{1 Änderung wird noch gesendet} other{{count} Änderungen werden noch gesendet}}",
+  "notSentBody": "{count, plural, =1{1 Änderung hat den Server noch nicht erreicht. Wenn Sie sich jetzt abmelden, geht sie verloren.} other{{count} Änderungen haben den Server noch nicht erreicht. Wenn Sie sich jetzt abmelden, gehen sie verloren.}}"
 }

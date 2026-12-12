@@ -116,5 +116,29 @@
         "type": "String"
       }
     }
+  },
+  "offlineBanner": "You're offline. These are the jobs saved on this device; your changes are sent when you're back online.",
+  "syncFailed": "Couldn't sync with the server. Trying again shortly.",
+  "changeRejected": "A change couldn't be saved because the job was removed or reassigned.",
+  "startJob": "Start job",
+  "finishJob": "Mark as done",
+  "waitingToSend": "Waiting to send",
+  "notSentTitle": "Changes not sent yet",
+  "signOutAnyway": "Sign out anyway",
+  "pendingChanges": "{count, plural, =1{1 change waiting to be sent} other{{count} changes waiting to be sent}}",
+  "@pendingChanges": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notSentBody": "{count, plural, =1{1 change hasn't reached the server yet. If you sign out now, it's lost.} other{{count} changes haven't reached the server yet. If you sign out now, they're lost.}}",
+  "@notSentBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

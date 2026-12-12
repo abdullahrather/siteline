@@ -284,4 +284,53 @@ class AppLocalizationsDe extends AppLocalizations {
   String weekOf(String start, String end) {
     return '$start – $end';
   }
+
+  @override
+  String get offlineBanner =>
+      'Sie sind offline. Das sind die auf diesem Gerät gespeicherten Aufträge; Ihre Änderungen werden gesendet, sobald Sie wieder online sind.';
+
+  @override
+  String get syncFailed => 'Abgleich mit dem Server fehlgeschlagen. Neuer Versuch in Kürze.';
+
+  @override
+  String get changeRejected =>
+      'Eine Änderung konnte nicht gespeichert werden, weil der Auftrag entfernt oder neu vergeben wurde.';
+
+  @override
+  String get startJob => 'Auftrag beginnen';
+
+  @override
+  String get finishJob => 'Als erledigt markieren';
+
+  @override
+  String get waitingToSend => 'Wird noch gesendet';
+
+  @override
+  String get notSentTitle => 'Änderungen noch nicht gesendet';
+
+  @override
+  String get signOutAnyway => 'Trotzdem abmelden';
+
+  @override
+  String pendingChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Änderungen werden noch gesendet',
+      one: '1 Änderung wird noch gesendet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notSentBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Änderungen haben den Server noch nicht erreicht. Wenn Sie sich jetzt abmelden, gehen sie verloren.',
+      one: '1 Änderung hat den Server noch nicht erreicht. Wenn Sie sich jetzt abmelden, geht sie verloren.',
+    );
+    return '$_temp0';
+  }
 }

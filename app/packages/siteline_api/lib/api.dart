@@ -30,7 +30,9 @@ part 'auth/http_bearer_auth.dart';
 
 part 'api/auth_api.dart';
 part 'api/customer_api.dart';
+part 'api/job_status_api.dart';
 part 'api/site_api.dart';
+part 'api/sync_api.dart';
 part 'api/team_api.dart';
 part 'api/work_order_api.dart';
 
@@ -50,12 +52,15 @@ part 'model/customers_store201_response.dart';
 part 'model/customers_store201_response_data.dart';
 part 'model/inline_object.dart';
 part 'model/job_status.dart';
+part 'model/job_status200_response.dart';
+part 'model/job_status_request.dart';
 part 'model/jobs_index200_response.dart';
 part 'model/jobs_store201_response.dart';
 part 'model/role.dart';
 part 'model/site_request.dart';
 part 'model/site_resource.dart';
 part 'model/site_store201_response.dart';
+part 'model/sync200_response.dart';
 part 'model/team_index200_response.dart';
 part 'model/user_resource.dart';
 part 'model/work_order_request.dart';

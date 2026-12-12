@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -9,11 +11,19 @@ import 'package:siteline/api/api.dart';
 import 'package:siteline/auth/auth_controller.dart';
 import 'package:siteline/auth/token_store.dart';
 import 'package:siteline/data/providers.dart';
+import 'package:siteline/local/database.dart';
 import 'package:siteline/main.dart';
 
 /// Keeps the token in memory instead of the platform's secure storage.
 class MemoryTokenStore extends TokenStore {
   String? token;
+  String? user;
+
+  @override
+  Future<String?> readUser() async => user;
+
+  @override
+  Future<void> writeUser(String json) async => user = json;
 
   @override
   Future<String?> read() async => token;
@@ -22,7 +32,7 @@ class MemoryTokenStore extends TokenStore {
   Future<void> write(String token) async => this.token = token;
 
   @override
-  Future<void> clear() async => token = null;
+  Future<void> clear() async => token = user = null;
 }
 
 /// Monday 14 December 2026, 09:00 local time: "today" in every test.
@@ -169,6 +179,8 @@ class FakeServer {
       ('POST', ['jobs']) => _saveJob(body),
       ('PUT', ['jobs', final id]) => _saveJob(body, id: id),
       ('DELETE', ['jobs', final id]) => _delete(jobs, id),
+      ('POST', ['jobs', final id, 'status']) => _status(id, body, user),
+      ('GET', ['sync']) => _sync(user),
       ('GET', ['customers']) => _customers(request.url.queryParameters),
       ('GET', ['customers', final id]) => _customer(id),
       ('POST', ['customers']) => _saveCustomer(body),
@@ -200,6 +212,32 @@ class FakeServer {
       'token': token,
       'user': {..._tokens[token]!, 'company': company},
     });
+  }
+
+  /// Status changes the server keeps; when false it answers that a later change already won.
+  bool acceptStatusChanges = true;
+
+  /// What `GET /api/sync` hands out as its cursor.
+  String cursor = '2026-12-14T08:00:00.000000Z';
+
+  bool _visibleTo(Map<String, Object?> job, Map<String, Object?> user) =>
+      user['role'] != 'worker' ||
+      (job['assignees']! as List).any((person) => (person as Map)['id'] == user['id']);
+
+  http.Response _sync(Map<String, Object?> user) {
+    final visible = jobs.where((job) => _visibleTo(job, user)).toList();
+    return _json({
+      'cursor': cursor,
+      'jobs': visible,
+      'job_ids': [for (final job in visible) job['id']],
+    });
+  }
+
+  http.Response _status(String id, Map<String, dynamic> body, Map<String, Object?> user) {
+    final job = jobs.where((each) => each['id'] == id).firstOrNull;
+    if (job == null || !_visibleTo(job, user)) return _json({'message': 'Not found.'}, 404);
+    if (acceptStatusChanges) job['status'] = body['status'];
+    return _json({'applied': acceptStatusChanges, 'data': job});
   }
 
   http.Response _jobs(Map<String, String> query, Map<String, Object?> user) {
@@ -347,14 +385,24 @@ class FakeServer {
   );
 }
 
+/// A database in memory, standing in for the one on the device.
+AppDatabase memoryDatabase() {
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  return AppDatabase(NativeDatabase.memory());
+}
+
 /// Starts the app against [server]. Narrow screens get the phone layout.
+///
+/// Pass the same [database] again to start the app a second time on the same device.
 Future<void> pumpApp(
   WidgetTester tester, {
   required FakeServer server,
   required MemoryTokenStore tokens,
   Locale? locale,
   Size size = const Size(1280, 800),
+  AppDatabase? database,
 }) async {
+  await tester.pumpWidget(const SizedBox.shrink()); // A fresh start, as after closing the app.
   if (locale != null) tester.platformDispatcher.localesTestValue = [locale];
   addTearDown(tester.platformDispatcher.clearLocalesTestValue);
   tester.view.physicalSize = size;
@@ -368,6 +416,7 @@ Future<void> pumpApp(
         ),
         tokenStoreProvider.overrideWithValue(tokens),
         clockProvider.overrideWithValue(() => today),
+        databaseProvider.overrideWithValue(database ?? memoryDatabase()),
       ],
       child: const SitelineApp(),
     ),
@@ -392,11 +441,14 @@ Future<void> pumpSignedIn(
   FakeServer server, {
   bool worker = false,
   Size size = const Size(1280, 800),
+  AppDatabase? database,
+  MemoryTokenStore? tokens,
 }) => pumpApp(
   tester,
   server: server,
-  tokens: MemoryTokenStore()..token = worker ? 'token-2' : 'token-1',
+  tokens: tokens ?? (MemoryTokenStore()..token = worker ? 'token-2' : 'token-1'),
   size: size,
+  database: database,
 );
 
 /// Taps the form's Save button, scrolling to it first.
@@ -412,3 +464,11 @@ Future<void> tapSave(WidgetTester tester) async {
   await tester.tap(save);
   await tester.pumpAndSettle();
 }
+
+/// A widget test that closes the app at the end, so the database's live queries wind down.
+void appTest(String description, Future<void> Function(WidgetTester tester) body) =>
+    testWidgets(description, (tester) async {
+      await body(tester);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 1));
+    });

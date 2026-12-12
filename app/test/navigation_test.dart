@@ -8,7 +8,7 @@ void main() {
 
   setUp(() => server = FakeServer());
 
-  testWidgets('uses a side rail on wide screens and a bottom bar on phones', (tester) async {
+  appTest('uses a side rail on wide screens and a bottom bar on phones', (tester) async {
     await pumpSignedIn(tester, server);
     expect(find.byType(NavigationRail), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
@@ -18,7 +18,7 @@ void main() {
     expect(find.byType(NavigationBar), findsOneWidget);
   });
 
-  testWidgets('lists the team with their roles', (tester) async {
+  appTest('lists the team with their roles', (tester) async {
     await pumpSignedIn(tester, server);
 
     await tester.tap(find.text('Team'));
@@ -29,7 +29,7 @@ void main() {
     expect(find.text('Worker'), findsOneWidget);
   });
 
-  testWidgets('speaks German in the office screens', (tester) async {
+  appTest('speaks German in the office screens', (tester) async {
     await pumpApp(
       tester,
       server: server,

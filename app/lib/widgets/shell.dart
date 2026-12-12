@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../auth/auth_controller.dart';
 import '../l10n/app_localizations.dart';
+import '../local/database.dart';
 
 /// Wide screens (desktop, web, tablets) get a side rail; phones a bottom bar.
 const wideLayout = 720.0;
@@ -76,6 +77,30 @@ class AppShell extends ConsumerWidget {
 class AccountButton extends ConsumerWidget {
   const AccountButton({super.key});
 
+  /// Signs out, after asking when changes made offline haven't reached the server yet.
+  Future<void> _signOut(BuildContext context, WidgetRef ref) async {
+    final t = AppLocalizations.of(context);
+    final waiting = (await ref.read(databaseProvider).pendingChanges()).length;
+    if (waiting > 0 && context.mounted) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(t.notSentTitle),
+          content: Text(t.notSentBody(waiting)),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.cancel)),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(t.signOutAnyway),
+            ),
+          ],
+        ),
+      );
+      if (!(confirmed ?? false)) return;
+    }
+    await ref.read(authProvider.notifier).signOut();
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
@@ -102,7 +127,7 @@ class AccountButton extends ConsumerWidget {
         ),
         MenuItemButton(
           leadingIcon: const Icon(Icons.logout),
-          onPressed: () => ref.read(authProvider.notifier).signOut(),
+          onPressed: () => _signOut(context, ref),
           child: Text(t.signOut),
         ),
       ],

@@ -215,6 +215,10 @@ class ApiClient {
           return InlineObject.fromJson(value);
         case 'JobStatus':
           return JobStatusTypeTransformer().decode(value);
+        case 'JobStatus200Response':
+          return JobStatus200Response.fromJson(value);
+        case 'JobStatusRequest':
+          return JobStatusRequest.fromJson(value);
         case 'JobsIndex200Response':
           return JobsIndex200Response.fromJson(value);
         case 'JobsStore201Response':
@@ -227,6 +231,8 @@ class ApiClient {
           return SiteResource.fromJson(value);
         case 'SiteStore201Response':
           return SiteStore201Response.fromJson(value);
+        case 'Sync200Response':
+          return Sync200Response.fromJson(value);
         case 'TeamIndex200Response':
           return TeamIndex200Response.fromJson(value);
         case 'UserResource':

@@ -12,7 +12,7 @@ void main() {
     tokens = MemoryTokenStore();
   });
 
-  testWidgets('asks for an email and a password before calling the server', (tester) async {
+  appTest('asks for an email and a password before calling the server', (tester) async {
     await pumpApp(tester, server: server, tokens: tokens);
 
     await tester.tap(find.byType(FilledButton));
@@ -23,7 +23,7 @@ void main() {
     expect(server.requests, isEmpty);
   });
 
-  testWidgets('signs in, keeps the token and shows who is signed in', (tester) async {
+  appTest('signs in, keeps the token and shows who is signed in', (tester) async {
     await pumpApp(tester, server: server, tokens: tokens);
 
     await signIn(tester);
@@ -38,7 +38,7 @@ void main() {
     expect(login['device_name'], startsWith('Siteline on '));
   });
 
-  testWidgets('explains a wrong password and stays on the sign-in screen', (tester) async {
+  appTest('explains a wrong password and stays on the sign-in screen', (tester) async {
     await pumpApp(tester, server: server, tokens: tokens);
 
     await signIn(tester, password: 'wrong-password');
@@ -47,7 +47,7 @@ void main() {
     expect(tokens.token, isNull);
   });
 
-  testWidgets('says when the server can not be reached', (tester) async {
+  appTest('says when the server can not be reached', (tester) async {
     await pumpApp(tester, server: server, tokens: tokens);
     server.offline = true;
 
@@ -59,7 +59,7 @@ void main() {
     );
   });
 
-  testWidgets('says when there were too many attempts', (tester) async {
+  appTest('says when there were too many attempts', (tester) async {
     await pumpApp(tester, server: server, tokens: tokens);
     server.forceStatus = 429;
 
@@ -68,7 +68,7 @@ void main() {
     expect(find.text('Too many attempts. Wait a minute, then try again.'), findsOneWidget);
   });
 
-  testWidgets('signs out, forgets the token and tells the server', (tester) async {
+  appTest('signs out, forgets the token and tells the server', (tester) async {
     await pumpApp(tester, server: server, tokens: tokens);
     await signIn(tester);
 
@@ -83,7 +83,7 @@ void main() {
     expect(server.requests.last.headers['Authorization'], 'Bearer token-1');
   });
 
-  testWidgets('opens straight to the signed-in screen with a saved token', (tester) async {
+  appTest('opens straight to the signed-in screen with a saved token', (tester) async {
     tokens.token = 'token-1';
 
     await pumpApp(tester, server: server, tokens: tokens);
@@ -91,7 +91,7 @@ void main() {
     expect(find.text('Replace fuse board'), findsOneWidget);
   });
 
-  testWidgets('drops a saved token the server no longer accepts', (tester) async {
+  appTest('drops a saved token the server no longer accepts', (tester) async {
     tokens.token = 'revoked-token';
 
     await pumpApp(tester, server: server, tokens: tokens);
@@ -100,7 +100,7 @@ void main() {
     expect(tokens.token, isNull);
   });
 
-  testWidgets('keeps a saved token when the server is only unreachable', (tester) async {
+  appTest('keeps a saved token when the server is only unreachable', (tester) async {
     tokens.token = 'token-1';
     server.offline = true;
 
@@ -109,7 +109,7 @@ void main() {
     expect(tokens.token, 'token-1');
   });
 
-  testWidgets('speaks German on a German device', (tester) async {
+  appTest('speaks German on a German device', (tester) async {
     await pumpApp(tester, server: server, tokens: tokens, locale: const Locale('de'));
 
     expect(find.text('Anmelden'), findsWidgets);
