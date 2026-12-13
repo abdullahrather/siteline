@@ -32,6 +32,7 @@ It's one Flutter codebase for Android, iOS, web, Windows, macOS and Linux, with 
 - **Fits the screen.** A side rail on desktop, web and tablets; a bottom bar on phones. On large screens, jobs, customers, quotes and invoices open beside their list.
 - **Keyboard.** Ctrl+S (⌘S on a Mac) saves any form, as the Save button does.
 - **Accessible.** Every screen meets Flutter's accessibility guidelines in light and dark: tap targets of at least 48 px, a label on everything tappable for screen readers, and readable text contrast. Screens also fit in German and with text enlarged to 200 %. Tests check all of this on each screen, scrolled from top to bottom.
+- **Backups and monitoring.** A nightly encrypted backup of the database, photos and signatures, kept for two weeks, with a one-line restore. A health check every five minutes, a `/up` endpoint for uptime monitors, and an email when something is wrong. See [Backups and monitoring](#backups-and-monitoring).
 - **Typed API client.** The server describes its API in OpenAPI (docs at http://localhost:8100/docs/api in development), and the app's Dart client is generated from it.
 - **English and German**, following the device's language.
 - **Light and dark themes**, following the device's setting.
@@ -44,6 +45,7 @@ It's one Flutter codebase for Android, iOS, web, Windows, macOS and Linux, with 
 | Server | Laravel 13 (PHP 8.5), PostgreSQL 18, Sanctum tokens, Reverb for live updates, Firebase Cloud Messaging for push, Scramble (OpenAPI), dompdf for PDFs, horstoeko/zugferd for XRechnung and ZUGFeRD |
 | Dictation | record (microphone), speaches (Whisper) and Ollama, both local |
 | Maps | flutter_map with OpenStreetMap tiles, Nominatim for addresses |
+| Operations | pg_dump backups in encrypted ZIPs, Laravel's scheduler, a `/up` health endpoint, email alerts |
 | Quality | Pest, Larastan (max level), Pint, `flutter analyze`, `flutter test`, KoSIT validator and Mustang for e-invoices |
 | CI | GitHub Actions: server and app checks, plus a build for all six platforms on every change |
 
@@ -131,6 +133,25 @@ Push goes through Firebase Cloud Messaging, which is free. It's off until you co
 5. Run or build the app with them: `flutter run --dart-define-from-file=firebase.json`.
 
 On the notifications screen, people turn push on for their device. Android 12 and older allow it without asking. Signing out stops push on that device. Browsers need the web app served over HTTPS, or from `localhost`, and at the root of its domain, where `web/firebase-messaging-sw.js` shows the notifications. iOS push isn't set up, because it needs Apple's paid developer account.
+
+## Backups and monitoring
+
+`docker compose up` also starts a scheduler, which backs up every night at 02:00 and checks the server every five minutes.
+
+**Backups.** Each backup is one ZIP in `server/storage/app/backups`: the database (`pg_dump`) and every stored photo and signature, encrypted with AES-256 under the app key. The latest 14 are kept. Copy them somewhere else as well, such as another disk or another machine, and keep a copy of `APP_KEY`: a backup can only be restored by a server with the same key.
+
+```bash
+docker compose run --rm server php artisan siteline:backup                    # one now
+docker compose run --rm server php artisan siteline:restore storage/app/backups/siteline-2026-12-14-020000.zip
+```
+
+A restore replaces every company, job, photo and signature with what's in the backup, after asking. It's all or nothing: if the database part fails, nothing changes.
+
+**Monitoring.**
+- `GET /up` answers 200 while the database and file storage work, and 500 when they don't. Point an uptime monitor at it, such as Uptime Kuma, which runs locally.
+- `siteline:check-health` warns when the latest backup is more than 26 hours old or Reverb can't be reached.
+- Errors the server hits are reported too.
+- Each problem is logged. Set `OPERATIONS_EMAIL` in `server/.env` to also get an email, at most one an hour for each kind of problem, through the mail settings in the same file.
 
 ## Dictation
 

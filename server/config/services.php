@@ -49,6 +49,11 @@ return [
     // Dictation: a Whisper server with an OpenAI-style API, such as a local speaches, turns speech
     // into text, and Ollama writes the work notes and materials from it. Without both URLs,
     // dictation is off.
+    // Who hears about problems with the server, such as an old backup (App\Operations\Alerts).
+    'operations' => [
+        'email' => env('OPERATIONS_EMAIL'),
+    ],
+
     'dictation' => [
         'whisper_url' => env('DICTATION_WHISPER_URL'),
         'whisper_model' => env('DICTATION_WHISPER_MODEL', 'Systran/faster-whisper-small'),

@@ -1,5 +1,6 @@
 <?php
 
+use App\Operations\Alerts;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -18,6 +19,8 @@ return Application::configure(basePath: dirname(__DIR__))
         //
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Each error is logged as before, and whoever runs the server hears of it (App\Operations\Alerts).
+        $exceptions->report(fn (Throwable $e) => Alerts::exception($e));
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
