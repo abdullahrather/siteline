@@ -127,11 +127,12 @@ it('answers /up when the database and storage work, and 500 when not', function 
     $this->getJson('/up')->assertServerError()->assertJson(['status' => 'down']);
 });
 
-it('backs up every night and checks every five minutes', function () {
+it('backs up and prunes every night, and checks every five minutes', function () {
     $events = collect(app(Schedule::class)->events())->mapWithKeys(fn ($event) => [Str::after($event->command, 'artisan\' ') => $event->expression]);
 
     expect($events->all())->toBe([
         'siteline:backup' => '0 2 * * *',
         'siteline:check-health' => '*/5 * * * *',
+        'siteline:prune-tokens' => '0 3 * * *',
     ]);
 });

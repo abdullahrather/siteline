@@ -4,6 +4,7 @@ use App\Operations\Alerts;
 use App\Operations\Backups;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
+use Laravel\Sanctum\PersonalAccessToken;
 
 // The database and the stored photos and signatures, kept for two weeks (see App\Operations\Backups).
 Artisan::command('siteline:backup', function (): int {
@@ -35,6 +36,19 @@ Artisan::command('siteline:check-health', function (): int {
     return 0;
 })->purpose('Check backups and Reverb, and email OPERATIONS_EMAIL about problems');
 
+// A device that hasn't used its token for 90 days, such as a lost phone, has to sign in again.
+Artisan::command('siteline:prune-tokens', function (): int {
+    /** @var int $pruned */
+    $pruned = PersonalAccessToken::query()
+        ->where(fn ($query) => $query->where('last_used_at', '<', now()->subDays(90))
+            ->orWhere(fn ($never) => $never->whereNull('last_used_at')->where('created_at', '<', now()->subDays(90))))
+        ->delete();
+    $this->info("Signed out {$pruned} unused devices.");
+
+    return 0;
+})->purpose('Sign out devices that have not been used for 90 days');
+
 // The scheduler service in compose.yaml runs these.
 Schedule::command('siteline:backup')->dailyAt('02:00');
 Schedule::command('siteline:check-health')->everyFiveMinutes();
+Schedule::command('siteline:prune-tokens')->dailyAt('03:00');

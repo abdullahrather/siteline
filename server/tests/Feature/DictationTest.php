@@ -26,9 +26,19 @@ function fakeDictation(string $transcript, array $answer): void
     ]);
 }
 
-function recording(): UploadedFile
+/**
+ * An upload named dictation.wav with [content]: by default a moment of silence, as the app
+ * sends. A real file, as fake uploads take their type from the name, not the content.
+ */
+function recording(?string $content = null): UploadedFile
 {
-    return UploadedFile::fake()->createWithContent('dictation.webm', 'not really audio');
+    $samples = str_repeat("\0", 3200);
+    $content ??= 'RIFF'.pack('V', 36 + strlen($samples)).'WAVEfmt '
+        .pack('VvvVVvv', 16, 1, 1, 16000, 32000, 2, 16).'data'.pack('V', strlen($samples)).$samples;
+    $path = tempnam(sys_get_temp_dir(), 'dictation');
+    file_put_contents($path, $content);
+
+    return new UploadedFile($path, 'dictation.wav', null, null, true);
 }
 
 beforeEach(fn () => config([
@@ -178,6 +188,29 @@ it('hides jobs a worker is not assigned to', function () {
 
     $this->post("/api/jobs/{$job->id}/dictation", ['audio' => recording(), 'language' => 'en'])->assertNotFound();
     Http::assertNothingSent();
+});
+
+it('takes only WAV recordings', function () {
+    $worker = member(Role::Worker);
+    $job = dictationJob($worker, [$worker->id]);
+    Http::fake();
+
+    $this->postJson("/api/jobs/{$job->id}/dictation", [
+        'audio' => recording('<?php echo "not audio";'),
+        'language' => 'en',
+    ])->assertUnprocessable()->assertJsonValidationErrors('audio');
+    Http::assertNothingSent();
+});
+
+it('lets each person dictate six times a minute', function () {
+    $worker = member(Role::Worker);
+    $job = dictationJob($worker, [$worker->id]);
+    fakeDictation('Done.', ['work_done' => ['Done.'], 'still_open' => [], 'materials' => []]);
+
+    foreach (range(1, 6) as $attempt) {
+        $this->postJson("/api/jobs/{$job->id}/dictation", ['audio' => recording(), 'language' => 'en'])->assertOk();
+    }
+    $this->postJson("/api/jobs/{$job->id}/dictation", ['audio' => recording(), 'language' => 'en'])->assertTooManyRequests();
 });
 
 it('needs a recording and one of the app\'s languages', function () {

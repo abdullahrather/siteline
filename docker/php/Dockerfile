@@ -10,6 +10,9 @@ RUN install-php-extensions pdo_pgsql intl zip bcmath pcntl opcache gd \
     && apt-get install -y --no-install-recommends postgresql-client-18 \
     && rm -rf /var/lib/apt/lists/*
 
+# Job photos (up to 10 MB) and dictations (up to 25 MB) are bigger than PHP's 2 MB default.
+RUN printf 'upload_max_filesize = 30M\npost_max_size = 32M\n' > /usr/local/etc/php/conf.d/uploads.ini
+
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 # Files the server writes belong to the host user, not root.
