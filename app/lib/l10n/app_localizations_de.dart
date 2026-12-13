@@ -714,4 +714,75 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get vatInvalid => 'Geben Sie einen Satz von 0 bis 100 ein.';
+
+  @override
+  String get quotes => 'Angebote';
+
+  @override
+  String get quote => 'Angebot';
+
+  @override
+  String get noQuotes => 'Hier gibt es keine Angebote. Legen Sie eines mit „Neues Angebot“ an.';
+
+  @override
+  String get newQuote => 'Neues Angebot';
+
+  @override
+  String get editQuote => 'Angebot bearbeiten';
+
+  @override
+  String get deleteQuote => 'Entwurf löschen';
+
+  @override
+  String get filterOpen => 'Versendet';
+
+  @override
+  String get filterAccepted => 'Angenommen';
+
+  @override
+  String get quoteDraft => 'Entwurf';
+
+  @override
+  String get quoteSent => 'Versendet';
+
+  @override
+  String get quoteAccepted => 'Angenommen';
+
+  @override
+  String get quoteDeclined => 'Abgelehnt';
+
+  @override
+  String validUntil(String date) {
+    return 'Gültig bis $date';
+  }
+
+  @override
+  String sentOn(String date) {
+    return 'Versendet am $date';
+  }
+
+  @override
+  String get validUntilLabel => 'Gültig bis';
+
+  @override
+  String get noValidUntil => 'Ohne Enddatum';
+
+  @override
+  String get sendQuote => 'Als versendet markieren';
+
+  @override
+  String get sendQuoteConfirmTitle => 'Dieses Angebot als versendet markieren?';
+
+  @override
+  String get sendQuoteConfirmBody =>
+      'Es erhält die nächste Nummer und das heutige Datum. Danach lässt es sich nicht mehr ändern oder löschen.';
+
+  @override
+  String get acceptQuote => 'Angenommen';
+
+  @override
+  String get declineQuote => 'Abgelehnt';
+
+  @override
+  String get quoteGrossTotal => 'Gesamtbetrag';
 }

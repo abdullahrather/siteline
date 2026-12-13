@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\InvoiceStatus;
 use App\Enums\JobStatus;
+use App\Enums\QuoteStatus;
 use App\Enums\Role;
 use App\Enums\Unit;
 use App\Models\Company;
@@ -147,6 +148,32 @@ class DatabaseSeeder extends Seeder
             if ($title === 'Replace kitchen sockets') {
                 $invoice->load('lines', 'company', 'customer')->issue(CarbonImmutable::now($company->timezone)->startOfDay());
                 $invoice->forceFill(['status' => InvoiceStatus::Paid, 'paid_on' => $invoice->issued_on])->save();
+            }
+        }
+
+        // A quote waiting for the customer's answer, and one still being written.
+        $quotes = [
+            [$sites[2], 'Garden lighting', true, [
+                ['Garden spotlight, LED', '6', Unit::Piece, '39.90'],
+                ['Outdoor cable, buried', '35', Unit::Metre, '2.80'],
+                ['Installation', '6', Unit::Hour, '68.00'],
+            ]],
+            [$sites[6], 'Smoke alarms for Block A', false, [
+                ['Smoke alarm, 10-year battery', '12', Unit::Piece, '24.90'],
+                ['Fitting and testing', '3', Unit::Hour, '68.00'],
+            ]],
+        ];
+        foreach ($quotes as [$site, $title, $sent, $lines]) {
+            $quote = $company->quotes()->make(['title' => $title, 'currency' => 'EUR', 'valid_until' => $monday->copy()->addDays(30)->toDateString()]);
+            $quote->status = QuoteStatus::Draft;
+            $quote->customer_id = $site->customer_id;
+            $quote->site_id = $site->id;
+            $quote->save();
+            foreach ($lines as $position => [$description, $quantity, $unit, $price]) {
+                $quote->lines()->create(['position' => $position, 'description' => $description, 'quantity' => $quantity, 'unit' => $unit, 'unit_price' => $price, 'vat_rate' => '19.00']);
+            }
+            if ($sent) {
+                $quote->send(CarbonImmutable::now($company->timezone)->startOfDay());
             }
         }
     }

@@ -15,6 +15,8 @@ use App\Http\Controllers\Api\LiveController;
 use App\Http\Controllers\Api\MaterialController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\PushTokenController;
+use App\Http\Controllers\Api\QuoteController;
+use App\Http\Controllers\Api\QuotePdfController;
 use App\Http\Controllers\Api\SiteController;
 use App\Http\Controllers\Api\SyncController;
 use App\Http\Controllers\Api\TeamController;
@@ -49,6 +51,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('materials', MaterialController::class)->only(['update', 'destroy'])
         ->whereUuid('material');
     Route::get('/sync', SyncController::class);
+
+    Route::apiResource('quotes', QuoteController::class);
+    Route::post('/quotes/{quote}/send', [QuoteController::class, 'send']);
+    Route::post('/quotes/{quote}/accept', [QuoteController::class, 'accept']);
+    Route::post('/quotes/{quote}/decline', [QuoteController::class, 'decline']);
+    Route::get('/quotes/{quote}/pdf', QuotePdfController::class);
 
     Route::post('/jobs/{job}/invoice', JobInvoiceController::class);
     Route::apiResource('invoices', InvoiceController::class)->only(['index', 'show', 'update', 'destroy']);

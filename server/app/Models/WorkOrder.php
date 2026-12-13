@@ -123,6 +123,12 @@ class WorkOrder extends Model
         return $this->hasOne(Invoice::class);
     }
 
+    /** @return HasOne<Quote, $this> */
+    public function quote(): HasOne
+    {
+        return $this->hasOne(Quote::class);
+    }
+
     /** @return HasMany<Material, $this> */
     public function materials(): HasMany
     {

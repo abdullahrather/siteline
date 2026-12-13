@@ -213,7 +213,7 @@ class _JobFormState extends ConsumerState<_JobForm> {
                 onTap: _chooseCustomer,
               ),
               if (_customer case final customer?)
-                _SitePicker(
+                SitePicker(
                   customerId: customer.id,
                   siteId: _siteId,
                   error: _errors['site_id'],
@@ -326,8 +326,10 @@ class _JobFormState extends ConsumerState<_JobForm> {
   }
 }
 
-class _SitePicker extends ConsumerWidget {
-  const _SitePicker({
+/// The sites of one customer, to choose where the work is.
+class SitePicker extends ConsumerWidget {
+  const SitePicker({
+    super.key,
     required this.customerId,
     required this.siteId,
     required this.error,

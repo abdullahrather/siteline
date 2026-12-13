@@ -61,6 +61,9 @@ String parameterToString(dynamic value) {
   if (value is JobStatus) {
     return JobStatusTypeTransformer().encode(value).toString();
   }
+  if (value is QuoteStatus) {
+    return QuoteStatusTypeTransformer().encode(value).toString();
+  }
   if (value is Role) {
     return RoleTypeTransformer().encode(value).toString();
   }
