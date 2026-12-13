@@ -225,10 +225,14 @@ class _JobFormState extends ConsumerState<_JobForm> {
                 const SizedBox(height: 16),
                 DropdownButtonFormField<JobStatus>(
                   initialValue: _status,
+                  isExpanded: true,
                   decoration: InputDecoration(labelText: t.status),
                   items: [
                     for (final status in JobStatus.values)
-                      DropdownMenuItem(value: status, child: Text(statusLabel(t, status))),
+                      DropdownMenuItem(
+                        value: status,
+                        child: Text(statusLabel(t, status), overflow: TextOverflow.ellipsis),
+                      ),
                   ],
                   onChanged: (status) => setState(() => _status = status!),
                 ),
@@ -367,10 +371,15 @@ class SitePicker extends ConsumerWidget {
             : DropdownButtonFormField<String>(
                 key: ValueKey(customerId),
                 initialValue: siteId,
+                // Long addresses end in "…" on phones instead of running off the screen.
+                isExpanded: true,
                 decoration: InputDecoration(labelText: t.site, errorText: error),
                 items: [
                   for (final site in customer.sites)
-                    DropdownMenuItem(value: site.id, child: Text(siteLabel(site))),
+                    DropdownMenuItem(
+                      value: site.id,
+                      child: Text(siteLabel(site), overflow: TextOverflow.ellipsis),
+                    ),
                 ],
                 onChanged: onChanged,
               ),

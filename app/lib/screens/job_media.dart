@@ -414,11 +414,18 @@ class SectionHeading extends StatelessWidget {
     final theme = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
-      child: Row(
-        children: [
-          Expanded(child: Text(title, style: theme.titleMedium)),
-          if (trailing != null) Text(trailing!, style: theme.bodyMedium),
-        ],
+      // The count goes under the title when large text leaves no room beside it.
+      child: SizedBox(
+        width: double.infinity,
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 16,
+          children: [
+            Text(title, style: theme.titleMedium),
+            if (trailing != null) Text(trailing!, style: theme.bodyMedium),
+          ],
+        ),
       ),
     );
   }

@@ -205,11 +205,15 @@ class _MaterialDialogState extends State<MaterialDialog> {
                       width: 120,
                       child: DropdownButtonFormField<Unit>(
                         initialValue: _unit,
+                        isExpanded: true,
                         decoration: InputDecoration(labelText: t.unit),
                         items: [
                           // Hours are for work on invoices, not for material.
                           for (final unit in Unit.values.where((unit) => unit != Unit.hour))
-                            DropdownMenuItem(value: unit, child: Text(unitLabel(t, unit))),
+                            DropdownMenuItem(
+                              value: unit,
+                              child: Text(unitLabel(t, unit), overflow: TextOverflow.ellipsis),
+                            ),
                         ],
                         onChanged: (unit) => setState(() => _unit = unit!),
                       ),
