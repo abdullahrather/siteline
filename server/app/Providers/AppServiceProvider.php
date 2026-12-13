@@ -7,10 +7,15 @@ use Dedoc\Scramble\Support\Generator\OpenApi;
 use Dedoc\Scramble\Support\Generator\SecuritySchemes\HttpSecurityScheme;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Events\DiagnosingHealth;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\ServiceProvider;
+use RuntimeException;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -39,6 +44,15 @@ class AppServiceProvider extends ServiceProvider
         // Outside production, loading a relation that wasn't eager-loaded is an error, so a list
         // can't quietly run one query per row.
         Model::preventLazyLoading(! $this->app->isProduction());
+
+        // GET /up answers 500 when the database or file storage doesn't work, for uptime monitors.
+        Event::listen(DiagnosingHealth::class, function () {
+            DB::select('select 1');
+            $disk = Storage::disk('local');
+            if (! $disk->put('health-check', 'ok') || ! $disk->delete('health-check')) {
+                throw new RuntimeException('File storage is not writable.');
+            }
+        });
 
         // Five sign-in attempts a minute for each email address from each network address.
         RateLimiter::for('login', fn (Request $request) => Limit::perMinute(5)

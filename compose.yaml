@@ -28,6 +28,11 @@ services:
     ports:
       - '8180:8180'
 
+  # Runs the daily backup and the health check every five minutes (server/routes/console.php).
+  scheduler:
+    <<: *php
+    command: php artisan schedule:work
+
   postgres:
     image: postgres:18-alpine
     environment:
