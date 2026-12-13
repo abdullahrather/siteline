@@ -6,6 +6,7 @@ use Dedoc\Scramble\Scramble;
 use Dedoc\Scramble\Support\Generator\OpenApi;
 use Dedoc\Scramble\Support\Generator\SecuritySchemes\HttpSecurityScheme;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
@@ -34,6 +35,10 @@ class AppServiceProvider extends ServiceProvider
         // The API docs show that requests carry the device token from /login.
         Scramble::configure()->withDocumentTransformers(fn (OpenApi $openApi) => $openApi
             ->secure((new HttpSecurityScheme('bearer'))->as('http')));
+
+        // Outside production, loading a relation that wasn't eager-loaded is an error, so a list
+        // can't quietly run one query per row.
+        Model::preventLazyLoading(! $this->app->isProduction());
 
         // Five sign-in attempts a minute for each email address from each network address.
         RateLimiter::for('login', fn (Request $request) => Limit::perMinute(5)

@@ -121,14 +121,19 @@ class _DayMap extends ConsumerWidget {
                     if (_place(job) case final place?)
                       Marker(
                         point: place,
-                        width: 36,
-                        height: 36,
+                        // A 36 px pin inside a 48 px area that takes the tap, the size a finger needs.
+                        width: 48,
+                        height: 48,
                         child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
                           onTap: () => context.push('/jobs/${job.id}'),
-                          child: CircleAvatar(
-                            backgroundColor: colors.primary,
-                            foregroundColor: colors.onPrimary,
-                            child: Text('${index + 1}', semanticsLabel: job.title),
+                          child: Center(
+                            child: CircleAvatar(
+                              radius: 18,
+                              backgroundColor: colors.primary,
+                              foregroundColor: colors.onPrimary,
+                              child: Text('${index + 1}', semanticsLabel: job.title),
+                            ),
                           ),
                         ),
                       ),

@@ -167,10 +167,14 @@ class _DocumentLinesEditorState extends State<DocumentLinesEditor> {
                           width: 120,
                           child: DropdownButtonFormField<Unit>(
                             initialValue: line.unit,
+                            isExpanded: true,
                             decoration: InputDecoration(labelText: t.unit),
                             items: [
                               for (final unit in Unit.values)
-                                DropdownMenuItem(value: unit, child: Text(unitLabel(t, unit))),
+                                DropdownMenuItem(
+                                  value: unit,
+                                  child: Text(unitLabel(t, unit), overflow: TextOverflow.ellipsis),
+                                ),
                             ],
                             onChanged: (unit) => line.unit = unit!,
                           ),

@@ -31,12 +31,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # budget: the most each download may weigh, in MB (10^6 bytes), about 10 % above its size
+        # when the budget was set. A bigger one fails the build; raise it on purpose, not by accident.
         include:
-          - { platform: android, os: ubuntu-latest, command: flutter build apk --release }
-          - { platform: web, os: ubuntu-latest, command: flutter build web --release }
-          - { platform: linux, os: ubuntu-latest, command: flutter build linux --release }
-          - { platform: windows, os: windows-latest, command: flutter build windows --release }
-          - { platform: macos, os: macos-latest, command: flutter build macos --release }
+          - { platform: android, os: ubuntu-latest, command: flutter build apk --release, budget: 75 }
+          - { platform: web, os: ubuntu-latest, command: flutter build web --release, budget: 17 }
+          - { platform: linux, os: ubuntu-latest, command: flutter build linux --release, budget: 17 }
+          - { platform: windows, os: windows-latest, command: flutter build windows --release, budget: 22 }
+          - { platform: macos, os: macos-latest, command: flutter build macos --release, budget: 31 }
           # Without Apple signing, iOS builds for the simulator only, so there's nothing to package.
           - { platform: ios, os: macos-latest, command: flutter build ios --simulator }
     defaults:
@@ -147,6 +149,15 @@ jobs:
               ;;
           esac
           ls -l ../dist
+          for file in ../dist/*; do
+            [[ "$file" == *.cer ]] && continue
+            size=$(wc -c < "$file")
+            echo "$(basename "$file"): $(awk "BEGIN { printf \"%.1f\", $size / 1000000 }") MB of ${{ matrix.budget }} MB"
+            if [ "$size" -gt $(( ${{ matrix.budget }} * 1000000 )) ]; then
+              echo "::error::$(basename "$file") is over its size budget of ${{ matrix.budget }} MB."
+              exit 1
+            fi
+          done
 
       - if: matrix.platform != 'ios' && inputs.release-tag == ''
         uses: actions/upload-artifact@v7

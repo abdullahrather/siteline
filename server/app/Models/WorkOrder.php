@@ -99,10 +99,13 @@ class WorkOrder extends Model
         return $this->belongsTo(Site::class);
     }
 
+    // Checklist items, time, materials and photos mark their job changed when saved. Each one
+    // loaded through the job already has it (chaperone), so that takes no extra query.
+
     /** @return HasMany<ChecklistItem, $this> */
     public function checklistItems(): HasMany
     {
-        return $this->hasMany(ChecklistItem::class)->orderBy('position');
+        return $this->hasMany(ChecklistItem::class)->chaperone('workOrder')->orderBy('position');
     }
 
     /** @return BelongsTo<Company, $this> */
@@ -114,7 +117,7 @@ class WorkOrder extends Model
     /** @return HasMany<TimeEntry, $this> */
     public function timeEntries(): HasMany
     {
-        return $this->hasMany(TimeEntry::class)->orderBy('started_at');
+        return $this->hasMany(TimeEntry::class)->chaperone('workOrder')->orderBy('started_at');
     }
 
     /** @return HasOne<Invoice, $this> */
@@ -132,13 +135,13 @@ class WorkOrder extends Model
     /** @return HasMany<Material, $this> */
     public function materials(): HasMany
     {
-        return $this->hasMany(Material::class)->orderBy('created_at')->orderBy('id');
+        return $this->hasMany(Material::class)->chaperone('workOrder')->orderBy('created_at')->orderBy('id');
     }
 
     /** @return HasMany<JobPhoto, $this> */
     public function photos(): HasMany
     {
-        return $this->hasMany(JobPhoto::class)->orderBy('taken_at');
+        return $this->hasMany(JobPhoto::class)->chaperone('workOrder')->orderBy('taken_at');
     }
 
     /** @return list<int> */

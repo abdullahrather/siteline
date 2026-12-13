@@ -29,6 +29,7 @@ It's one Flutter codebase for Android, iOS, web, Windows, macOS and Linux, with 
 - **Roles.** Owners and the office plan the work; workers see only the jobs they're assigned to. Each company sees only its own data.
 - **Fits the screen.** A side rail on desktop, web and tablets; a bottom bar on phones. On large screens, jobs, customers, quotes and invoices open beside their list.
 - **Keyboard.** Ctrl+S (⌘S on a Mac) saves any form, as the Save button does.
+- **Accessible.** Every screen meets Flutter's accessibility guidelines in light and dark: tap targets of at least 48 px, a label on everything tappable for screen readers, and readable text contrast. Screens also fit in German and with text enlarged to 200 %. Tests check all of this on each screen, scrolled from top to bottom.
 - **Typed API client.** The server describes its API in OpenAPI (docs at http://localhost:8100/docs/api in development), and the app's Dart client is generated from it.
 - **English and German**, following the device's language.
 - **Light and dark themes**, following the device's setting.
@@ -141,6 +142,11 @@ To check the e-invoices, let the tests write them, then validate them. The scrip
 docker compose run --rm -e EINVOICE_SAMPLES=/app/storage/framework/testing/einvoices server vendor/bin/pest tests/Feature/EInvoiceTest.php
 scripts/validate-einvoices.sh server/storage/framework/testing/einvoices
 ```
+
+**Performance budgets**, checked in CI:
+
+- **Download size:** each platform's package has a budget, about 10 % above its size when the budget was set: Android 75 MB, macOS 31 MB, Windows 22 MB, Linux and web 17 MB each. A bigger package fails the build. The budgets are in `.github/workflows/build.yml`.
+- **Database queries:** every list (jobs, sync, customers, quotes, invoices, team, notifications) runs as many queries for 10 rows as for 2 (`tests/Feature/QueryBudgetTest.php`). Outside production, lazy loading a relation is an error, so a missed eager load fails the tests.
 
 ## Offline and sync
 
