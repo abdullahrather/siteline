@@ -16,6 +16,8 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 
 /** Fictional demo data: the company, its team, customers and jobs are all made up. */
 class DatabaseSeeder extends Seeder
@@ -110,7 +112,8 @@ class DatabaseSeeder extends Seeder
         $done = [];
         foreach ($jobs as [$siteIndex, $title, $day, $hour, $hours, $assignees, $status]) {
             $site = $sites[$siteIndex];
-            $start = $monday->copy()->addDays($day)->setTime($hour, 0);
+            // The hour in the company's time zone, stored in UTC like everything the API saves.
+            $start = $monday->copy()->addDays($day)->setTime($hour, 0)->utc();
             $job = $company->workOrders()->make([
                 'title' => $title,
                 'status' => $status,
@@ -139,6 +142,24 @@ class DatabaseSeeder extends Seeder
                     ]);
                 }
             }
+        }
+
+        // What the team wrote about the finished jobs, and the bakery's signature on the first.
+        $notes = [
+            'Replace kitchen sockets' => "We replaced the four kitchen sockets and tested every circuit; all fine.\n\nThe cover plate in the hallway is still missing. We'll bring it on the next visit.",
+            'Install lights in the dining room' => 'We fitted six LED downlights on a new circuit with two junction boxes, and set the dimmer to the lowest level the lights still run at without flicker.',
+        ];
+        foreach ($done as $title => $job) {
+            $job->work_notes = $notes[$title];
+            $job->work_notes_changed_at = $job->ends_at;
+        }
+        $kitchen = $done['Replace kitchen sockets'];
+        Storage::put($kitchen->folder().'/signature.png', self::signature());
+        $kitchen->signature_path = $kitchen->folder().'/signature.png';
+        $kitchen->signed_by = 'Anna Hoffmann';
+        $kitchen->signed_at = $kitchen->ends_at;
+        foreach ($done as $job) {
+            $job->save();
         }
 
         // The first job is invoiced and paid; the second waits as a draft with its materials priced.
@@ -181,5 +202,30 @@ class DatabaseSeeder extends Seeder
                 $quote->send(CarbonImmutable::now($company->timezone)->startOfDay());
             }
         }
+    }
+
+    /** A handwritten-looking signature: a few joined curves, drawn on a transparent PNG. */
+    private static function signature(): string
+    {
+        $image = imagecreatetruecolor(600, 200) ?: throw new RuntimeException('GD could not make an image.');
+        imagesavealpha($image, true);
+        imagefill($image, 0, 0, (int) imagecolorallocatealpha($image, 0, 0, 0, 127));
+        $ink = (int) imagecolorallocate($image, 20, 30, 80);
+        imagesetthickness($image, 4);
+        // Loops moving to the right, as in joined-up writing, getting smaller towards the end.
+        $previous = null;
+        for ($t = 0.0; $t <= 46; $t += 0.05) {
+            $size = 1.15 - $t / 80;
+            $x = (int) round(50 + $t * 10.5 + 22 * $size * cos($t * 1.9));
+            $y = (int) round(105 - 48 * $size * sin($t * 1.9) * (0.6 + 0.4 * sin($t * 0.45)) + 6 * sin($t * 0.3));
+            if ($previous !== null) {
+                imageline($image, $previous[0], $previous[1], $x, $y, $ink);
+            }
+            $previous = [$x, $y];
+        }
+        ob_start();
+        imagepng($image);
+
+        return (string) ob_get_clean();
     }
 }

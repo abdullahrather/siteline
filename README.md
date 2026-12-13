@@ -4,7 +4,18 @@ Siteline is a job-site app for trade and field-service businesses. The office pl
 
 It's one Flutter codebase for Android, iOS, web, Windows, macOS and Linux, with a Laravel API behind it.
 
-> Early development. What works today: signing in on every platform, planning jobs for customers and their sites, and each worker's own job list with checklists, time tracking, materials used, photos and the customer's signature, which works offline, a map of the day's jobs, a PDF job report, quotes that become jobs, invoices from jobs as ZUGFeRD PDF, XRechnung and Peppol e-invoices, live updates, and in-app and push notifications, in English and German.
+It does all it set out to do: planning, offline work on site, quotes, invoices and e-invoices, live updates, dictation, backups and monitoring, in English and German. The people, companies and addresses in the demo data are made up.
+
+## Screenshots
+
+| | |
+|---|---|
+| ![The office's week of jobs, with one job open beside the list](docs/screenshots/1-office.webp) | ![A finished job on a worker's phone: work done, checklist, time, materials and the customer's signature](docs/screenshots/2-on-site.webp) |
+| The office plans the week; a job opens beside the list. | On site: work done, checklist, time, materials and the customer's signature. |
+| ![Dictation: listening, then the notes and materials to check](docs/screenshots/3-dictation.webp) | ![The day's jobs on a map, numbered in the order they start](docs/screenshots/4-map.webp) |
+| Dictation: say what was done, then check the notes and materials. | The day's jobs on a map, in the order they start. |
+| ![An issued, paid invoice with its lines and VAT](docs/screenshots/5-invoice.webp) | ![A sent quote waiting for the customer's answer](docs/screenshots/6-quote.webp) |
+| An issued invoice: PDF with ZUGFeRD inside, or XRechnung and Peppol XML. | A sent quote; once accepted, it becomes a planned job. |
 
 ## Features
 
@@ -252,6 +263,7 @@ CI fails if `server/openapi.json` or `app/packages/siteline_api` is out of date.
 | `app/packages/siteline_api/` | The API client, generated from `server/openapi.json` |
 | `scripts/` | `generate-api.sh`, `validate-einvoices.sh` |
 | `docker/` | The PHP development image and the test database setup |
+| `docs/screenshots/` | The screenshots above, from the demo data |
 
 ## License
 
