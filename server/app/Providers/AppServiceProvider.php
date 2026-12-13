@@ -57,5 +57,11 @@ class AppServiceProvider extends ServiceProvider
         // Five sign-in attempts a minute for each email address from each network address.
         RateLimiter::for('login', fn (Request $request) => Limit::perMinute(5)
             ->by($request->string('email')->lower()->value().'|'.$request->ip()));
+
+        // Per person: plenty for a device sending a day's offline changes at once, and a stop for
+        // a script hammering the API. Dictation keeps Whisper and Ollama busy, so it gets less.
+        $person = fn (Request $request): string => (string) ($request->user()->id ?? $request->ip());
+        RateLimiter::for('api', fn (Request $request) => Limit::perMinute(300)->by($person($request)));
+        RateLimiter::for('dictation', fn (Request $request) => Limit::perMinute(6)->by($person($request)));
     }
 }

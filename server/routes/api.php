@@ -29,7 +29,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
 
@@ -44,7 +44,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('jobs', WorkOrderController::class)->parameters(['jobs' => 'job']);
     Route::post('/jobs/{job}/status', JobStatusController::class);
     Route::put('/jobs/{job}/work-notes', JobWorkNotesController::class);
-    Route::post('/jobs/{job}/dictation', JobDictationController::class);
+    Route::post('/jobs/{job}/dictation', JobDictationController::class)->middleware('throttle:dictation');
     Route::get('/jobs/{job}/report', JobReportController::class);
     Route::post('/jobs/{job}/photos', [JobPhotoController::class, 'store']);
     Route::apiResource('photos', JobPhotoController::class)->only(['show', 'destroy']);

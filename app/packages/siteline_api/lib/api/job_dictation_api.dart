@@ -23,7 +23,7 @@ class JobDictationApi {
   ///   The job ID
   ///
   /// * [MultipartFile] audio (required):
-  ///   Up to 25 MB: a few minutes in the formats phones and browsers record.
+  ///   The app sends WAV; nothing else goes on to Whisper's decoder. Up to 25 MB: about 13 minutes at the app's 16 kHz mono.
   ///
   /// * [String] language (required):
   Future<Response> jobDictationWithHttpInfo(String job, MultipartFile audio, String language, { Future<void>? abortTrigger, }) async {
@@ -73,7 +73,7 @@ class JobDictationApi {
   ///   The job ID
   ///
   /// * [MultipartFile] audio (required):
-  ///   Up to 25 MB: a few minutes in the formats phones and browsers record.
+  ///   The app sends WAV; nothing else goes on to Whisper's decoder. Up to 25 MB: about 13 minutes at the app's 16 kHz mono.
   ///
   /// * [String] language (required):
   Future<JobDictation200Response?> jobDictation(String job, MultipartFile audio, String language, { Future<void>? abortTrigger, }) async {

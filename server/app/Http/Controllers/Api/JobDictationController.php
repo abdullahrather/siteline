@@ -31,8 +31,9 @@ class JobDictationController extends Controller
     {
         Gate::authorize('view', $job);
         $request->validate([
-            // Up to 25 MB: a few minutes in the formats phones and browsers record.
-            'audio' => ['required', 'file', 'max:25600'],
+            // The app sends WAV; nothing else goes on to Whisper's decoder. Up to 25 MB: about
+            // 13 minutes at the app's 16 kHz mono.
+            'audio' => ['required', 'file', 'mimes:wav', 'max:25600'],
             'language' => ['required', Rule::in(['en', 'de'])],
         ]);
         if (! Dictation::enabled()) {
