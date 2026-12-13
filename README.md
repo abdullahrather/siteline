@@ -49,9 +49,11 @@ Each [release](https://github.com/abdullahrather/siteline/releases) has the app 
 
 | Platform | File | Notes |
 |---|---|---|
-| Android | `siteline-android-….apk` | Install it directly ("install unknown apps" must be allowed). |
-| Windows | `siteline-windows-…-x64.zip` | Unzip and run `siteline.exe`. |
-| macOS | `siteline-macos-….zip` | Not signed with an Apple certificate, so open it with right-click → Open the first time. |
+| Android | `siteline-android-….apk` | Install it directly ("install unknown apps" must be allowed). Every release is signed with the same key, so a new version installs over the old one. |
+| Windows | `siteline-windows-…-x64.msix` | Installer. Windows trusts it once you add the app's certificate: open `siteline-windows-certificate.cer`, choose Install Certificate → Local Machine → Place all certificates in "Trusted People". Then open the `.msix`. |
+| Windows | `siteline-windows-…-x64.zip` | No install: unzip and run `siteline.exe`. |
+| macOS | `siteline-macos-….dmg` | Open it and drag Siteline into Applications. It isn't signed with an Apple certificate, so macOS blocks it the first time; allow it under System Settings → Privacy & Security → Open Anyway. |
+| Linux | `siteline-linux-…-x86_64.AppImage` | Make it executable (`chmod +x`) and run it. Needs GTK 3 and libsecret, which most desktops have. |
 | Linux | `siteline-linux-…-x64.tar.gz` | Unpack and run `siteline`. |
 | Web | `siteline-web-….zip` | Static files for any web server. Served over HTTPS, it installs as an app: on an iPhone, open it in Safari and choose Share → Add to Home Screen; in Chrome or Edge, choose Install. Once opened, it opens again without a connection. |
 
@@ -156,6 +158,10 @@ On the web, Drift needs `app/web/sqlite3.wasm` (from sqlite3.dart 3.9.3) and `ap
 ## App icon
 
 The icon's source is `app/assets/icon/siteline.svg`. The PNGs next to it are what each platform starts from: `icon.png` (square), `foreground.png` (Android's adaptive icon, on the brand orange) and `macos.png` (with the margin macOS icons have). After changing them, `dart run flutter_launcher_icons` in `app/` makes every platform's icon.
+
+## Signing
+
+Releases sign the Android app and the Windows installer with the app's own keys, kept as GitHub secrets (`ANDROID_KEYSTORE`, `WINDOWS_CERTIFICATE` and `SIGNING_PASSWORD`). `scripts/create-signing-keys.sh` makes them once and sets the secrets; it needs a JDK's `keytool`, `openssl` and a signed-in `gh`. Back up the folder it writes: Android accepts an update only from the same key. A release fails if the secrets are missing; pull requests without them, such as Dependabot's, build with Android's debug key and an unsigned MSIX. Local builds use the debug key.
 
 ## Changing the API
 

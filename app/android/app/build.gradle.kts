@@ -29,11 +29,24 @@ android {
         versionName = flutter.versionName
     }
 
+    // CI signs release builds with the app's own key, from GitHub secrets made by
+    // scripts/create-signing-keys.sh. Phones accept an update only with the same key.
+    signingConfigs {
+        System.getenv("ANDROID_KEYSTORE_PATH")?.let { keystore ->
+            create("release") {
+                storeFile = file(keystore)
+                storePassword = System.getenv("SIGNING_PASSWORD")
+                keyAlias = "siteline"
+                keyPassword = System.getenv("SIGNING_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without the key, as on a developer's computer, the debug key signs, so
+            // `flutter run --release` works.
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 }

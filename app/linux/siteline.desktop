@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Siteline
+Comment=Plan jobs, work on site, send the invoice.
+Exec=siteline
+Icon=com.abdullahrather.siteline
+Categories=Office;
+StartupWMClass=com.abdullahrather.siteline
+Terminal=false

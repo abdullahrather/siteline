@@ -111,3 +111,4 @@ jobs:
     name: Build
     needs: app
     uses: ./.github/workflows/build.yml
+    secrets: inherit

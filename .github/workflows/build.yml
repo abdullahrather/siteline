@@ -11,6 +11,15 @@ on:
         description: Attach the packages to this release, such as v0.2.0. Empty keeps them as artifacts.
         type: string
         default: ''
+    # Made once by scripts/create-signing-keys.sh. Without them (Dependabot's pull requests), the
+    # APK gets the debug key and the MSIX isn't signed; a release fails without them.
+    secrets:
+      ANDROID_KEYSTORE:
+        required: false
+      WINDOWS_CERTIFICATE:
+        required: false
+      SIGNING_PASSWORD:
+        required: false
 
 env:
   FLUTTER_VERSION: '3.50.3'
@@ -36,8 +45,14 @@ jobs:
         shell: bash
     env:
       VERSION: ${{ inputs.release-tag != '' && inputs.release-tag || 'dev' }}
+      SIGNED: ${{ secrets.SIGNING_PASSWORD != '' }}
     steps:
       - uses: actions/checkout@v7
+      - if: inputs.release-tag != '' && env.SIGNED != 'true' && (matrix.platform == 'android' || matrix.platform == 'windows')
+        name: Releases are signed
+        run: |
+          echo "The signing secrets are missing; run scripts/create-signing-keys.sh."
+          exit 1
       - if: matrix.platform == 'android'
         uses: actions/setup-java@v6
         with:
@@ -59,7 +74,17 @@ jobs:
           cache: true
       - run: flutter pub get
 
+      - if: matrix.platform == 'android' && env.SIGNED == 'true'
+        name: Get the Android signing key
+        env:
+          ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+        run: |
+          echo "$ANDROID_KEYSTORE" | base64 -d > "$RUNNER_TEMP/android.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/android.jks" >> "$GITHUB_ENV"
+
       - name: Build
+        env:
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
         run: |
           if [ "$VERSION" != dev ]; then
             ${{ matrix.command }} --build-name "${VERSION#v}" --build-number "${{ github.run_number }}"
@@ -69,15 +94,57 @@ jobs:
 
       - if: matrix.platform != 'ios'
         name: Package
+        env:
+          WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
         run: |
           mkdir -p ../dist
           name="siteline-${{ matrix.platform }}-$VERSION"
           case "${{ matrix.platform }}" in
-            android) cp build/app/outputs/flutter-apk/app-release.apk "../dist/$name.apk" ;;
-            web)     (cd build/web && zip -qr "../../../dist/$name.zip" .) ;;
-            linux)   tar -czf "../dist/$name-x64.tar.gz" -C build/linux/x64/release/bundle . ;;
-            windows) (cd build/windows/x64/runner/Release && 7z a -bso0 "../../../../../../dist/$name-x64.zip" .) ;;
-            macos)   ditto -c -k --keepParent build/macos/Build/Products/Release/Siteline.app "../dist/$name.zip" ;;
+            android)
+              cp build/app/outputs/flutter-apk/app-release.apk "../dist/$name.apk"
+              apksigner="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
+              "$apksigner" verify --print-certs "../dist/$name.apk" | grep -m1 "DN:" | tee "$RUNNER_TEMP/signer.txt"
+              if [ "$SIGNED" = true ]; then grep -q "DN: CN=Siteline$" "$RUNNER_TEMP/signer.txt"; fi
+              ;;
+            web)
+              (cd build/web && zip -qr "../../../dist/$name.zip" .)
+              ;;
+            linux)
+              tar -czf "../dist/$name-x64.tar.gz" -C build/linux/x64/release/bundle .
+              # AppImage: one file that runs on most distributions.
+              appdir=build/Siteline.AppDir
+              cp -r build/linux/x64/release/bundle "$appdir"
+              ln -s siteline "$appdir/AppRun"
+              cp linux/siteline.desktop "$appdir/com.abdullahrather.siteline.desktop"
+              cp assets/icon/siteline.svg "$appdir/com.abdullahrather.siteline.svg"
+              curl -fsSL -o "$RUNNER_TEMP/appimagetool" \
+                https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
+              chmod +x "$RUNNER_TEMP/appimagetool"
+              APPIMAGE_EXTRACT_AND_RUN=1 ARCH=x86_64 "$RUNNER_TEMP/appimagetool" --no-appstream "$appdir" "../dist/$name-x86_64.AppImage"
+              ;;
+            windows)
+              (cd build/windows/x64/runner/Release && 7z a -bso0 "../../../../../../dist/$name-x64.zip" .)
+              # MSIX installer, signed with the app's certificate, which is attached for people to trust.
+              args=(--output-path ../dist --output-name "$name-x64")
+              if [ "$VERSION" != dev ]; then args+=(--version "${VERSION#v}.0"); fi
+              if [ "$SIGNED" = true ]; then
+                echo "$WINDOWS_CERTIFICATE" | base64 -d > "$RUNNER_TEMP/windows.pfx"
+                args+=(--certificate-path "$RUNNER_TEMP/windows.pfx" --certificate-password "$SIGNING_PASSWORD")
+                openssl pkcs12 -in "$RUNNER_TEMP/windows.pfx" -passin env:SIGNING_PASSWORD -clcerts -nokeys \
+                  | openssl x509 -outform der -out ../dist/siteline-windows-certificate.cer
+              else
+                args+=(--sign-msix false)
+              fi
+              dart run msix:create "${args[@]}"
+              ;;
+            macos)
+              # A disk image with the app and a link to Applications to drag it into.
+              mkdir build/dmg
+              cp -R build/macos/Build/Products/Release/Siteline.app build/dmg/
+              ln -s /Applications build/dmg/Applications
+              hdiutil create -volname Siteline -srcfolder build/dmg -format UDZO "../dist/$name.dmg"
+              ;;
           esac
           ls -l ../dist
 
