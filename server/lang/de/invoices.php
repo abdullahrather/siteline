@@ -8,6 +8,8 @@ return [
     'number' => 'Rechnungsnummer',
     'issued_on' => 'Rechnungsdatum',
     'due_on' => 'Fällig am',
+    'service_date' => 'Leistungsdatum',
+    'service_period' => 'Leistungszeitraum',
     'paid_on' => 'Bezahlt am',
     'job' => 'Auftrag',
     'gross_total' => 'Rechnungsbetrag',

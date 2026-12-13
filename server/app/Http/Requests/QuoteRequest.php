@@ -12,6 +12,9 @@ class QuoteRequest extends InvoiceRequest
     /** @return array<string, mixed> */
     public function rules(): array
     {
+        // Quotes have no service date; that comes with the invoice.
+        $lines = parent::rules();
+        unset($lines['service_from'], $lines['service_until']);
         $user = $this->user();
         $companyId = $user instanceof User ? $user->company_id : null;
 
@@ -22,7 +25,7 @@ class QuoteRequest extends InvoiceRequest
                 ->where('company_id', $companyId)
                 ->where('customer_id', Str::isUuid($this->input('customer_id')) ? $this->input('customer_id') : null)],
             'valid_until' => ['nullable', 'date_format:Y-m-d'],
-            ...parent::rules(),
+            ...$lines,
         ];
     }
 }

@@ -8,6 +8,8 @@ return [
     'number' => 'Invoice number',
     'issued_on' => 'Invoice date',
     'due_on' => 'Due date',
+    'service_date' => 'Service date',
+    'service_period' => 'Service period',
     'paid_on' => 'Paid on',
     'job' => 'Job',
     'gross_total' => 'Total due',

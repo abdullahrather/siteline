@@ -16,6 +16,9 @@ class InvoiceRequest extends FormRequest
             'title' => ['required', 'string', 'max:255'],
             // ISO 4217, such as EUR or GBP.
             'currency' => ['required', 'string', 'regex:/^[A-Z]{3}$/'],
+            // When the work was done: a day, or a period with an end date.
+            'service_from' => ['nullable', 'required_with:service_until', 'date_format:Y-m-d'],
+            'service_until' => ['nullable', 'date_format:Y-m-d', 'after:service_from'],
             'lines' => ['required', 'array', 'min:1', 'max:200'],
             'lines.*.description' => ['required', 'string', 'max:255'],
             'lines.*.quantity' => ['required', 'numeric', 'gt:0', 'max:999999', 'decimal:0,3'],

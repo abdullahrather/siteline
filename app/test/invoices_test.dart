@@ -137,8 +137,52 @@ void main() {
     expect(find.text('€35.82'), findsOneWidget); // (35.60 - 5.50) + 19 % VAT
   });
 
-  appTest('says what is missing, then issues the invoice and records the payment', (tester) async {
+  appTest('records when the work was done: a day, or a period', (tester) async {
     server.addInvoice('invoice-1', jobId: 'job-fuse');
+    await pumpSignedIn(tester, server);
+    await openInvoice(tester, 'invoice-1');
+    expect(find.text('Service date 12/9/2026'), findsOneWidget);
+    await tester.tap(find.byTooltip('Edit invoice'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('12/9/2026'), findsOneWidget);
+    await tester.tap(find.text('On one day'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK')); // The service date itself: not after it.
+    await tester.pumpAndSettle();
+    await tapSave(tester);
+    expect(find.text('Pick a day after the service date.'), findsOneWidget);
+    expect(server.requests.where((request) => request.method == 'PUT'), isEmpty);
+
+    await tester.tap(find.text('12/9/2026').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('11'));
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tapSave(tester);
+    final body = server.lastBody('PUT', '/api/invoices/invoice-1');
+    expect(body['service_from'], '2026-12-09');
+    expect(body['service_until'], '2026-12-11');
+    expect(find.text('Service period 12/9/2026 – 12/11/2026'), findsOneWidget);
+  });
+
+  appTest('opens the date picker on a service date long ago', (tester) async {
+    server.addInvoice('invoice-1', jobId: 'job-fuse')['service_from'] = '2024-03-05';
+    await pumpSignedIn(tester, server);
+    await openInvoice(tester, 'invoice-1');
+    await tester.tap(find.byTooltip('Edit invoice'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('3/5/2024'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tapSave(tester);
+    expect(server.lastBody('PUT', '/api/invoices/invoice-1')['service_from'], '2024-03-05');
+  });
+
+  appTest('says what is missing, then issues the invoice and records the payment', (tester) async {
+    server.addInvoice('invoice-1', jobId: 'job-fuse')['service_from'] = null;
     await pumpSignedIn(tester, server);
     await openInvoice(tester, 'invoice-1');
 
@@ -151,7 +195,8 @@ void main() {
       find.text(
         'Add the company\'s address, VAT ID or tax number, email, phone and IBAN first, in the '
         'company details.\n'
-        'Add the customer\'s billing address first.',
+        'Add the customer\'s billing address first.\n'
+        'Add the date of the work first.',
       ),
       findsOneWidget,
     );
@@ -161,6 +206,7 @@ void main() {
     await tester.pumpAndSettle();
     readyToIssue();
     (server.invoices.single['buyer']! as Map)['street'] = 'Lindenstraße 12';
+    server.invoices.single['service_from'] = '2026-12-14';
     await tester.tap(find.text('Issue invoice'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Issue'));

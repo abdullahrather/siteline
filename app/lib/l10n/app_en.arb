@@ -398,5 +398,30 @@
   "peppolIdHint": "Such as 9930:DE123456789 for a German VAT ID.",
   "eInvoiceNeedsCompany": "The company details had no email, phone or IBAN when this invoice was issued, so it can't be an e-invoice.",
   "eInvoiceNeedsCustomer": "The customer had no email address when this invoice was issued, so it can't be an e-invoice.",
-  "eInvoiceNeedsPeppolIds": "Peppol needs the Peppol ID of the company and of the customer. Invoices issued after both are added can go by Peppol."
+  "eInvoiceNeedsPeppolIds": "Peppol needs the Peppol ID of the company and of the customer. Invoices issued after both are added can go by Peppol.",
+  "serviceDate": "Service date",
+  "serviceUntil": "Until, for work over several days",
+  "sameDay": "On one day",
+  "noServiceDate": "Choose the day of the work",
+  "servicePeriodInvalid": "Pick a day after the service date.",
+  "issueNeedsServiceDate": "Add the date of the work first.",
+  "serviceOn": "Service date {date}",
+  "@serviceOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "servicePeriod": "Service period {from} – {until}",
+  "@servicePeriod": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "until": {
+        "type": "String"
+      }
+    }
+  }
 }

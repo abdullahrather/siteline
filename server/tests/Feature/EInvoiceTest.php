@@ -3,6 +3,7 @@
 use App\Enums\Role;
 use App\Models\Invoice;
 use App\Models\User;
+use horstoeko\zugferd\ZugferdDocumentPdfReader;
 use Illuminate\Support\Carbon;
 use Illuminate\Testing\TestResponse;
 
@@ -16,7 +17,7 @@ function eInvoice(User $office): Invoice
     $office->company->update(['peppol_id' => '9930:DE999999999']);
     $job->customer->update(['vat_id' => 'DE123456789', 'peppol_id' => '9930:DE123456789']);
     $id = test()->postJson("/api/jobs/{$job->id}/invoice")->json('data.id');
-    test()->putJson("/api/invoices/{$id}", ['title' => 'Kitchen', 'currency' => 'EUR', 'lines' => [
+    test()->putJson("/api/invoices/{$id}", ['title' => 'Kitchen', 'currency' => 'EUR', 'service_from' => '2026-12-14', 'lines' => [
         ...invoiceLines(),
         ['description' => 'Wiring guide (book)', 'quantity' => 1, 'unit' => 'piece', 'unit_price' => 24.9, 'vat_rate' => 7],
         ['description' => 'Solar module', 'quantity' => 2, 'unit' => 'piece', 'unit_price' => 180, 'vat_rate' => 0],
@@ -82,6 +83,8 @@ it('writes the invoice as XRechnung', function () {
         ->and($value('//ram:SpecifiedTradeSettlementPaymentMeans/ram:TypeCode'))->toBe('58')
         ->and($value('//ram:PayeePartyCreditorFinancialAccount/ram:IBANID'))->toBe('DE89370400440532013000')
         ->and($value('//ram:SpecifiedTradePaymentTerms/ram:DueDateDateTime/udt:DateTimeString'))->toBe('20261228')
+        // The service date, which German invoices have to state.
+        ->and($value('//ram:ApplicableHeaderTradeDelivery/ram:ActualDeliverySupplyChainEvent/ram:OccurrenceDateTime/udt:DateTimeString'))->toBe('20261214')
         ->and($value('count(//ram:IncludedSupplyChainTradeLineItem)'))->toBe('6')
         ->and($value('//ram:IncludedSupplyChainTradeLineItem[1]/ram:SpecifiedLineTradeDelivery/ram:BilledQuantity'))->toBe('1.830')
         ->and($value('//ram:IncludedSupplyChainTradeLineItem[1]/ram:SpecifiedLineTradeDelivery/ram:BilledQuantity/@unitCode'))->toBe('HUR')
@@ -117,6 +120,7 @@ it('writes the invoice as Peppol BIS Billing', function () {
         ->and($value('/ubl:Invoice/cbc:IssueDate'))->toBe('2026-12-14')
         ->and($value('/ubl:Invoice/cbc:DueDate'))->toBe('2026-12-28')
         ->and($value('/ubl:Invoice/cbc:BuyerReference'))->toBe('2026-0001')
+        ->and($value('/ubl:Invoice/cac:Delivery/cbc:ActualDeliveryDate'))->toBe('2026-12-14')
         ->and($value('//cac:AccountingSupplierParty//cbc:EndpointID'))->toBe('DE999999999')
         ->and($value('//cac:AccountingSupplierParty//cbc:EndpointID/@schemeID'))->toBe('9930')
         ->and($value('//cac:AccountingSupplierParty//cac:Contact/cbc:ElectronicMail'))->toBe('office@lindqvist.example')
@@ -145,18 +149,53 @@ it('routes the invoice with the customer\'s buyer reference, such as a Leitweg-I
     $office->company->update(['peppol_id' => '9930:DE999999999']);
     $job->customer->update(['buyer_reference' => '991-12345-67', 'peppol_id' => '0204:991-12345-67']);
     $id = $this->postJson("/api/jobs/{$job->id}/invoice")->json('data.id');
+    // Work over several days: a service period.
+    Invoice::findOrFail($id)->update(['service_until' => '2026-12-16']);
     $this->postJson("/api/invoices/{$id}/issue")->assertOk();
     // Set when the invoice was issued; a later change doesn't apply to it.
     $job->customer->update(['buyer_reference' => 'changed']);
 
     $response = $this->get("/api/invoices/{$id}/e-invoice?format=xrechnung")->assertOk();
     keepForValidation($response, 'xrechnung-leitweg.xml');
-    expect(eInvoiceXml($response, ['ram' => 'urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100'])
-        ->evaluate('string(//ram:BuyerReference)'))->toBe('991-12345-67');
+    $xml = eInvoiceXml($response, [
+        'ram' => 'urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100',
+        'udt' => 'urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100',
+    ]);
+    expect($xml->evaluate('string(//ram:BuyerReference)'))->toBe('991-12345-67')
+        ->and($xml->evaluate('string(//ram:BillingSpecifiedPeriod/ram:StartDateTime/udt:DateTimeString)'))->toBe('20261214')
+        ->and($xml->evaluate('string(//ram:BillingSpecifiedPeriod/ram:EndDateTime/udt:DateTimeString)'))->toBe('20261216');
     $peppol = $this->get("/api/invoices/{$id}/e-invoice?format=peppol")->assertOk();
     keepForValidation($peppol, 'peppol-leitweg.xml');
     expect($peppol->getContent())->toContain('<cbc:BuyerReference>991-12345-67</cbc:BuyerReference>')
-        ->toContain('<cbc:EndpointID schemeID="0204">991-12345-67</cbc:EndpointID>');
+        ->toContain('<cbc:EndpointID schemeID="0204">991-12345-67</cbc:EndpointID>')
+        ->toContain('<cbc:StartDate>2026-12-14</cbc:StartDate>', '<cbc:EndDate>2026-12-16</cbc:EndDate>');
+});
+
+it('makes the PDF of an issued invoice a ZUGFeRD e-invoice, with the XML inside', function () {
+    $office = member(Role::Office);
+    $invoice = eInvoice($office);
+
+    $pdf = $this->get("/api/invoices/{$invoice->id}/pdf?locale=de")
+        ->assertOk()
+        ->assertHeader('Content-Type', 'application/pdf')
+        ->assertDownload('rechnung-2026-0001.pdf');
+    keepForValidation($pdf, 'zugferd.pdf');
+    $content = (string) $pdf->getContent();
+    expect($content)->toStartWith('%PDF-')->toContain('/F (factur-x.xml)', '/AFRelationship /Data');
+    // The XML inside is the invoice in the EN 16931 profile.
+    $xml = new DOMDocument;
+    $xml->loadXML(ZugferdDocumentPdfReader::getXmlFromContent($content));
+    $xpath = new DOMXPath($xml);
+    $xpath->registerNamespace('ram', 'urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100');
+    $xpath->registerNamespace('rsm', 'urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100');
+    expect($xpath->evaluate('string(//rsm:ExchangedDocumentContext/ram:GuidelineSpecifiedDocumentContextParameter/ram:ID)'))->toBe('urn:cen.eu:en16931:2017')
+        ->and($xpath->evaluate('string(//rsm:ExchangedDocument/ram:ID)'))->toBe('2026-0001')
+        ->and($xpath->evaluate('string(//ram:DuePayableAmount)'))->toBe('579.11');
+
+    // A draft isn't an invoice yet, so its PDF has no XML.
+    $job = invoiceJob($office);
+    $draft = $this->postJson("/api/jobs/{$job->id}/invoice")->json('data.id');
+    expect($this->get("/api/invoices/{$draft}/pdf")->assertOk()->getContent())->not->toContain('factur-x.xml');
 });
 
 it('makes e-invoices of issued invoices only, and says what they lacked when issued', function () {

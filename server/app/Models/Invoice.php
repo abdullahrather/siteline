@@ -28,6 +28,8 @@ use RoundingMode;
  * @property CarbonImmutable|null $issued_on
  * @property CarbonImmutable|null $due_on
  * @property CarbonImmutable|null $paid_on
+ * @property CarbonImmutable|null $service_from
+ * @property CarbonImmutable|null $service_until
  * @property array<string, string|null>|null $seller
  * @property array<string, string|null>|null $buyer
  * @property CarbonImmutable $created_at
@@ -36,7 +38,7 @@ use RoundingMode;
  * @property-read WorkOrder|null $workOrder
  * @property-read Collection<int, InvoiceLine> $lines
  */
-#[Fillable(['title', 'currency'])]
+#[Fillable(['title', 'currency', 'service_from', 'service_until'])]
 class Invoice extends Model
 {
     use HasDocumentTotals, HasUuids;
@@ -48,6 +50,8 @@ class Invoice extends Model
             'issued_on' => 'immutable_date',
             'due_on' => 'immutable_date',
             'paid_on' => 'immutable_date',
+            'service_from' => 'immutable_date',
+            'service_until' => 'immutable_date',
             'seller' => 'array',
             'buyer' => 'array',
             'created_at' => 'immutable_datetime',
@@ -93,12 +97,40 @@ class Invoice extends Model
         return self::start($job, $company->currency, $lines);
     }
 
+    /**
+     * When the job's work was done, in the company's time zone: the days of its finished time
+     * entries, or else when it was planned. Until is null for a single day.
+     *
+     * @return array{0: string|null, 1: string|null}
+     */
+    private static function serviceDates(WorkOrder $job): array
+    {
+        $timezone = $job->company->timezone;
+        $days = $job->timeEntries
+            ->filter(fn (TimeEntry $entry) => $entry->ended_at !== null)
+            ->flatMap(fn (TimeEntry $entry) => [$entry->started_at, $entry->ended_at]);
+        if ($days->isEmpty() && $job->starts_at !== null) {
+            $days = collect([$job->starts_at, $job->ends_at ?? $job->starts_at]);
+        }
+        $days = $days->map(fn (?CarbonImmutable $moment) => $moment?->setTimezone($timezone)->toDateString())->filter();
+        if ($days->isEmpty()) {
+            return [null, null];
+        }
+        $from = (string) $days->min();
+        $until = (string) $days->max();
+
+        return [$from, $from === $until ? null : $until];
+    }
+
     /** @param  list<array<string, mixed>>  $lines */
     private static function start(WorkOrder $job, string $currency, array $lines): self
     {
         return DB::transaction(function () use ($job, $currency, $lines) {
             $invoice = new self;
+            [$from, $until] = self::serviceDates($job);
             $invoice->forceFill([
+                'service_from' => $from,
+                'service_until' => $until,
                 'company_id' => $job->company_id,
                 'customer_id' => $job->customer_id,
                 'work_order_id' => $job->id,
@@ -183,6 +215,9 @@ class Invoice extends Model
         }
         if ($this->lines->isEmpty()) {
             $missing['lines'] = 'The invoice needs at least one line.';
+        }
+        if ($this->service_from === null) {
+            $missing['service_from'] = 'The invoice needs the date of the work.';
         }
 
         return $missing;

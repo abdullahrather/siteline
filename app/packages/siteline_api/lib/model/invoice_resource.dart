@@ -24,6 +24,8 @@ class InvoiceResource {
     required this.issuedOn,
     required this.dueOn,
     required this.paidOn,
+    required this.serviceFrom,
+    required this.serviceUntil,
     required this.seller,
     required this.buyer,
     this.lines = const [],
@@ -56,6 +58,10 @@ class InvoiceResource {
 
   String? paidOn;
 
+  String? serviceFrom;
+
+  String? serviceUntil;
+
   InvoiceResourceSeller seller;
 
   InvoiceResourceBuyer buyer;
@@ -83,6 +89,8 @@ class InvoiceResource {
     other.issuedOn == issuedOn &&
     other.dueOn == dueOn &&
     other.paidOn == paidOn &&
+    other.serviceFrom == serviceFrom &&
+    other.serviceUntil == serviceUntil &&
     other.seller == seller &&
     other.buyer == buyer &&
     _deepEquality.equals(other.lines, lines) &&
@@ -105,6 +113,8 @@ class InvoiceResource {
     (issuedOn == null ? 0 : issuedOn!.hashCode) +
     (dueOn == null ? 0 : dueOn!.hashCode) +
     (paidOn == null ? 0 : paidOn!.hashCode) +
+    (serviceFrom == null ? 0 : serviceFrom!.hashCode) +
+    (serviceUntil == null ? 0 : serviceUntil!.hashCode) +
     (seller.hashCode) +
     (buyer.hashCode) +
     (lines.hashCode) +
@@ -114,7 +124,7 @@ class InvoiceResource {
     (vatRates.hashCode);
 
   @override
-  String toString() => 'InvoiceResource[id=$id, status=$status, overdue=$overdue, number=$number, title=$title, currency=$currency, customer=$customer, job=$job, issuedOn=$issuedOn, dueOn=$dueOn, paidOn=$paidOn, seller=$seller, buyer=$buyer, lines=$lines, net=$net, vat=$vat, gross=$gross, vatRates=$vatRates]';
+  String toString() => 'InvoiceResource[id=$id, status=$status, overdue=$overdue, number=$number, title=$title, currency=$currency, customer=$customer, job=$job, issuedOn=$issuedOn, dueOn=$dueOn, paidOn=$paidOn, serviceFrom=$serviceFrom, serviceUntil=$serviceUntil, seller=$seller, buyer=$buyer, lines=$lines, net=$net, vat=$vat, gross=$gross, vatRates=$vatRates]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -148,6 +158,16 @@ class InvoiceResource {
       json[r'paid_on'] = this.paidOn;
     } else {
       json[r'paid_on'] = null;
+    }
+    if (this.serviceFrom != null) {
+      json[r'service_from'] = this.serviceFrom;
+    } else {
+      json[r'service_from'] = null;
+    }
+    if (this.serviceUntil != null) {
+      json[r'service_until'] = this.serviceUntil;
+    } else {
+      json[r'service_until'] = null;
     }
       json[r'seller'] = this.seller;
       json[r'buyer'] = this.buyer;
@@ -187,6 +207,8 @@ class InvoiceResource {
         assert(json.containsKey(r'issued_on'), 'Required key "InvoiceResource[issued_on]" is missing from JSON.');
         assert(json.containsKey(r'due_on'), 'Required key "InvoiceResource[due_on]" is missing from JSON.');
         assert(json.containsKey(r'paid_on'), 'Required key "InvoiceResource[paid_on]" is missing from JSON.');
+        assert(json.containsKey(r'service_from'), 'Required key "InvoiceResource[service_from]" is missing from JSON.');
+        assert(json.containsKey(r'service_until'), 'Required key "InvoiceResource[service_until]" is missing from JSON.');
         assert(json.containsKey(r'seller'), 'Required key "InvoiceResource[seller]" is missing from JSON.');
         assert(json[r'seller'] != null, 'Required key "InvoiceResource[seller]" has a null value in JSON.');
         assert(json.containsKey(r'buyer'), 'Required key "InvoiceResource[buyer]" is missing from JSON.');
@@ -216,6 +238,8 @@ class InvoiceResource {
         issuedOn: mapValueOfType<String>(json, r'issued_on'),
         dueOn: mapValueOfType<String>(json, r'due_on'),
         paidOn: mapValueOfType<String>(json, r'paid_on'),
+        serviceFrom: mapValueOfType<String>(json, r'service_from'),
+        serviceUntil: mapValueOfType<String>(json, r'service_until'),
         seller: InvoiceResourceSeller.fromJson(json[r'seller'])!,
         buyer: InvoiceResourceBuyer.fromJson(json[r'buyer'])!,
         lines: InvoiceResourceLinesInner.listFromJson(json[r'lines']),
@@ -281,6 +305,8 @@ class InvoiceResource {
     'issued_on',
     'due_on',
     'paid_on',
+    'service_from',
+    'service_until',
     'seller',
     'buyer',
     'lines',

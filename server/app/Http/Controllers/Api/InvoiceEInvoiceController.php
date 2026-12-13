@@ -5,9 +5,9 @@ namespace App\Http\Controllers\Api;
 use App\Enums\InvoiceStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Invoice;
+use App\Services\EInvoices\CiiInvoice;
 use App\Services\EInvoices\EInvoiceData;
 use App\Services\EInvoices\PeppolInvoice;
-use App\Services\EInvoices\XRechnung;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
@@ -35,7 +35,7 @@ class InvoiceEInvoiceController extends Controller
         $data = EInvoiceData::from($invoice);
         $name = str($invoice->number)->slug().($peppol ? '-peppol' : '-xrechnung').'.xml';
 
-        return response($peppol ? PeppolInvoice::render($data) : XRechnung::render($data), 200, [
+        return response($peppol ? PeppolInvoice::render($data) : CiiInvoice::xrechnung($data), 200, [
             'Content-Type' => 'application/xml',
             'Content-Disposition' => 'attachment; filename="'.$name.'"',
         ]);

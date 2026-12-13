@@ -36,6 +36,7 @@ class InvoiceScreen extends ConsumerWidget {
         if (error.fieldErrors.containsKey('company')) t.issueNeedsCompany,
         if (error.fieldErrors.containsKey('customer')) t.issueNeedsCustomer,
         if (error.fieldErrors.containsKey('lines')) t.issueNeedsLines,
+        if (error.fieldErrors.containsKey('service_from')) t.issueNeedsServiceDate,
       ];
       showMessage(context, missing.isEmpty ? failureMessage(t, error) : missing.join('\n'));
       return;
@@ -275,6 +276,14 @@ class _Details extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text(t.issuedOn(formatDay(context, issued))),
+          ),
+        if (invoice.serviceFrom case final from?)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(switch (invoice.serviceUntil) {
+              final until? => t.servicePeriod(formatDay(context, from), formatDay(context, until)),
+              null => t.serviceOn(formatDay(context, from)),
+            }),
           ),
         const SizedBox(height: 8),
         ListTile(
