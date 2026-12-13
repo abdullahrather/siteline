@@ -854,4 +854,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String servicePeriod(String from, String until) {
     return 'Leistungszeitraum $from – $until';
   }
+
+  @override
+  String get nothingOpen => 'Wählen Sie links einen Eintrag, um ihn hier zu sehen.';
 }

@@ -54,7 +54,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/', redirect: (_, _) => '/jobs'),
       GoRoute(path: '/sign-in', builder: (_, _) => const SignInScreen()),
       ShellRoute(
-        builder: (_, state, child) => AppShell(location: state.matchedLocation, child: child),
+        builder: (_, state, child) => AppShell(location: state.uri.path, child: child),
         routes: [
           GoRoute(
             path: '/jobs',

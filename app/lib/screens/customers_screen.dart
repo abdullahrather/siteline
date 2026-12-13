@@ -29,7 +29,7 @@ class CustomersScreen extends StatelessWidget {
         label: Text(t.newCustomer),
       ),
       body: Readable(
-        child: CustomerSearch(onTap: (customer) => context.push('/customers/${customer.id}')),
+        child: CustomerSearch(onTap: (customer) => context.go('/customers/${customer.id}')),
       ),
     );
   }
@@ -112,6 +112,7 @@ class _CustomerSearchState extends ConsumerState<CustomerSearch> {
                               t.sitesCount(customer.sitesCount ?? 0),
                             ].join(' · '),
                           ),
+                          selected: OpenItem.idOf(context) == customer.id,
                           onTap: () => widget.onTap(customer),
                         ),
                       if (page.hasMore)

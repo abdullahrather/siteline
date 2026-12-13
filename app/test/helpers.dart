@@ -1143,7 +1143,7 @@ Future<void> pumpApp(
   required FakeServer server,
   required MemoryTokenStore tokens,
   Locale? locale,
-  Size size = const Size(1280, 800),
+  Size size = const Size(1000, 800), // Wide, but one screen at a time; see navigation_test.dart.
   AppDatabase? database,
   PushMessaging? push,
 }) async {
@@ -1197,7 +1197,7 @@ Future<void> pumpSignedIn(
   WidgetTester tester,
   FakeServer server, {
   bool worker = false,
-  Size size = const Size(1280, 800),
+  Size size = const Size(1000, 800), // Wide, but one screen at a time; see navigation_test.dart.
   AppDatabase? database,
   MemoryTokenStore? tokens,
   PushMessaging? push,

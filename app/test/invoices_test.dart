@@ -84,7 +84,7 @@ void main() {
       jobId: 'job-fuse',
       lines: [('Labour', 1.5, 'hour', 68), ('Socket outlet', 4, 'piece', 0)],
     );
-    await pumpSignedIn(tester, server, size: const Size(1280, 1400));
+    await pumpSignedIn(tester, server, size: const Size(1000, 1400));
     await openInvoice(tester, 'invoice-1');
     await tester.tap(find.byTooltip('Edit invoice'));
     await tester.pumpAndSettle();

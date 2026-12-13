@@ -8,6 +8,7 @@ import '../auth/auth_controller.dart';
 import '../data/providers.dart';
 import '../l10n/app_localizations.dart';
 import '../widgets/async_view.dart';
+import '../widgets/save_shortcut.dart';
 import '../widgets/messages.dart';
 import 'document_lines.dart';
 
@@ -132,79 +133,82 @@ class _InvoiceFormState extends ConsumerState<_InvoiceForm> {
     final day = DateFormat.yMd(Localizations.localeOf(context).toString());
     final error = TextStyle(color: Theme.of(context).colorScheme.error);
 
-    return Form(
-      key: _form,
-      child: Readable(
-        maxWidth: 760,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            TextFormField(
-              controller: _title,
-              decoration: InputDecoration(labelText: t.title),
-              validator: serverChecked(
-                _errors,
-                'title',
-                (value) => (value ?? '').trim().isEmpty ? t.titleRequired : null,
+    return SaveShortcut(
+      onSave: _busy ? null : _save,
+      child: Form(
+        key: _form,
+        child: Readable(
+          maxWidth: 760,
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              TextFormField(
+                controller: _title,
+                decoration: InputDecoration(labelText: t.title),
+                validator: serverChecked(
+                  _errors,
+                  'title',
+                  (value) => (value ?? '').trim().isEmpty ? t.titleRequired : null,
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _currency,
-              decoration: InputDecoration(labelText: t.currency),
-              validator: serverChecked(
-                _errors,
-                'currency',
-                (value) => RegExp(r'^[A-Za-z]{3}$').hasMatch((value ?? '').trim())
-                    ? null
-                    : t.currencyInvalid,
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _currency,
+                decoration: InputDecoration(labelText: t.currency),
+                validator: serverChecked(
+                  _errors,
+                  'currency',
+                  (value) => RegExp(r'^[A-Za-z]{3}$').hasMatch((value ?? '').trim())
+                      ? null
+                      : t.currencyInvalid,
+                ),
               ),
-            ),
-            const SizedBox(height: 8),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.event_outlined),
-              title: Text(_serviceFrom == null ? t.noServiceDate : day.format(_serviceFrom!)),
-              subtitle: _errors['service_from'] == null
-                  ? Text(t.serviceDate)
-                  : Text(_errors['service_from']!, style: error),
-              onTap: () async {
-                final picked = await _pickDay(_serviceFrom);
-                if (picked == null) return;
-                setState(() {
-                  _serviceFrom = picked;
-                  // A period still has to end after it starts.
-                  if (_serviceUntil case final until? when !until.isAfter(picked)) {
-                    _serviceUntil = null;
-                  }
-                });
-              },
-            ),
-            if (_serviceFrom != null)
+              const SizedBox(height: 8),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.date_range_outlined),
-                title: Text(_serviceUntil == null ? t.sameDay : day.format(_serviceUntil!)),
-                subtitle: _errors['service_until'] == null
-                    ? Text(t.serviceUntil)
-                    : Text(_errors['service_until']!, style: error),
-                trailing: _serviceUntil == null
-                    ? null
-                    : IconButton(
-                        tooltip: t.sameDay,
-                        icon: const Icon(Icons.close),
-                        onPressed: () => setState(() => _serviceUntil = null),
-                      ),
+                leading: const Icon(Icons.event_outlined),
+                title: Text(_serviceFrom == null ? t.noServiceDate : day.format(_serviceFrom!)),
+                subtitle: _errors['service_from'] == null
+                    ? Text(t.serviceDate)
+                    : Text(_errors['service_from']!, style: error),
                 onTap: () async {
-                  final picked = await _pickDay(_serviceUntil ?? _serviceFrom);
-                  if (picked != null) setState(() => _serviceUntil = picked);
+                  final picked = await _pickDay(_serviceFrom);
+                  if (picked == null) return;
+                  setState(() {
+                    _serviceFrom = picked;
+                    // A period still has to end after it starts.
+                    if (_serviceUntil case final until? when !until.isAfter(picked)) {
+                      _serviceUntil = null;
+                    }
+                  });
                 },
               ),
-            const SizedBox(height: 24),
-            DocumentLinesEditor(lines: _lines, errors: _errors),
-            const SizedBox(height: 24),
-            FilledButton(onPressed: _busy ? null : _save, child: Text(t.save)),
-          ],
+              if (_serviceFrom != null)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.date_range_outlined),
+                  title: Text(_serviceUntil == null ? t.sameDay : day.format(_serviceUntil!)),
+                  subtitle: _errors['service_until'] == null
+                      ? Text(t.serviceUntil)
+                      : Text(_errors['service_until']!, style: error),
+                  trailing: _serviceUntil == null
+                      ? null
+                      : IconButton(
+                          tooltip: t.sameDay,
+                          icon: const Icon(Icons.close),
+                          onPressed: () => setState(() => _serviceUntil = null),
+                        ),
+                  onTap: () async {
+                    final picked = await _pickDay(_serviceUntil ?? _serviceFrom);
+                    if (picked != null) setState(() => _serviceUntil = picked);
+                  },
+                ),
+              const SizedBox(height: 24),
+              DocumentLinesEditor(lines: _lines, errors: _errors),
+              const SizedBox(height: 24),
+              FilledButton(onPressed: _busy ? null : _save, child: Text(t.save)),
+            ],
+          ),
         ),
       ),
     );

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -147,6 +148,46 @@ void main() {
 
     expect(server.lastBody('PUT', '/api/jobs/job-lights')['title'], 'Garden lights');
     expect(find.text('Garden lights'), findsWidgets);
+  });
+
+  appTest('saves a form with Ctrl+S, or Cmd+S on a Mac', (tester) async {
+    await pumpSignedIn(tester, server);
+    await tester.tap(find.text('Outdoor lights'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Edit'));
+    await tester.pumpAndSettle();
+
+    // Straight away, before any field is chosen.
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pumpAndSettle();
+    expect(server.lastBody('PUT', '/api/jobs/job-lights')['title'], 'Outdoor lights');
+
+    await tester.tap(find.byTooltip('Edit'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextFormField, 'Outdoor lights'), 'Garden lights');
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+    await tester.pumpAndSettle();
+    expect(server.lastBody('PUT', '/api/jobs/job-lights')['title'], 'Garden lights');
+    expect(find.byTooltip('Edit'), findsOneWidget); // Back on the job, as after Save.
+  });
+
+  appTest('leaves room for the label above each checklist item', (tester) async {
+    await pumpSignedIn(tester, server);
+    await tester.tap(find.text('Replace fuse board'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Edit'));
+    await tester.pumpAndSettle();
+
+    final heading = tester.getRect(find.text('Checklist'));
+    final first = tester.getRect(find.text('Item 1'));
+    final second = tester.getRect(find.text('Item 2'));
+    final firstField = tester.getRect(find.widgetWithText(TextField, 'Switch off mains'));
+    expect(first.top, greaterThanOrEqualTo(heading.bottom));
+    expect(second.top, greaterThanOrEqualTo(firstField.bottom));
   });
 
   appTest('says when the jobs can not be loaded, and tries again', (tester) async {

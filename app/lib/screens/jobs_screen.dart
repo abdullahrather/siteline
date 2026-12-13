@@ -200,7 +200,8 @@ class JobTile extends StatelessWidget {
           StatusChip(status: job.status, label: statusLabel(t, job.status)),
         ],
       ),
-      onTap: () => context.push('/jobs/${job.id}'),
+      selected: OpenItem.idOf(context) == job.id,
+      onTap: () => context.go('/jobs/${job.id}'),
     );
   }
 }

@@ -8,9 +8,80 @@ import '../l10n/app_localizations.dart';
 import '../live/live.dart';
 import '../local/database.dart';
 import '../push/push.dart';
+import '../screens/customers_screen.dart';
+import '../screens/invoices_screen.dart';
+import '../screens/jobs_screen.dart';
+import '../screens/quotes_screen.dart';
 
 /// Wide screens (desktop, web, tablets) get a side rail; phones a bottom bar.
 const wideLayout = 720.0;
+
+/// Wide enough to show a list beside the item open from it.
+const twoPaneLayout = 1080.0;
+
+/// The id of the item open beside the list, so the list can mark it.
+class OpenItem extends InheritedWidget {
+  const OpenItem({super.key, required this.id, required super.child});
+
+  final String? id;
+
+  static String? idOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<OpenItem>()?.id;
+
+  @override
+  bool updateShouldNotify(OpenItem oldWidget) => id != oldWidget.id;
+}
+
+/// On wide screens, a list with the item open from it (or its form) beside it.
+class _TwoPanes extends StatelessWidget {
+  const _TwoPanes({required this.location, required this.child});
+
+  final String location;
+  final Widget child;
+
+  static const _lists = {
+    'jobs': JobsScreen(),
+    'customers': CustomersScreen(),
+    'quotes': QuotesScreen(),
+    'invoices': InvoicesScreen(),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final segments = Uri.parse(location).pathSegments;
+    final list = segments.isEmpty ? null : _lists[segments.first];
+    if (list == null || MediaQuery.sizeOf(context).width < twoPaneLayout) return child;
+
+    final open = segments.length > 1;
+    return Row(
+      children: [
+        SizedBox(
+          width: 400,
+          child: OpenItem(id: open ? segments[1] : null, child: list),
+        ),
+        const VerticalDivider(width: 1),
+        Expanded(
+          child: Stack(
+            children: [
+              // The router's pages stay in place, hidden, while nothing is open.
+              Offstage(
+                offstage: !open,
+                child: ExcludeFocus(excluding: !open, child: child),
+              ),
+              if (!open)
+                Center(
+                  child: Text(
+                    AppLocalizations.of(context).nothingOpen,
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
 
 /// The frame around the signed-in screens, which keeps them up to date live. Workers only have
 /// their jobs, so no navigation.
@@ -27,7 +98,8 @@ class AppShell extends ConsumerWidget {
     ref.watch(liveProvider); // Live updates while signed in.
     ref.watch(pushProvider); // Push notifications, where the device has them.
     final session = ref.watch(authProvider).value;
-    if (session == null || !session.managesWork) return child;
+    final body = _TwoPanes(location: location, child: child);
+    if (session == null || !session.managesWork) return body;
 
     final t = AppLocalizations.of(context);
     final selected = _paths.indexWhere(location.startsWith).clamp(0, _paths.length - 1);
@@ -42,7 +114,7 @@ class AppShell extends ConsumerWidget {
 
     if (MediaQuery.sizeOf(context).width < wideLayout) {
       return Scaffold(
-        body: child,
+        body: body,
         bottomNavigationBar: NavigationBar(
           selectedIndex: selected,
           onDestinationSelected: go,
@@ -74,7 +146,7 @@ class AppShell extends ConsumerWidget {
             ],
           ),
           const VerticalDivider(width: 1),
-          Expanded(child: child),
+          Expanded(child: body),
         ],
       ),
     );

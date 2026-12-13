@@ -123,7 +123,8 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
                                   formatMoney(context, invoice.gross, invoice.currency),
                                   style: Theme.of(context).textTheme.titleSmall,
                                 ),
-                                onTap: () => context.push('/invoices/${invoice.id}'),
+                                selected: OpenItem.idOf(context) == invoice.id,
+                                onTap: () => context.go('/invoices/${invoice.id}'),
                               ),
                             if (page.hasMore)
                               Padding(
