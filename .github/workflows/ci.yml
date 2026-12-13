@@ -65,7 +65,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: E-invoices pass KoSIT validation (XRechnung, Peppol BIS)
+      - name: E-invoices pass validation (KoSIT for XRechnung and Peppol, Mustang for ZUGFeRD)
         working-directory: .
         run: scripts/validate-einvoices.sh "$RUNNER_TEMP/einvoices"
       - name: Audit Composer packages

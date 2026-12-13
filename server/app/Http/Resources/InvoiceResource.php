@@ -31,6 +31,8 @@ class InvoiceResource extends JsonResource
             'issued_on' => $this->issued_on?->toDateString(),
             'due_on' => $this->due_on?->toDateString(),
             'paid_on' => $this->paid_on?->toDateString(),
+            'service_from' => $this->service_from?->toDateString(),
+            'service_until' => $this->service_until?->toDateString(),
             'seller' => [
                 'name' => (string) $seller['name'],
                 'street' => $seller['street'] ?? null,

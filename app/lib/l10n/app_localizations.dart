@@ -1568,6 +1568,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Peppol needs the Peppol ID of the company and of the customer. Invoices issued after both are added can go by Peppol.'**
   String get eInvoiceNeedsPeppolIds;
+
+  /// No description provided for @serviceDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Service date'**
+  String get serviceDate;
+
+  /// No description provided for @serviceUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Until, for work over several days'**
+  String get serviceUntil;
+
+  /// No description provided for @sameDay.
+  ///
+  /// In en, this message translates to:
+  /// **'On one day'**
+  String get sameDay;
+
+  /// No description provided for @noServiceDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the day of the work'**
+  String get noServiceDate;
+
+  /// No description provided for @servicePeriodInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a day after the service date.'**
+  String get servicePeriodInvalid;
+
+  /// No description provided for @issueNeedsServiceDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the date of the work first.'**
+  String get issueNeedsServiceDate;
+
+  /// No description provided for @serviceOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Service date {date}'**
+  String serviceOn(String date);
+
+  /// No description provided for @servicePeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Service period {from} – {until}'**
+  String servicePeriod(String from, String until);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

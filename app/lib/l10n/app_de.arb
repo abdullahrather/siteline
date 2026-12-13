@@ -281,5 +281,13 @@
   "peppolIdHint": "Etwa 9930:DE123456789 für eine deutsche USt-IdNr.",
   "eInvoiceNeedsCompany": "Bei Ausstellung dieser Rechnung fehlten in den Firmendaten E-Mail, Telefon oder IBAN, daher gibt es keine E-Rechnung dazu.",
   "eInvoiceNeedsCustomer": "Bei Ausstellung dieser Rechnung hatte der Kunde keine E-Mail-Adresse, daher gibt es keine E-Rechnung dazu.",
-  "eInvoiceNeedsPeppolIds": "Peppol braucht die Peppol-ID der Firma und des Kunden. Rechnungen, die danach ausgestellt werden, können per Peppol gehen."
+  "eInvoiceNeedsPeppolIds": "Peppol braucht die Peppol-ID der Firma und des Kunden. Rechnungen, die danach ausgestellt werden, können per Peppol gehen.",
+  "serviceDate": "Leistungsdatum",
+  "serviceUntil": "Bis, bei Arbeit über mehrere Tage",
+  "sameDay": "An einem Tag",
+  "noServiceDate": "Tag der Arbeit wählen",
+  "servicePeriodInvalid": "Wählen Sie einen Tag nach dem Leistungsdatum.",
+  "issueNeedsServiceDate": "Tragen Sie zuerst das Datum der Arbeit ein.",
+  "serviceOn": "Leistungsdatum {date}",
+  "servicePeriod": "Leistungszeitraum {from} – {until}"
 }

@@ -3,19 +3,37 @@
 namespace App\Services\EInvoices;
 
 use horstoeko\zugferd\ZugferdDocumentBuilder;
+use horstoeko\zugferd\ZugferdDocumentPdfBuilder;
 use horstoeko\zugferd\ZugferdProfiles;
 use horstoeko\zugferd\ZugferdSettings;
 
-/** XRechnung 3.0 in the UN/CEFACT CII syntax: the German e-invoice. */
-final class XRechnung
+/** An invoice in the UN/CEFACT CII syntax: as XRechnung, or as ZUGFeRD inside the PDF. */
+final class CiiInvoice
 {
-    public static function render(EInvoiceData $invoice): string
+    /** XRechnung 3.0: the German e-invoice. */
+    public static function xrechnung(EInvoiceData $invoice): string
+    {
+        return self::build($invoice, ZugferdProfiles::PROFILE_XRECHNUNG_3)->getContent();
+    }
+
+    /**
+     * ZUGFeRD (Factur-X) EN 16931: [$pdf] as PDF/A-3 with the invoice's XML inside, so people
+     * read the PDF and software reads the XML.
+     */
+    public static function zugferdPdf(EInvoiceData $invoice, string $pdf): string
+    {
+        return ZugferdDocumentPdfBuilder::fromPdfString(self::build($invoice, ZugferdProfiles::PROFILE_EN16931), $pdf)
+            ->generateDocument()
+            ->downloadString();
+    }
+
+    private static function build(EInvoiceData $invoice, int $profile): ZugferdDocumentBuilder
     {
         ZugferdSettings::setQuantityDecimals(3);
         $seller = $invoice->seller;
         $buyer = $invoice->buyer;
 
-        $document = ZugferdDocumentBuilder::createNew(ZugferdProfiles::PROFILE_XRECHNUNG_3)
+        $document = ZugferdDocumentBuilder::createNew($profile)
             ->setDocumentInformation($invoice->number, '380', $invoice->issuedOn, $invoice->currency)
             ->setDocumentBuyerReference($invoice->buyerReference)
             ->setDocumentSeller((string) $seller['name'])
@@ -27,6 +45,12 @@ final class XRechnung
             ->setDocumentBuyerCommunication('EM', $buyer['email'])
             ->addDocumentPaymentMeanToCreditTransfer((string) $seller['iban'], $seller['name'], null, $seller['bic'], $invoice->number)
             ->addDocumentPaymentTerm(null, $invoice->dueOn);
+        // When the work was done: a day (BT-72) or a period (BG-14).
+        if ($invoice->serviceUntil !== null) {
+            $document->setDocumentBillingPeriod($invoice->serviceFrom, $invoice->serviceUntil, null);
+        } elseif ($invoice->serviceFrom !== null) {
+            $document->setDocumentSupplyChainEvent($invoice->serviceFrom);
+        }
         if ($seller['vat_id'] !== null) {
             $document->addDocumentSellerVATRegistrationNumber($seller['vat_id']);
         }
@@ -56,6 +80,6 @@ final class XRechnung
             taxTotalAmount: (float) $invoice->vat,
         );
 
-        return $document->getContent();
+        return $document;
     }
 }

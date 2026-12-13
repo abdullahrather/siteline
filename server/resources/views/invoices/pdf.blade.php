@@ -28,6 +28,11 @@
                     <tr><td>{{ __('invoices.issued_on') }}</td><td>{{ $date($invoice->issued_on) }}</td></tr>
                     <tr><td>{{ __('invoices.due_on') }}</td><td>{{ $date($invoice->due_on) }}</td></tr>
                 @endif
+                @if ($invoice->service_until)
+                    <tr><td>{{ __('invoices.service_period') }}</td><td>{{ $date($invoice->service_from) }} – {{ $date($invoice->service_until) }}</td></tr>
+                @elseif ($invoice->service_from)
+                    <tr><td>{{ __('invoices.service_date') }}</td><td>{{ $date($invoice->service_from) }}</td></tr>
+                @endif
                 @if ($invoice->paid_on)
                     <tr><td>{{ __('invoices.paid_on') }}</td><td>{{ $date($invoice->paid_on) }}</td></tr>
                 @endif

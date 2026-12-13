@@ -43,9 +43,19 @@ final class PeppolInvoice
         $this->basic($root, 'InvoiceTypeCode', '380');
         $this->basic($root, 'DocumentCurrencyCode', $invoice->currency);
         $this->basic($root, 'BuyerReference', $invoice->buyerReference);
+        // When the work was done: a period (BG-14) here, or a day (BT-72) under Delivery.
+        if ($invoice->serviceFrom !== null && $invoice->serviceUntil !== null) {
+            $period = $this->aggregate($root, 'InvoicePeriod');
+            $this->basic($period, 'StartDate', $invoice->serviceFrom->toDateString());
+            $this->basic($period, 'EndDate', $invoice->serviceUntil->toDateString());
+        }
 
         $this->party($this->aggregate($root, 'AccountingSupplierParty'), $invoice->seller, seller: true);
         $this->party($this->aggregate($root, 'AccountingCustomerParty'), $invoice->buyer, seller: false);
+
+        if ($invoice->serviceFrom !== null && $invoice->serviceUntil === null) {
+            $this->basic($this->aggregate($root, 'Delivery'), 'ActualDeliveryDate', $invoice->serviceFrom->toDateString());
+        }
 
         $means = $this->aggregate($root, 'PaymentMeans');
         $this->basic($means, 'PaymentMeansCode', '58'); // SEPA credit transfer

@@ -820,4 +820,32 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get eInvoiceNeedsPeppolIds =>
       'Peppol needs the Peppol ID of the company and of the customer. Invoices issued after both are added can go by Peppol.';
+
+  @override
+  String get serviceDate => 'Service date';
+
+  @override
+  String get serviceUntil => 'Until, for work over several days';
+
+  @override
+  String get sameDay => 'On one day';
+
+  @override
+  String get noServiceDate => 'Choose the day of the work';
+
+  @override
+  String get servicePeriodInvalid => 'Pick a day after the service date.';
+
+  @override
+  String get issueNeedsServiceDate => 'Add the date of the work first.';
+
+  @override
+  String serviceOn(String date) {
+    return 'Service date $date';
+  }
+
+  @override
+  String servicePeriod(String from, String until) {
+    return 'Service period $from – $until';
+  }
 }

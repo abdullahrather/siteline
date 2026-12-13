@@ -15,6 +15,8 @@ class InvoiceRequest {
   InvoiceRequest({
     required this.title,
     required this.currency,
+    this.serviceFrom,
+    this.serviceUntil,
     this.lines = const [],
   });
 
@@ -23,12 +25,19 @@ class InvoiceRequest {
   /// ISO 4217, such as EUR or GBP.
   String currency;
 
+  /// When the work was done: a day, or a period with an end date.
+  DateTime? serviceFrom;
+
+  DateTime? serviceUntil;
+
   List<InvoiceRequestLinesInner> lines;
 
   @override
   bool operator ==(Object other) => identical(this, other) || other is InvoiceRequest &&
     other.title == title &&
     other.currency == currency &&
+    other.serviceFrom == serviceFrom &&
+    other.serviceUntil == serviceUntil &&
     _deepEquality.equals(other.lines, lines);
 
   @override
@@ -36,15 +45,27 @@ class InvoiceRequest {
     // ignore: unnecessary_parenthesis
     (title.hashCode) +
     (currency.hashCode) +
+    (serviceFrom == null ? 0 : serviceFrom!.hashCode) +
+    (serviceUntil == null ? 0 : serviceUntil!.hashCode) +
     (lines.hashCode);
 
   @override
-  String toString() => 'InvoiceRequest[title=$title, currency=$currency, lines=$lines]';
+  String toString() => 'InvoiceRequest[title=$title, currency=$currency, serviceFrom=$serviceFrom, serviceUntil=$serviceUntil, lines=$lines]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'title'] = this.title;
       json[r'currency'] = this.currency;
+    if (this.serviceFrom != null) {
+      json[r'service_from'] = _dateFormatter.format(this.serviceFrom!);
+    } else {
+      json[r'service_from'] = null;
+    }
+    if (this.serviceUntil != null) {
+      json[r'service_until'] = _dateFormatter.format(this.serviceUntil!);
+    } else {
+      json[r'service_until'] = null;
+    }
       json[r'lines'] = this.lines;
     return json;
   }
@@ -72,6 +93,8 @@ class InvoiceRequest {
       return InvoiceRequest(
         title: mapValueOfType<String>(json, r'title')!,
         currency: mapValueOfType<String>(json, r'currency')!,
+        serviceFrom: mapDateTime(json, r'service_from', r''),
+        serviceUntil: mapDateTime(json, r'service_until', r''),
         lines: InvoiceRequestLinesInner.listFromJson(json[r'lines']),
       );
     }

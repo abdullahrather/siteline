@@ -826,4 +826,32 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get eInvoiceNeedsPeppolIds =>
       'Peppol braucht die Peppol-ID der Firma und des Kunden. Rechnungen, die danach ausgestellt werden, können per Peppol gehen.';
+
+  @override
+  String get serviceDate => 'Leistungsdatum';
+
+  @override
+  String get serviceUntil => 'Bis, bei Arbeit über mehrere Tage';
+
+  @override
+  String get sameDay => 'An einem Tag';
+
+  @override
+  String get noServiceDate => 'Tag der Arbeit wählen';
+
+  @override
+  String get servicePeriodInvalid => 'Wählen Sie einen Tag nach dem Leistungsdatum.';
+
+  @override
+  String get issueNeedsServiceDate => 'Tragen Sie zuerst das Datum der Arbeit ein.';
+
+  @override
+  String serviceOn(String date) {
+    return 'Leistungsdatum $date';
+  }
+
+  @override
+  String servicePeriod(String from, String until) {
+    return 'Leistungszeitraum $from – $until';
+  }
 }

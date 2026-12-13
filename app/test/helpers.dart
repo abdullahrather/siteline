@@ -201,6 +201,8 @@ class FakeServer {
       'issued_on': status == 'draft' ? null : '2026-12-10',
       'due_on': status == 'draft' ? null : '2026-12-24',
       'paid_on': status == 'paid' ? '2026-12-12' : null,
+      'service_from': '2026-12-09',
+      'service_until': null,
       'seller': {
         for (final field in ['street', 'postal_code', 'city', 'country', 'vat_id', 'tax_number'])
           field: companyDetails[field],
@@ -662,6 +664,8 @@ class FakeServer {
     if (invoice['status'] != 'draft') return _json({'message': 'Issued.'}, 409);
     invoice['title'] = body['title'];
     invoice['currency'] = body['currency'];
+    invoice['service_from'] = body['service_from'];
+    invoice['service_until'] = body['service_until'];
     _setLines(invoice, (body['lines'] as List).cast<Map<String, dynamic>>());
     return _json({'data': invoice});
   }
@@ -736,6 +740,8 @@ class FakeServer {
         'company': ['The company needs its address and a VAT ID or tax number.'],
       if ((invoice['buyer']! as Map)['street'] == null)
         'customer': ['The customer needs a billing address.'],
+      if (invoice['service_from'] == null)
+        'service_from': ['The invoice needs the date of the work.'],
     };
     if (missing.isNotEmpty) return _json({'message': 'Invalid.', 'errors': missing}, 422);
     final issued = invoices.where((each) => each['number'] != null).length;

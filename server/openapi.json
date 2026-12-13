@@ -1404,9 +1404,16 @@
                     "200": {
                         "description": "",
                         "content": {
-                            "application/json": {
+                            "application/pdf": {
                                 "schema": {
-                                    "type": "object"
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Content-Disposition": {
+                                "schema": {
+                                    "type": "string"
                                 }
                             }
                         }
@@ -4327,6 +4334,21 @@
                         "description": "ISO 4217, such as EUR or GBP.",
                         "pattern": "^[A-Z]{3}$"
                     },
+                    "service_from": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date",
+                        "description": "When the work was done: a day, or a period with an end date."
+                    },
+                    "service_until": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date"
+                    },
                     "lines": {
                         "type": "array",
                         "items": {
@@ -4440,6 +4462,18 @@
                         ]
                     },
                     "paid_on": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "service_from": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "service_until": {
                         "type": [
                             "string",
                             "null"
@@ -4629,6 +4663,8 @@
                     "issued_on",
                     "due_on",
                     "paid_on",
+                    "service_from",
+                    "service_until",
                     "seller",
                     "buyer",
                     "lines",

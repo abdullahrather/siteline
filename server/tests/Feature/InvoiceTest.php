@@ -15,7 +15,7 @@ function issuedInvoice(User $office): Invoice
 {
     $job = invoiceJob($office);
     $id = test()->postJson("/api/jobs/{$job->id}/invoice")->json('data.id');
-    test()->putJson("/api/invoices/{$id}", ['title' => 'Kitchen', 'currency' => 'EUR', 'lines' => invoiceLines()])->assertOk();
+    test()->putJson("/api/invoices/{$id}", ['title' => 'Kitchen', 'currency' => 'EUR', 'service_from' => '2026-12-14', 'lines' => invoiceLines()])->assertOk();
     test()->postJson("/api/invoices/{$id}/issue")->assertOk();
 
     return Invoice::findOrFail($id);
@@ -36,6 +36,9 @@ it('starts a draft from the job\'s time and materials, once', function () {
         ->assertJsonPath('data.customer.name', 'Hoffmann Bakery')
         ->assertJsonPath('data.job.id', $job->id)
         ->assertJsonPath('data.buyer.street', 'Lindenstraße 12')
+        // The day of the finished time entry, in Berlin.
+        ->assertJsonPath('data.service_from', '2026-12-14')
+        ->assertJsonPath('data.service_until', null)
         ->assertJsonCount(3, 'data.lines')
         // The running timer doesn't count: 1 h 50 min is 1.83 hours.
         ->assertJsonPath('data.lines.0.description', 'Labour: Replace kitchen sockets')
@@ -79,11 +82,33 @@ it('answers not found for another company\'s invoice', function () {
     $this->putJson("/api/invoices/{$theirs->id}", ['title' => 'Mine', 'currency' => 'EUR', 'lines' => invoiceLines()])->assertNotFound();
 });
 
+it('dates the work from its time entries in the company\'s time zone, or else from the plan', function () {
+    $office = member(Role::Office);
+    $job = invoiceJob($office);
+    // Ends after midnight in Berlin, so the work ran into the 16th.
+    $job->timeEntries()->forceCreate(['user_id' => $office->id, 'started_at' => '2026-12-15 21:00:00', 'ended_at' => '2026-12-15 23:30:00']);
+    expect(Invoice::startFor($job->fresh()))
+        ->service_from->toDateString()->toBe('2026-12-14')
+        ->service_until->toDateString()->toBe('2026-12-16');
+
+    $planned = invoiceJob($office);
+    $planned->timeEntries()->delete();
+    $planned->update(['starts_at' => '2026-12-17 07:00:00', 'ends_at' => '2026-12-17 09:00:00']);
+    expect(Invoice::startFor($planned->fresh()))
+        ->service_from->toDateString()->toBe('2026-12-17')
+        ->service_until->toBeNull();
+
+    $unplanned = invoiceJob($office);
+    $unplanned->timeEntries()->delete();
+    $unplanned->update(['starts_at' => null, 'ends_at' => null]);
+    expect(Invoice::startFor($unplanned->fresh())->service_from)->toBeNull();
+});
+
 it('changes a draft and adds up per VAT rate, to the cent', function () {
     $office = member(Role::Office);
     $invoice = Invoice::startFor(invoiceJob($office));
 
-    $this->putJson("/api/invoices/{$invoice->id}", ['title' => 'Kitchen sockets', 'currency' => 'GBP', 'lines' => [
+    $this->putJson("/api/invoices/{$invoice->id}", ['title' => 'Kitchen sockets', 'currency' => 'GBP', 'service_from' => '2026-12-10', 'service_until' => '2026-12-12', 'lines' => [
         ['description' => 'Labour', 'quantity' => 1.83, 'unit' => 'hour', 'unit_price' => 68, 'vat_rate' => 19],
         ['description' => 'Book', 'quantity' => 3, 'unit' => 'piece', 'unit_price' => 0.33, 'vat_rate' => 7],
         ['description' => 'Discount', 'quantity' => 1, 'unit' => 'piece', 'unit_price' => -4.44, 'vat_rate' => 19],
@@ -91,6 +116,8 @@ it('changes a draft and adds up per VAT rate, to the cent', function () {
         ->assertOk()
         ->assertJsonPath('data.title', 'Kitchen sockets')
         ->assertJsonPath('data.currency', 'GBP')
+        ->assertJsonPath('data.service_from', '2026-12-10')
+        ->assertJsonPath('data.service_until', '2026-12-12')
         ->assertJsonCount(3, 'data.lines')
         ->assertJsonPath('data.net', 120.99)
         ->assertJsonPath('data.vat_rates', [
@@ -113,6 +140,13 @@ it('checks the draft', function () {
     ]])
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['lines.0.description', 'lines.0.quantity', 'lines.0.unit', 'lines.0.unit_price', 'lines.0.vat_rate']);
+    // A period ends after it starts, and has a start.
+    $this->putJson("/api/invoices/{$invoice->id}", ['title' => 'Kitchen', 'currency' => 'EUR', 'lines' => invoiceLines(), 'service_from' => '2026-12-14', 'service_until' => '2026-12-14'])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['service_until']);
+    $this->putJson("/api/invoices/{$invoice->id}", ['title' => 'Kitchen', 'currency' => 'EUR', 'lines' => invoiceLines(), 'service_until' => '2026-12-14'])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['service_from']);
 });
 
 it('says what is missing before an invoice can be issued', function () {
@@ -122,10 +156,11 @@ it('says what is missing before an invoice can be issued', function () {
     $job->customer->update(['street' => null, 'postal_code' => null, 'city' => null, 'country' => null]);
     $invoice = Invoice::startFor($job);
     $invoice->lines()->delete();
+    $invoice->update(['service_from' => null]);
 
     $this->postJson("/api/invoices/{$invoice->id}/issue")
         ->assertUnprocessable()
-        ->assertJsonValidationErrors(['company', 'customer', 'lines']);
+        ->assertJsonValidationErrors(['company', 'customer', 'lines', 'service_from']);
     expect($invoice->fresh()->status)->toBe(InvoiceStatus::Draft);
 });
 
@@ -281,7 +316,7 @@ it('makes the PDF, marking drafts as such', function () {
         ->assertOk()
         ->assertDownload('rechnung-2026-0001.pdf')
         ->getContent());
-    expect($text)->toContain('Rechnung 2026-0001', 'Hoffmann Bakery', 'Lindenstraße 12', '14.12.2026', '28.12.2026')
+    expect($text)->toContain('Rechnung 2026-0001', 'Hoffmann Bakery', 'Lindenstraße 12', '14.12.2026', '28.12.2026', 'Leistungsdatum')
         ->toContain('1,83 Std.', '124,44', '167,24', 'USt. 19 %', '31,78', '199,02', 'DE89370400440532013000')
         ->not->toContain('Entwurf');
 

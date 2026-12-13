@@ -61,7 +61,12 @@ class InvoiceController extends Controller
 
         DB::transaction(function () use ($request, $invoice) {
             $this->ensureStillDraft($invoice);
-            $invoice->update(['title' => $request->string('title')->trim()->toString(), 'currency' => $request->string('currency')->toString()]);
+            $invoice->update([
+                'title' => $request->string('title')->trim()->toString(),
+                'currency' => $request->string('currency')->toString(),
+                'service_from' => $request->input('service_from'),
+                'service_until' => $request->input('service_until'),
+            ]);
             $invoice->lines()->delete();
             foreach ($request->lines() as $position => $line) {
                 $invoice->lines()->create([...$line, 'position' => $position]);
