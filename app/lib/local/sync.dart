@@ -73,6 +73,11 @@ class SyncController extends Notifier<SyncState> {
   Future<void> changeStatus(Job job, JobStatus status) =>
       _change(job, ChangeKind.status, {'status': status.toJson()});
 
+  /// Writes what was done on the job; empty text clears it.
+  Future<void> writeWorkNotes(Job job, String notes) => _change(job, ChangeKind.workNotes, {
+    'work_notes': notes.trim().isEmpty ? null : notes.trim(),
+  });
+
   /// Ticks a checklist item off or back on.
   Future<void> check(Job job, ChecklistItem item, bool done) =>
       _change(job, ChangeKind.check, {'item_id': item.id, 'done': done});
@@ -251,6 +256,12 @@ class SyncController extends Notifier<SyncState> {
         final id = payload['id']! as String;
         await Api.send(() => _api.materials.materialsDestroy(id));
         return null;
+      case ChangeKind.workNotes:
+        final request = sl.JobWorkNotesRequest(
+          workNotes: payload['work_notes'] as String?,
+          changedAt: change.changedAt,
+        );
+        return (await Api.call(() => _api.jobWorkNotes.jobWorkNotes(change.jobId, request))).data;
       case ChangeKind.signature:
         final signature = Signature.fromJson(payload)!;
         final file = http.MultipartFile.fromBytes(

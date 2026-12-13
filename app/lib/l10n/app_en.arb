@@ -424,5 +424,9 @@
       }
     }
   },
-  "nothingOpen": "Pick one from the list to see it here."
+  "nothingOpen": "Pick one from the list to see it here.",
+  "workDone": "Work done",
+  "noWorkNotes": "Nothing written yet.",
+  "writeWorkNotes": "Write what was done",
+  "workNotesHint": "What was done, what's still open, and anything the customer should know."
 }

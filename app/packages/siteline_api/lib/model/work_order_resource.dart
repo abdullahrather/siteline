@@ -16,6 +16,7 @@ class WorkOrderResource {
     required this.id,
     required this.title,
     required this.description,
+    required this.workNotes,
     required this.status,
     required this.startsAt,
     required this.endsAt,
@@ -34,6 +35,9 @@ class WorkOrderResource {
   String title;
 
   String? description;
+
+  /// What the team did, written on site.
+  String? workNotes;
 
   JobStatus status;
 
@@ -63,6 +67,7 @@ class WorkOrderResource {
     other.id == id &&
     other.title == title &&
     other.description == description &&
+    other.workNotes == workNotes &&
     other.status == status &&
     other.startsAt == startsAt &&
     other.endsAt == endsAt &&
@@ -81,6 +86,7 @@ class WorkOrderResource {
     (id.hashCode) +
     (title.hashCode) +
     (description == null ? 0 : description!.hashCode) +
+    (workNotes == null ? 0 : workNotes!.hashCode) +
     (status.hashCode) +
     (startsAt == null ? 0 : startsAt!.hashCode) +
     (endsAt == null ? 0 : endsAt!.hashCode) +
@@ -94,7 +100,7 @@ class WorkOrderResource {
     (signature == null ? 0 : signature!.hashCode);
 
   @override
-  String toString() => 'WorkOrderResource[id=$id, title=$title, description=$description, status=$status, startsAt=$startsAt, endsAt=$endsAt, customer=$customer, site=$site, assignees=$assignees, checklist=$checklist, timeEntries=$timeEntries, materials=$materials, photos=$photos, signature=$signature]';
+  String toString() => 'WorkOrderResource[id=$id, title=$title, description=$description, workNotes=$workNotes, status=$status, startsAt=$startsAt, endsAt=$endsAt, customer=$customer, site=$site, assignees=$assignees, checklist=$checklist, timeEntries=$timeEntries, materials=$materials, photos=$photos, signature=$signature]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -104,6 +110,11 @@ class WorkOrderResource {
       json[r'description'] = this.description;
     } else {
       json[r'description'] = null;
+    }
+    if (this.workNotes != null) {
+      json[r'work_notes'] = this.workNotes;
+    } else {
+      json[r'work_notes'] = null;
     }
       json[r'status'] = this.status;
     if (this.startsAt != null) {
@@ -147,6 +158,7 @@ class WorkOrderResource {
         assert(json.containsKey(r'title'), 'Required key "WorkOrderResource[title]" is missing from JSON.');
         assert(json[r'title'] != null, 'Required key "WorkOrderResource[title]" has a null value in JSON.');
         assert(json.containsKey(r'description'), 'Required key "WorkOrderResource[description]" is missing from JSON.');
+        assert(json.containsKey(r'work_notes'), 'Required key "WorkOrderResource[work_notes]" is missing from JSON.');
         assert(json.containsKey(r'status'), 'Required key "WorkOrderResource[status]" is missing from JSON.');
         assert(json[r'status'] != null, 'Required key "WorkOrderResource[status]" has a null value in JSON.');
         assert(json.containsKey(r'starts_at'), 'Required key "WorkOrderResource[starts_at]" is missing from JSON.');
@@ -173,6 +185,7 @@ class WorkOrderResource {
         id: mapValueOfType<String>(json, r'id')!,
         title: mapValueOfType<String>(json, r'title')!,
         description: mapValueOfType<String>(json, r'description'),
+        workNotes: mapValueOfType<String>(json, r'work_notes'),
         status: JobStatus.fromJson(json[r'status'])!,
         startsAt: mapDateTime(json, r'starts_at', r''),
         endsAt: mapDateTime(json, r'ends_at', r''),
@@ -234,6 +247,7 @@ class WorkOrderResource {
     'id',
     'title',
     'description',
+    'work_notes',
     'status',
     'starts_at',
     'ends_at',

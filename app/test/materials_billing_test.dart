@@ -164,6 +164,17 @@ void main() {
     expect(find.byTooltip('Delete material'), findsNothing);
   });
 
+  appTest('puts the cursor in the description when the dialog opens', (tester) async {
+    await pumpSignedIn(tester, server, worker: true, database: database);
+    await openJob(tester, 'Replace fuse board');
+    await tapVisible(tester, find.text('Add material'));
+
+    final field = tester.widget<EditableText>(
+      find.descendant(of: find.byType(AlertDialog), matching: find.byType(EditableText)).first,
+    );
+    expect(field.focusNode.hasFocus, isTrue);
+  });
+
   appTest('writes quantities and units in German', (tester) async {
     server.jobs.first['materials'] = [
       {...material('one', 3, 'Leo Brandt'), 'quantity': 12.5, 'unit': 'metre'},

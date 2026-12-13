@@ -290,5 +290,9 @@
   "issueNeedsServiceDate": "Tragen Sie zuerst das Datum der Arbeit ein.",
   "serviceOn": "Leistungsdatum {date}",
   "servicePeriod": "Leistungszeitraum {from} – {until}",
-  "nothingOpen": "Wählen Sie links einen Eintrag, um ihn hier zu sehen."
+  "nothingOpen": "Wählen Sie links einen Eintrag, um ihn hier zu sehen.",
+  "workDone": "Ausgeführte Arbeiten",
+  "noWorkNotes": "Noch nichts eingetragen.",
+  "writeWorkNotes": "Arbeiten eintragen",
+  "workNotesHint": "Was erledigt wurde, was noch offen ist und was der Kunde wissen sollte."
 }

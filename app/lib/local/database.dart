@@ -74,6 +74,9 @@ enum ChangeKind {
 
   /// Deletes material: `{"id": "…"}`.
   deleteMaterial,
+
+  /// Writes what was done on the job: `{"work_notes": "…"}`, or null to clear it.
+  workNotes,
 }
 
 /// Changes made on the device, waiting to be sent, oldest first.
@@ -308,6 +311,8 @@ class AppDatabase extends _$AppDatabase {
             for (final material in job.materials)
               if (material.id != payload['id']) material,
           ];
+        case ChangeKind.workNotes:
+          job.workNotes = payload['work_notes'] as String?;
       }
     }
     await into(localJobs).insertOnConflictUpdate(_row(job));

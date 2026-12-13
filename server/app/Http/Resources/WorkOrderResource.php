@@ -21,6 +21,8 @@ class WorkOrderResource extends JsonResource
             'id' => $this->id,
             'title' => $this->title,
             'description' => $this->description,
+            // What the team did, written on site.
+            'work_notes' => $this->work_notes,
             'status' => $this->status,
             'starts_at' => $this->starts_at,
             'ends_at' => $this->ends_at,

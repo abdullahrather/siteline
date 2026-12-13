@@ -311,6 +311,7 @@ class FakeServer {
       'id': id,
       'title': title,
       'description': null,
+      'work_notes': null,
       'status': 'planned',
       'starts_at': start.toUtc().toIso8601String(),
       'ends_at': start.add(const Duration(hours: 2)).toUtc().toIso8601String(),
@@ -370,6 +371,7 @@ class FakeServer {
       ('PUT', ['jobs', final id]) => _saveJob(body, id: id),
       ('DELETE', ['jobs', final id]) => _delete(jobs, id),
       ('POST', ['jobs', final id, 'status']) => _status(id, body, user),
+      ('PUT', ['jobs', final id, 'work-notes']) => _workNotes(id, body, user),
       ('POST', ['checklist-items', final id, 'check']) => _check(id, body, user),
       ('PUT', ['time-entries', final id]) => _saveTime(id, body, user),
       ('DELETE', ['time-entries', final id]) => _deleteTime(id),
@@ -554,6 +556,13 @@ class FakeServer {
     return _json({'applied': acceptStatusChanges, 'data': job});
   }
 
+  http.Response _workNotes(String id, Map<String, dynamic> body, Map<String, Object?> user) {
+    final job = jobs.where((each) => each['id'] == id).firstOrNull;
+    if (job == null || !_visibleTo(job, user)) return _json({'message': 'Not found.'}, 404);
+    job['work_notes'] = body['work_notes'];
+    return _json({'applied': true, 'data': job});
+  }
+
   http.Response _check(String id, Map<String, dynamic> body, Map<String, Object?> user) {
     final job = jobs
         .where((each) => (each['checklist']! as List).any((item) => (item as Map)['id'] == id))
@@ -710,6 +719,7 @@ class FakeServer {
           'id': jobId,
           'title': quote['title'],
           'description': null,
+          'work_notes': null,
           'status': 'planned',
           'starts_at': null,
           'ends_at': null,
@@ -947,6 +957,7 @@ class FakeServer {
       'id': id,
       'title': body['title'],
       'description': body['description'],
+      'work_notes': before?['work_notes'],
       'status': body['status'],
       'starts_at': body['starts_at'],
       'ends_at': body['ends_at'],

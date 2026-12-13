@@ -63,6 +63,11 @@
     <p>{!! nl2br(e($job->description)) !!}</p>
 @endif
 
+@if ($job->work_notes)
+    <h2>{{ __('report.work_done') }}</h2>
+    <p>{!! nl2br(e($job->work_notes)) !!}</p>
+@endif
+
 @if ($job->checklistItems->isNotEmpty())
     <h2>{{ __('report.checklist') }}</h2>
     <table>

@@ -1965,6 +1965,89 @@
                 }
             }
         },
+        "/jobs/{job}/work-notes": {
+            "put": {
+                "operationId": "jobWorkNotes",
+                "tags": [
+                    "JobWorkNotes"
+                ],
+                "parameters": [
+                    {
+                        "name": "job",
+                        "in": "path",
+                        "required": true,
+                        "description": "The job ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "work_notes": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 10000
+                                    },
+                                    "changed_at": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                    }
+                                },
+                                "required": [
+                                    "work_notes",
+                                    "changed_at"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "applied": {
+                                            "type": "boolean"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/WorkOrderResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "applied",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/live": {
             "get": {
                 "operationId": "live",
@@ -5247,6 +5330,13 @@
                             "null"
                         ]
                     },
+                    "work_notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "What the team did, written on site."
+                    },
                     "status": {
                         "$ref": "#/components/schemas/JobStatus"
                     },
@@ -5467,6 +5557,7 @@
                     "id",
                     "title",
                     "description",
+                    "work_notes",
                     "status",
                     "starts_at",
                     "ends_at",
