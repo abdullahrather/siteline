@@ -428,5 +428,14 @@
   "workDone": "Work done",
   "noWorkNotes": "Nothing written yet.",
   "writeWorkNotes": "Write what was done",
-  "workNotesHint": "What was done, what's still open, and anything the customer should know."
+  "workNotesHint": "What was done, what's still open, and anything the customer should know.",
+  "dictate": "Dictate",
+  "listening": "Listening…",
+  "dictationHint": "Say what you did, what you used, and what's still open.",
+  "stopDictating": "Done",
+  "writingUp": "Writing it up…",
+  "nothingHeard": "Nothing could be heard. Try again closer to the microphone.",
+  "dictationUnavailable": "Dictation isn't available right now. Try again later, or type the notes.",
+  "microphoneNeeded": "Siteline needs the microphone to dictate. Allow it in your settings.",
+  "addToJob": "Add to job"
 }

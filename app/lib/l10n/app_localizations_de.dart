@@ -870,4 +870,35 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get workNotesHint =>
       'Was erledigt wurde, was noch offen ist und was der Kunde wissen sollte.';
+
+  @override
+  String get dictate => 'Diktieren';
+
+  @override
+  String get listening => 'Ich höre zu …';
+
+  @override
+  String get dictationHint =>
+      'Sagen Sie, was Sie gemacht und verbraucht haben und was noch offen ist.';
+
+  @override
+  String get stopDictating => 'Fertig';
+
+  @override
+  String get writingUp => 'Wird aufgeschrieben …';
+
+  @override
+  String get nothingHeard =>
+      'Es war nichts zu hören. Versuchen Sie es näher am Mikrofon noch einmal.';
+
+  @override
+  String get dictationUnavailable =>
+      'Diktieren geht gerade nicht. Versuchen Sie es später oder tippen Sie die Notizen.';
+
+  @override
+  String get microphoneNeeded =>
+      'Siteline braucht zum Diktieren das Mikrofon. Erlauben Sie es in den Einstellungen.';
+
+  @override
+  String get addToJob => 'Zum Auftrag hinzufügen';
 }

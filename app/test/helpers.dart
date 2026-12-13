@@ -18,6 +18,7 @@ import 'package:siteline/live/live.dart';
 import 'package:siteline/push/push.dart';
 import 'package:siteline/local/database.dart';
 import 'package:siteline/main.dart';
+import 'package:siteline/screens/job_dictation.dart';
 import 'package:siteline/screens/map_screen.dart';
 import 'package:siteline_api/api.dart' as sl;
 import 'package:stream_channel/stream_channel.dart';
@@ -94,6 +95,12 @@ class FakeServer {
   }
 
   final requests = <http.Request>[];
+
+  /// What POST /api/jobs/{id}/dictation answers as its `data`; null when dictation is off.
+  Map<String, Object?>? dictation;
+
+  /// The device's microphone (kept here with the other stand-ins for the outside world).
+  final recorder = FakeRecorder();
   int? forceStatus;
   bool offline = false;
   int customersPerPage = 50;
@@ -361,7 +368,7 @@ class FakeServer {
 
     return switch ((request.method, segments)) {
       ('GET', ['me']) => _json({
-        'user': {...user, 'company': _company},
+        'user': {...user, 'company': _company, 'can_dictate': dictation != null},
       }),
       ('POST', ['logout']) => http.Response('', 204),
       ('GET', ['team']) => _json({'data': team}),
@@ -372,6 +379,7 @@ class FakeServer {
       ('DELETE', ['jobs', final id]) => _delete(jobs, id),
       ('POST', ['jobs', final id, 'status']) => _status(id, body, user),
       ('PUT', ['jobs', final id, 'work-notes']) => _workNotes(id, body, user),
+      ('POST', ['jobs', final id, 'dictation']) => _dictation(id, body, user),
       ('POST', ['checklist-items', final id, 'check']) => _check(id, body, user),
       ('PUT', ['time-entries', final id]) => _saveTime(id, body, user),
       ('DELETE', ['time-entries', final id]) => _deleteTime(id),
@@ -464,7 +472,7 @@ class FakeServer {
     }
     return _json({
       'token': token,
-      'user': {..._tokens[token]!, 'company': _company},
+      'user': {..._tokens[token]!, 'company': _company, 'can_dictate': dictation != null},
     });
   }
 
@@ -561,6 +569,16 @@ class FakeServer {
     if (job == null || !_visibleTo(job, user)) return _json({'message': 'Not found.'}, 404);
     job['work_notes'] = body['work_notes'];
     return _json({'applied': true, 'data': job});
+  }
+
+  http.Response _dictation(String id, Map<String, dynamic> body, Map<String, Object?> user) {
+    final job = jobs.where((each) => each['id'] == id).firstOrNull;
+    if (job == null || !_visibleTo(job, user)) return _json({'message': 'Not found.'}, 404);
+    if (dictation == null) return _json({'message': 'Dictation is off on this server.'}, 503);
+    if (body['audio'] is! Uint8List) {
+      return validationError({'audio': 'The audio field is required.'});
+    }
+    return _json({'data': dictation});
   }
 
   http.Response _check(String id, Map<String, dynamic> body, Map<String, Object?> user) {
@@ -1185,6 +1203,7 @@ Future<void> pumpApp(
         pickPhotoProvider.overrideWithValue(
           (source) async => XFile.fromData(onePixelPng, name: 'board.png'),
         ),
+        recorderProvider.overrideWithValue(() => server.recorder),
       ],
       child: const SitelineApp(),
     ),
@@ -1242,3 +1261,26 @@ void appTest(String description, Future<void> Function(WidgetTester tester) body
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(seconds: 1));
     });
+
+/// A microphone that "records" [audio], or isn't allowed when [allowed] is false.
+class FakeRecorder implements Recorder {
+  bool allowed = true;
+  bool recording = false;
+  bool cancelled = false;
+  final audio = Uint8List.fromList(utf8.encode('RIFF-fake-recording'));
+
+  @override
+  Future<bool> start() async => recording = allowed;
+
+  @override
+  Future<Uint8List> stop() async {
+    recording = false;
+    return audio;
+  }
+
+  @override
+  Future<void> cancel() async {
+    recording = false;
+    cancelled = true;
+  }
+}

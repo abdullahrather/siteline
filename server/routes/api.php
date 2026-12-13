@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\InvoiceController;
 use App\Http\Controllers\Api\InvoiceEInvoiceController;
 use App\Http\Controllers\Api\InvoicePdfController;
+use App\Http\Controllers\Api\JobDictationController;
 use App\Http\Controllers\Api\JobInvoiceController;
 use App\Http\Controllers\Api\JobPhotoController;
 use App\Http\Controllers\Api\JobReportController;
@@ -43,6 +44,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('jobs', WorkOrderController::class)->parameters(['jobs' => 'job']);
     Route::post('/jobs/{job}/status', JobStatusController::class);
     Route::put('/jobs/{job}/work-notes', JobWorkNotesController::class);
+    Route::post('/jobs/{job}/dictation', JobDictationController::class);
     Route::get('/jobs/{job}/report', JobReportController::class);
     Route::post('/jobs/{job}/photos', [JobPhotoController::class, 'store']);
     Route::apiResource('photos', JobPhotoController::class)->only(['show', 'destroy']);

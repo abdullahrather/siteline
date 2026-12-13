@@ -294,5 +294,14 @@
   "workDone": "Ausgeführte Arbeiten",
   "noWorkNotes": "Noch nichts eingetragen.",
   "writeWorkNotes": "Arbeiten eintragen",
-  "workNotesHint": "Was erledigt wurde, was noch offen ist und was der Kunde wissen sollte."
+  "workNotesHint": "Was erledigt wurde, was noch offen ist und was der Kunde wissen sollte.",
+  "dictate": "Diktieren",
+  "listening": "Ich höre zu …",
+  "dictationHint": "Sagen Sie, was Sie gemacht und verbraucht haben und was noch offen ist.",
+  "stopDictating": "Fertig",
+  "writingUp": "Wird aufgeschrieben …",
+  "nothingHeard": "Es war nichts zu hören. Versuchen Sie es näher am Mikrofon noch einmal.",
+  "dictationUnavailable": "Diktieren geht gerade nicht. Versuchen Sie es später oder tippen Sie die Notizen.",
+  "microphoneNeeded": "Siteline braucht zum Diktieren das Mikrofon. Erlauben Sie es in den Einstellungen.",
+  "addToJob": "Zum Auftrag hinzufügen"
 }

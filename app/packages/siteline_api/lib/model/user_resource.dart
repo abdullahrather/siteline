@@ -18,6 +18,7 @@ class UserResource {
     required this.email,
     required this.role,
     this.company,
+    this.canDictate,
   });
 
   int id;
@@ -36,13 +37,23 @@ class UserResource {
   ///
   CompanyResource? company;
 
+  /// Whether the server can turn spoken words into work notes (see config/services.php). Only on the signed-in person's own profile, which is the one that carries the company.
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  bool? canDictate;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is UserResource &&
     other.id == id &&
     other.name == name &&
     other.email == email &&
     other.role == role &&
-    other.company == company;
+    other.company == company &&
+    other.canDictate == canDictate;
 
   @override
   int get hashCode =>
@@ -51,10 +62,11 @@ class UserResource {
     (name.hashCode) +
     (email.hashCode) +
     (role.hashCode) +
-    (company == null ? 0 : company!.hashCode);
+    (company == null ? 0 : company!.hashCode) +
+    (canDictate == null ? 0 : canDictate!.hashCode);
 
   @override
-  String toString() => 'UserResource[id=$id, name=$name, email=$email, role=$role, company=$company]';
+  String toString() => 'UserResource[id=$id, name=$name, email=$email, role=$role, company=$company, canDictate=$canDictate]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -66,6 +78,11 @@ class UserResource {
       json[r'company'] = this.company;
     } else {
       json[r'company'] = null;
+    }
+    if (this.canDictate != null) {
+      json[r'can_dictate'] = this.canDictate;
+    } else {
+      json[r'can_dictate'] = null;
     }
     return json;
   }
@@ -98,6 +115,7 @@ class UserResource {
         email: mapValueOfType<String>(json, r'email')!,
         role: Role.fromJson(json[r'role'])!,
         company: CompanyResource.fromJson(json[r'company']),
+        canDictate: mapValueOfType<bool>(json, r'can_dictate'),
       );
     }
     return null;

@@ -251,6 +251,12 @@ class ApiClient {
           return InvoicesIndex200Response.fromJson(value);
         case 'InvoicesShow200Response':
           return InvoicesShow200Response.fromJson(value);
+        case 'JobDictation200Response':
+          return JobDictation200Response.fromJson(value);
+        case 'JobDictation200ResponseData':
+          return JobDictation200ResponseData.fromJson(value);
+        case 'JobDictation200ResponseDataMaterialsInner':
+          return JobDictation200ResponseDataMaterialsInner.fromJson(value);
         case 'JobInvoiceRequest':
           return JobInvoiceRequest.fromJson(value);
         case 'JobPhotoStore200Response':

@@ -98,14 +98,32 @@ class Api {
   /// The generated upload methods also send a text field named like the file, which Laravel
   /// then validates instead of the file; so the form is built here.
   Future<Job> uploadToJob(String path, Map<String, String> fields, http.MultipartFile file) =>
-      call(() async {
-        final form = http.MultipartRequest('POST', Uri.parse(path))
-          ..fields.addAll(fields)
-          ..files.add(file);
-        final response = await client.invokeAPI(path, 'POST', [], form, {}, {}, null);
-        if (response.statusCode >= 400) throw sl.ApiException(response.statusCode, response.body);
-        return Job.fromJson((jsonDecode(response.body) as Map<String, dynamic>)['data']);
-      });
+      call(() async => Job.fromJson(await _postForm(path, fields, file)));
+
+  /// Sends a recording of what someone said about job [jobId], in [language] ("en" or "de");
+  /// returns the work notes and materials the server heard in it. Nothing is saved yet.
+  Future<sl.JobDictation200ResponseData> dictate(String jobId, String language, Uint8List wav) =>
+      call(
+        () async => sl.JobDictation200ResponseData.fromJson(
+          await _postForm('/jobs/$jobId/dictation', {
+            'language': language,
+          }, http.MultipartFile.fromBytes('audio', wav, filename: 'dictation.wav')),
+        ),
+      );
+
+  /// Posts a form with one file to [path] and returns the answer's `data`.
+  Future<Object?> _postForm(
+    String path,
+    Map<String, String> fields,
+    http.MultipartFile file,
+  ) async {
+    final form = http.MultipartRequest('POST', Uri.parse(path))
+      ..fields.addAll(fields)
+      ..files.add(file);
+    final response = await client.invokeAPI(path, 'POST', [], form, {}, {}, null);
+    if (response.statusCode >= 400) throw sl.ApiException(response.statusCode, response.body);
+    return (jsonDecode(response.body) as Map<String, dynamic>)['data'];
+  }
 
   /// Signs this connection's subscription to a private live channel; returns the signature.
   Future<String> authorizeChannel(String socketId, String channel) => call(() async {

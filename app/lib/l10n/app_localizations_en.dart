@@ -864,4 +864,33 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get workNotesHint =>
       'What was done, what\'s still open, and anything the customer should know.';
+
+  @override
+  String get dictate => 'Dictate';
+
+  @override
+  String get listening => 'Listening…';
+
+  @override
+  String get dictationHint => 'Say what you did, what you used, and what\'s still open.';
+
+  @override
+  String get stopDictating => 'Done';
+
+  @override
+  String get writingUp => 'Writing it up…';
+
+  @override
+  String get nothingHeard => 'Nothing could be heard. Try again closer to the microphone.';
+
+  @override
+  String get dictationUnavailable =>
+      'Dictation isn\'t available right now. Try again later, or type the notes.';
+
+  @override
+  String get microphoneNeeded =>
+      'Siteline needs the microphone to dictate. Allow it in your settings.';
+
+  @override
+  String get addToJob => 'Add to job';
 }

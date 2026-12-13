@@ -4,6 +4,8 @@
 <dict>
 	<key>NSCameraUsageDescription</key>
 	<string>Siteline takes photos of your work on a job.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Siteline records what you say about a job, to write it up for you.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Siteline adds photos from your library to a job.</string>
 	<!-- Allows a development server on the local network over plain HTTP. -->
