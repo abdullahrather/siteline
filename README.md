@@ -27,7 +27,8 @@ It's one Flutter codebase for Android, iOS, web, Windows, macOS and Linux, with 
 - **Company details.** The owner keeps the company's address, VAT ID, tax number, bank account, hourly rate, VAT rate and payment term, for quotes and invoices. The office can see them; workers can't.
 - **Works offline.** Workers' jobs from a week ago to a month ahead are kept on the device, so they open without a connection, also after restarting the app. Starting and finishing a job, ticking off the checklist, recording time and materials, taking photos and getting the signature work offline too; each change waits in an outbox and is sent when the connection is back. See [Offline and sync](#offline-and-sync).
 - **Roles.** Owners and the office plan the work; workers see only the jobs they're assigned to. Each company sees only its own data.
-- **Fits the screen.** A side rail on desktop, web and tablets; a bottom bar on phones.
+- **Fits the screen.** A side rail on desktop, web and tablets; a bottom bar on phones. On large screens, jobs, customers, quotes and invoices open beside their list.
+- **Keyboard.** Ctrl+S (⌘S on a Mac) saves any form, as the Save button does.
 - **Typed API client.** The server describes its API in OpenAPI (docs at http://localhost:8100/docs/api in development), and the app's Dart client is generated from it.
 - **English and German**, following the device's language.
 - **Light and dark themes**, following the device's setting.

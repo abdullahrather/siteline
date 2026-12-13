@@ -18,7 +18,7 @@ Future<void> waitForSync(WidgetTester tester) async {
 final photoTile = find.ancestor(of: find.byType(Image), matching: find.byType(InkWell)).first;
 
 /// Tall enough to build the whole job screen.
-const tall = Size(1280, 2000);
+const tall = Size(1000, 2000);
 
 void main() {
   late FakeServer server;

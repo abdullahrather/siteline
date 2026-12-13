@@ -16,7 +16,7 @@ void main() {
 
   appTest('writes a new quote for a customer\'s site', (tester) async {
     server.companyDetails['vat_rate'] = 19;
-    await pumpSignedIn(tester, server, size: const Size(1280, 1400));
+    await pumpSignedIn(tester, server, size: const Size(1000, 1400));
     await tester.tap(find.text('Quotes'));
     await tester.pumpAndSettle();
     expect(find.text('No quotes here. Start one with New quote.'), findsOneWidget);
@@ -83,7 +83,7 @@ void main() {
 
   appTest('edits a draft, then sends it and can\'t change it any more', (tester) async {
     server.addQuote('quote-1', site: 'site-flat', validUntil: '2027-01-31');
-    await pumpSignedIn(tester, server, size: const Size(1280, 1400));
+    await pumpSignedIn(tester, server, size: const Size(1000, 1400));
     await openQuote(tester, 'quote-1');
     expect(find.text('Greta Wolf'), findsOneWidget);
     expect(find.text('Oranienstraße 5, Berlin'), findsOneWidget);

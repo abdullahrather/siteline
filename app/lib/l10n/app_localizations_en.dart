@@ -848,4 +848,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String servicePeriod(String from, String until) {
     return 'Service period $from – $until';
   }
+
+  @override
+  String get nothingOpen => 'Pick one from the list to see it here.';
 }

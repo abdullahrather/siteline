@@ -118,7 +118,8 @@ class _QuotesScreenState extends ConsumerState<QuotesScreen> {
                                   formatMoney(context, quote.gross, quote.currency),
                                   style: Theme.of(context).textTheme.titleSmall,
                                 ),
-                                onTap: () => context.push('/quotes/${quote.id}'),
+                                selected: OpenItem.idOf(context) == quote.id,
+                                onTap: () => context.go('/quotes/${quote.id}'),
                               ),
                             if (page.hasMore)
                               Padding(

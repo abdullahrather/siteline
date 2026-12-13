@@ -289,5 +289,6 @@
   "servicePeriodInvalid": "Wählen Sie einen Tag nach dem Leistungsdatum.",
   "issueNeedsServiceDate": "Tragen Sie zuerst das Datum der Arbeit ein.",
   "serviceOn": "Leistungsdatum {date}",
-  "servicePeriod": "Leistungszeitraum {from} – {until}"
+  "servicePeriod": "Leistungszeitraum {from} – {until}",
+  "nothingOpen": "Wählen Sie links einen Eintrag, um ihn hier zu sehen."
 }

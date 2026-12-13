@@ -5,6 +5,7 @@ import '../api/api.dart';
 import '../auth/auth_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../widgets/messages.dart';
+import '../widgets/save_shortcut.dart';
 
 /// Adds a site to a customer, or edits [site]. Pops true once saved.
 class SiteDialog extends ConsumerStatefulWidget {
@@ -78,74 +79,77 @@ class _SiteDialogState extends ConsumerState<SiteDialog> {
     final t = AppLocalizations.of(context);
     String? required(String? value) => (value ?? '').trim().isEmpty ? t.required : null;
 
-    return AlertDialog(
-      title: Text(widget.site == null ? t.addSite : t.editSite),
-      content: SizedBox(
-        width: 420,
-        child: Form(
-          key: _form,
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextFormField(
-                  controller: _name,
-                  decoration: InputDecoration(labelText: t.siteName),
-                  validator: serverChecked(_errors, 'name'),
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: _street,
-                  decoration: InputDecoration(labelText: t.street),
-                  validator: serverChecked(_errors, 'street', required),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      width: 130,
-                      child: TextFormField(
-                        controller: _postalCode,
-                        decoration: InputDecoration(labelText: t.postalCode),
-                        validator: serverChecked(_errors, 'postal_code', required),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: TextFormField(
-                        controller: _city,
-                        decoration: InputDecoration(labelText: t.city),
-                        validator: serverChecked(_errors, 'city', required),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: _country,
-                  decoration: InputDecoration(labelText: t.country),
-                  textCapitalization: TextCapitalization.characters,
-                  maxLength: 2,
-                  validator: serverChecked(
-                    _errors,
-                    'country',
-                    (value) => RegExp(r'^[A-Za-z]{2}$').hasMatch(value?.trim() ?? '')
-                        ? null
-                        : t.countryInvalid,
+    return SaveShortcut(
+      onSave: _busy ? null : _save,
+      child: AlertDialog(
+        title: Text(widget.site == null ? t.addSite : t.editSite),
+        content: SizedBox(
+          width: 420,
+          child: Form(
+            key: _form,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextFormField(
+                    controller: _name,
+                    decoration: InputDecoration(labelText: t.siteName),
+                    validator: serverChecked(_errors, 'name'),
                   ),
-                ),
-                if (_failure != null)
-                  Text(_failure!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-              ],
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _street,
+                    decoration: InputDecoration(labelText: t.street),
+                    validator: serverChecked(_errors, 'street', required),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        width: 130,
+                        child: TextFormField(
+                          controller: _postalCode,
+                          decoration: InputDecoration(labelText: t.postalCode),
+                          validator: serverChecked(_errors, 'postal_code', required),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: TextFormField(
+                          controller: _city,
+                          decoration: InputDecoration(labelText: t.city),
+                          validator: serverChecked(_errors, 'city', required),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _country,
+                    decoration: InputDecoration(labelText: t.country),
+                    textCapitalization: TextCapitalization.characters,
+                    maxLength: 2,
+                    validator: serverChecked(
+                      _errors,
+                      'country',
+                      (value) => RegExp(r'^[A-Za-z]{2}$').hasMatch(value?.trim() ?? '')
+                          ? null
+                          : t.countryInvalid,
+                    ),
+                  ),
+                  if (_failure != null)
+                    Text(_failure!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                ],
+              ),
             ),
           ),
         ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.cancel)),
+          FilledButton(onPressed: _busy ? null : _save, child: Text(t.save)),
+        ],
       ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.cancel)),
-        FilledButton(onPressed: _busy ? null : _save, child: Text(t.save)),
-      ],
     );
   }
 }

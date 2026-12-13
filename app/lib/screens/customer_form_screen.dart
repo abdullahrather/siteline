@@ -7,6 +7,7 @@ import '../auth/auth_controller.dart';
 import '../data/providers.dart';
 import '../l10n/app_localizations.dart';
 import '../widgets/async_view.dart';
+import '../widgets/save_shortcut.dart';
 import '../widgets/messages.dart';
 
 /// Creates a customer, or edits the customer with [id].
@@ -137,116 +138,120 @@ class _CustomerFormState extends ConsumerState<_CustomerForm> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
 
-    return Form(
-      key: _form,
-      child: Readable(
-        maxWidth: 640,
-        // Not a ListView: fields scrolled far out of view would be dropped, with their errors.
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TextFormField(
-                controller: _name,
-                decoration: InputDecoration(labelText: t.name),
-                validator: serverChecked(
-                  _errors,
-                  'name',
-                  (value) => (value ?? '').trim().isEmpty ? t.nameRequired : null,
-                ),
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _email,
-                decoration: InputDecoration(labelText: t.email),
-                keyboardType: TextInputType.emailAddress,
-                validator: serverChecked(_errors, 'email', (value) {
-                  final email = value?.trim() ?? '';
-                  return email.isEmpty || email.contains('@') ? null : t.emailInvalid;
-                }),
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _phone,
-                decoration: InputDecoration(labelText: t.phone),
-                validator: serverChecked(_errors, 'phone'),
-                keyboardType: TextInputType.phone,
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _notes,
-                decoration: InputDecoration(labelText: t.notes, alignLabelWithHint: true),
-                minLines: 3,
-                maxLines: 8,
-              ),
-              const SizedBox(height: 24),
-              Text(t.billingAddress, style: Theme.of(context).textTheme.titleSmall),
-              const SizedBox(height: 8),
-              TextFormField(
-                controller: _street,
-                decoration: InputDecoration(labelText: t.street),
-                validator: serverChecked(_errors, 'street', _addressPart),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    width: 140,
-                    child: TextFormField(
-                      controller: _postalCode,
-                      decoration: InputDecoration(labelText: t.postalCode),
-                      validator: serverChecked(_errors, 'postal_code', _addressPart),
-                    ),
+    return SaveShortcut(
+      onSave: _busy ? null : _save,
+      child: Form(
+        key: _form,
+        child: Readable(
+          maxWidth: 640,
+          // Not a ListView: fields scrolled far out of view would be dropped, with their errors.
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextFormField(
+                  controller: _name,
+                  decoration: InputDecoration(labelText: t.name),
+                  validator: serverChecked(
+                    _errors,
+                    'name',
+                    (value) => (value ?? '').trim().isEmpty ? t.nameRequired : null,
                   ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: TextFormField(
-                      controller: _city,
-                      decoration: InputDecoration(labelText: t.city),
-                      validator: serverChecked(_errors, 'city', _addressPart),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _country,
-                decoration: InputDecoration(labelText: t.country),
-                validator: serverChecked(
-                  _errors,
-                  'country',
-                  (value) => !_hasAddress || RegExp(r'^[A-Za-z]{2}$').hasMatch((value ?? '').trim())
-                      ? null
-                      : t.countryInvalid,
                 ),
-              ),
-              const SizedBox(height: 24),
-              Text(t.eInvoices, style: Theme.of(context).textTheme.titleSmall),
-              const SizedBox(height: 4),
-              Text(t.eInvoicesHint),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _vatId,
-                decoration: InputDecoration(labelText: t.vatId),
-                validator: serverChecked(_errors, 'vat_id'),
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _buyerReference,
-                decoration: InputDecoration(labelText: t.buyerReference),
-                validator: serverChecked(_errors, 'buyer_reference'),
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _peppolId,
-                decoration: InputDecoration(labelText: t.peppolId, helperText: t.peppolIdHint),
-                validator: serverChecked(_errors, 'peppol_id', peppolIdCheck(t)),
-              ),
-              const SizedBox(height: 24),
-              FilledButton(onPressed: _busy ? null : _save, child: Text(t.save)),
-            ],
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _email,
+                  decoration: InputDecoration(labelText: t.email),
+                  keyboardType: TextInputType.emailAddress,
+                  validator: serverChecked(_errors, 'email', (value) {
+                    final email = value?.trim() ?? '';
+                    return email.isEmpty || email.contains('@') ? null : t.emailInvalid;
+                  }),
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _phone,
+                  decoration: InputDecoration(labelText: t.phone),
+                  validator: serverChecked(_errors, 'phone'),
+                  keyboardType: TextInputType.phone,
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _notes,
+                  decoration: InputDecoration(labelText: t.notes, alignLabelWithHint: true),
+                  minLines: 3,
+                  maxLines: 8,
+                ),
+                const SizedBox(height: 24),
+                Text(t.billingAddress, style: Theme.of(context).textTheme.titleSmall),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _street,
+                  decoration: InputDecoration(labelText: t.street),
+                  validator: serverChecked(_errors, 'street', _addressPart),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: 140,
+                      child: TextFormField(
+                        controller: _postalCode,
+                        decoration: InputDecoration(labelText: t.postalCode),
+                        validator: serverChecked(_errors, 'postal_code', _addressPart),
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: TextFormField(
+                        controller: _city,
+                        decoration: InputDecoration(labelText: t.city),
+                        validator: serverChecked(_errors, 'city', _addressPart),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _country,
+                  decoration: InputDecoration(labelText: t.country),
+                  validator: serverChecked(
+                    _errors,
+                    'country',
+                    (value) =>
+                        !_hasAddress || RegExp(r'^[A-Za-z]{2}$').hasMatch((value ?? '').trim())
+                        ? null
+                        : t.countryInvalid,
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Text(t.eInvoices, style: Theme.of(context).textTheme.titleSmall),
+                const SizedBox(height: 4),
+                Text(t.eInvoicesHint),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _vatId,
+                  decoration: InputDecoration(labelText: t.vatId),
+                  validator: serverChecked(_errors, 'vat_id'),
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _buyerReference,
+                  decoration: InputDecoration(labelText: t.buyerReference),
+                  validator: serverChecked(_errors, 'buyer_reference'),
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _peppolId,
+                  decoration: InputDecoration(labelText: t.peppolId, helperText: t.peppolIdHint),
+                  validator: serverChecked(_errors, 'peppol_id', peppolIdCheck(t)),
+                ),
+                const SizedBox(height: 24),
+                FilledButton(onPressed: _busy ? null : _save, child: Text(t.save)),
+              ],
+            ),
           ),
         ),
       ),

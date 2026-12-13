@@ -7,6 +7,7 @@ import '../auth/auth_controller.dart';
 import '../data/providers.dart';
 import '../l10n/app_localizations.dart';
 import '../widgets/async_view.dart';
+import '../widgets/save_shortcut.dart';
 import '../widgets/messages.dart';
 import 'job_materials.dart';
 
@@ -179,76 +180,83 @@ class _CompanyFormState extends ConsumerState<_CompanyForm> {
     final t = AppLocalizations.of(context);
     const decimal = TextInputType.numberWithOptions(decimal: true);
 
-    return Form(
-      key: _form,
-      child: Readable(
-        maxWidth: 640,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            Padding(padding: const EdgeInsets.only(bottom: 16), child: Text(t.companyDetailsHint)),
-            _field(
-              _name,
-              t.name,
-              'name',
-              validator: (value) => (value ?? '').trim().isEmpty ? t.nameRequired : null,
-            ),
-            _heading(t.address),
-            _field(_street, t.street, 'street'),
-            _field(_postalCode, t.postalCode, 'postal_code'),
-            _field(_city, t.city, 'city'),
-            _field(
-              _country,
-              t.country,
-              'country',
-              validator: (value) =>
-                  RegExp(r'^[A-Za-z]{2}$').hasMatch((value ?? '').trim()) ? null : t.countryInvalid,
-            ),
-            _field(_email, t.email, 'email', keyboardType: TextInputType.emailAddress),
-            _field(_phone, t.phone, 'phone', keyboardType: TextInputType.phone),
-            _heading(t.taxAndBank),
-            _field(_vatId, t.vatId, 'vat_id'),
-            _field(_taxNumber, t.taxNumber, 'tax_number'),
-            _field(_iban, t.iban, 'iban'),
-            _field(_bic, t.bic, 'bic'),
-            _heading(t.eInvoices),
-            _field(
-              _peppolId,
-              t.peppolId,
-              'peppol_id',
-              helperText: t.peppolIdHint,
-              validator: peppolIdCheck(t),
-            ),
-            _heading(t.invoiceDefaults),
-            _field(
-              _currency,
-              t.currency,
-              'currency',
-              validator: (value) => RegExp(r'^[A-Za-z]{3}$').hasMatch((value ?? '').trim())
-                  ? null
-                  : t.currencyInvalid,
-            ),
-            _field(
-              _hourlyRate,
-              t.hourlyRate,
-              'hourly_rate',
-              validator: _number,
-              keyboardType: decimal,
-            ),
-            _field(_vatRate, t.vatRate, 'vat_rate', validator: _number, keyboardType: decimal),
-            _field(
-              _paymentDays,
-              t.paymentDays,
-              'payment_days',
-              validator: (value) =>
-                  (value ?? '').trim().isEmpty || int.tryParse(value!.trim()) != null
-                  ? null
-                  : t.numberInvalid,
-              keyboardType: TextInputType.number,
-            ),
-            const SizedBox(height: 8),
-            FilledButton(onPressed: _busy ? null : _save, child: Text(t.save)),
-          ],
+    return SaveShortcut(
+      onSave: _busy ? null : _save,
+      child: Form(
+        key: _form,
+        child: Readable(
+          maxWidth: 640,
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: Text(t.companyDetailsHint),
+              ),
+              _field(
+                _name,
+                t.name,
+                'name',
+                validator: (value) => (value ?? '').trim().isEmpty ? t.nameRequired : null,
+              ),
+              _heading(t.address),
+              _field(_street, t.street, 'street'),
+              _field(_postalCode, t.postalCode, 'postal_code'),
+              _field(_city, t.city, 'city'),
+              _field(
+                _country,
+                t.country,
+                'country',
+                validator: (value) => RegExp(r'^[A-Za-z]{2}$').hasMatch((value ?? '').trim())
+                    ? null
+                    : t.countryInvalid,
+              ),
+              _field(_email, t.email, 'email', keyboardType: TextInputType.emailAddress),
+              _field(_phone, t.phone, 'phone', keyboardType: TextInputType.phone),
+              _heading(t.taxAndBank),
+              _field(_vatId, t.vatId, 'vat_id'),
+              _field(_taxNumber, t.taxNumber, 'tax_number'),
+              _field(_iban, t.iban, 'iban'),
+              _field(_bic, t.bic, 'bic'),
+              _heading(t.eInvoices),
+              _field(
+                _peppolId,
+                t.peppolId,
+                'peppol_id',
+                helperText: t.peppolIdHint,
+                validator: peppolIdCheck(t),
+              ),
+              _heading(t.invoiceDefaults),
+              _field(
+                _currency,
+                t.currency,
+                'currency',
+                validator: (value) => RegExp(r'^[A-Za-z]{3}$').hasMatch((value ?? '').trim())
+                    ? null
+                    : t.currencyInvalid,
+              ),
+              _field(
+                _hourlyRate,
+                t.hourlyRate,
+                'hourly_rate',
+                validator: _number,
+                keyboardType: decimal,
+              ),
+              _field(_vatRate, t.vatRate, 'vat_rate', validator: _number, keyboardType: decimal),
+              _field(
+                _paymentDays,
+                t.paymentDays,
+                'payment_days',
+                validator: (value) =>
+                    (value ?? '').trim().isEmpty || int.tryParse(value!.trim()) != null
+                    ? null
+                    : t.numberInvalid,
+                keyboardType: TextInputType.number,
+              ),
+              const SizedBox(height: 8),
+              FilledButton(onPressed: _busy ? null : _save, child: Text(t.save)),
+            ],
+          ),
         ),
       ),
     );

@@ -1616,6 +1616,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Service period {from} – {until}'**
   String servicePeriod(String from, String until);
+
+  /// No description provided for @nothingOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one from the list to see it here.'**
+  String get nothingOpen;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

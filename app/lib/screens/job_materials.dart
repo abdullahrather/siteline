@@ -7,6 +7,7 @@ import '../auth/auth_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../local/sync.dart';
 import '../widgets/async_view.dart';
+import '../widgets/save_shortcut.dart';
 import 'job_media.dart';
 
 /// Material used on the job, such as cable or sockets. Workers record it on site, offline too,
@@ -160,67 +161,70 @@ class _MaterialDialogState extends State<MaterialDialog> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
 
-    return AlertDialog(
-      title: Text(widget.material == null ? t.addMaterial : t.editMaterial),
-      content: Form(
-        key: _form,
-        child: SizedBox(
-          width: 400,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextFormField(
-                controller: _description,
-                autofocus: true,
-                decoration: InputDecoration(labelText: t.materialDescription),
-                validator: (value) =>
-                    (value ?? '').trim().isEmpty ? t.materialDescriptionRequired : null,
-              ),
-              const SizedBox(height: 16),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: TextFormField(
-                      controller: _quantity,
-                      decoration: InputDecoration(labelText: t.quantity),
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      validator: (value) {
-                        final quantity = parseNumber(value ?? '');
-                        final decimals = (value ?? '').trim().split(RegExp('[.,]')).skip(1);
-                        return quantity == null ||
-                                quantity <= 0 ||
-                                (decimals.isNotEmpty && decimals.first.length > 3)
-                            ? t.quantityInvalid
-                            : null;
-                      },
-                      onFieldSubmitted: (_) => _save(),
+    return SaveShortcut(
+      onSave: _save,
+      child: AlertDialog(
+        title: Text(widget.material == null ? t.addMaterial : t.editMaterial),
+        content: Form(
+          key: _form,
+          child: SizedBox(
+            width: 400,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextFormField(
+                  controller: _description,
+                  autofocus: true,
+                  decoration: InputDecoration(labelText: t.materialDescription),
+                  validator: (value) =>
+                      (value ?? '').trim().isEmpty ? t.materialDescriptionRequired : null,
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        controller: _quantity,
+                        decoration: InputDecoration(labelText: t.quantity),
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        validator: (value) {
+                          final quantity = parseNumber(value ?? '');
+                          final decimals = (value ?? '').trim().split(RegExp('[.,]')).skip(1);
+                          return quantity == null ||
+                                  quantity <= 0 ||
+                                  (decimals.isNotEmpty && decimals.first.length > 3)
+                              ? t.quantityInvalid
+                              : null;
+                        },
+                        onFieldSubmitted: (_) => _save(),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 16),
-                  SizedBox(
-                    width: 120,
-                    child: DropdownButtonFormField<Unit>(
-                      initialValue: _unit,
-                      decoration: InputDecoration(labelText: t.unit),
-                      items: [
-                        // Hours are for work on invoices, not for material.
-                        for (final unit in Unit.values.where((unit) => unit != Unit.hour))
-                          DropdownMenuItem(value: unit, child: Text(unitLabel(t, unit))),
-                      ],
-                      onChanged: (unit) => setState(() => _unit = unit!),
+                    const SizedBox(width: 16),
+                    SizedBox(
+                      width: 120,
+                      child: DropdownButtonFormField<Unit>(
+                        initialValue: _unit,
+                        decoration: InputDecoration(labelText: t.unit),
+                        items: [
+                          // Hours are for work on invoices, not for material.
+                          for (final unit in Unit.values.where((unit) => unit != Unit.hour))
+                            DropdownMenuItem(value: unit, child: Text(unitLabel(t, unit))),
+                        ],
+                        onChanged: (unit) => setState(() => _unit = unit!),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(t.cancel)),
+          FilledButton(onPressed: _save, child: Text(t.save)),
+        ],
       ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(t.cancel)),
-        FilledButton(onPressed: _save, child: Text(t.save)),
-      ],
     );
   }
 }

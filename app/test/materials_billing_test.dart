@@ -211,7 +211,7 @@ void main() {
   });
 
   appTest('lets the owner fill in the company details', (tester) async {
-    await pumpSignedIn(tester, server, size: const Size(1280, 2000)); // The whole form at once.
+    await pumpSignedIn(tester, server, size: const Size(1000, 2000)); // The whole form at once.
     await tester.tap(find.byTooltip('Account'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Company details'));

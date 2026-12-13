@@ -423,5 +423,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "nothingOpen": "Pick one from the list to see it here."
 }

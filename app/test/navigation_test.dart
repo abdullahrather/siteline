@@ -18,6 +18,46 @@ void main() {
     expect(find.byType(NavigationBar), findsOneWidget);
   });
 
+  appTest('shows the open item beside its list on large screens', (tester) async {
+    await pumpSignedIn(tester, server, size: const Size(1280, 800));
+    bool open(String title) => tester
+        .widgetList<ListTile>(find.ancestor(of: find.text(title), matching: find.byType(ListTile)))
+        .single
+        .selected;
+    expect(find.text('Pick one from the list to see it here.'), findsOneWidget);
+
+    await tester.tap(find.text('Replace fuse board'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pick one from the list to see it here.'), findsNothing);
+    expect(find.text('Switch off mains'), findsOneWidget); // The job, beside the list.
+    expect(open('Replace fuse board'), isTrue);
+    expect(open('Outdoor lights'), isFalse);
+
+    await tester.tap(find.text('Outdoor lights').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Switch off mains'), findsNothing);
+    expect(open('Outdoor lights'), isTrue);
+
+    await tester.tap(find.byTooltip('Edit'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextFormField, 'Outdoor lights'), findsOneWidget);
+    expect(find.text('Replace fuse board'), findsOneWidget); // The list stays.
+
+    // Back closes the job; the one opened before it isn't stacked underneath.
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pick one from the list to see it here.'), findsOneWidget);
+
+    await tester.tap(find.text('Customers'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Greta Wolf'));
+    await tester.pumpAndSettle();
+    expect(find.text('Greta Wolf'), findsNWidgets(2));
+    expect(open('Greta Wolf'), isTrue);
+  });
+
   appTest('lists the team with their roles', (tester) async {
     await pumpSignedIn(tester, server);
 

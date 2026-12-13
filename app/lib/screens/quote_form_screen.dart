@@ -8,6 +8,7 @@ import '../auth/auth_controller.dart';
 import '../data/providers.dart';
 import '../l10n/app_localizations.dart';
 import '../widgets/async_view.dart';
+import '../widgets/save_shortcut.dart';
 import '../widgets/messages.dart';
 import 'customers_screen.dart';
 import 'document_lines.dart';
@@ -176,79 +177,82 @@ class _QuoteFormState extends ConsumerState<_QuoteForm> {
     final t = AppLocalizations.of(context);
     final error = TextStyle(color: Theme.of(context).colorScheme.error);
 
-    return Form(
-      key: _form,
-      child: Readable(
-        maxWidth: 760,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            TextFormField(
-              controller: _title,
-              decoration: InputDecoration(labelText: t.title),
-              validator: serverChecked(
-                _errors,
-                'title',
-                (value) => (value ?? '').trim().isEmpty ? t.titleRequired : null,
+    return SaveShortcut(
+      onSave: _busy ? null : _save,
+      child: Form(
+        key: _form,
+        child: Readable(
+          maxWidth: 760,
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              TextFormField(
+                controller: _title,
+                decoration: InputDecoration(labelText: t.title),
+                validator: serverChecked(
+                  _errors,
+                  'title',
+                  (value) => (value ?? '').trim().isEmpty ? t.titleRequired : null,
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.person_outline),
-              title: Text(_customer?.name ?? t.chooseCustomer),
-              subtitle: _errors['customer_id'] == null
-                  ? Text(t.customer)
-                  : Text(_errors['customer_id']!, style: error),
-              trailing: const Icon(Icons.search),
-              onTap: _chooseCustomer,
-            ),
-            if (_customer case final customer?)
-              SitePicker(
-                customerId: customer.id,
-                siteId: _siteId,
-                error: _errors['site_id'],
-                onChanged: (id) => setState(() => _siteId = id),
+              const SizedBox(height: 16),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.person_outline),
+                title: Text(_customer?.name ?? t.chooseCustomer),
+                subtitle: _errors['customer_id'] == null
+                    ? Text(t.customer)
+                    : Text(_errors['customer_id']!, style: error),
+                trailing: const Icon(Icons.search),
+                onTap: _chooseCustomer,
               ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _currency,
-              decoration: InputDecoration(labelText: t.currency),
-              validator: serverChecked(
-                _errors,
-                'currency',
-                (value) => RegExp(r'^[A-Za-z]{3}$').hasMatch((value ?? '').trim())
+              if (_customer case final customer?)
+                SitePicker(
+                  customerId: customer.id,
+                  siteId: _siteId,
+                  error: _errors['site_id'],
+                  onChanged: (id) => setState(() => _siteId = id),
+                ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _currency,
+                decoration: InputDecoration(labelText: t.currency),
+                validator: serverChecked(
+                  _errors,
+                  'currency',
+                  (value) => RegExp(r'^[A-Za-z]{3}$').hasMatch((value ?? '').trim())
+                      ? null
+                      : t.currencyInvalid,
+                ),
+              ),
+              const SizedBox(height: 8),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.event_outlined),
+                title: Text(
+                  _validUntil == null
+                      ? t.noValidUntil
+                      : DateFormat.yMd(Localizations.localeOf(context).toString())
+                            .format(_validUntil!),
+                ),
+                subtitle: _errors['valid_until'] == null
+                    ? Text(t.validUntilLabel)
+                    : Text(_errors['valid_until']!, style: error),
+                trailing: _validUntil == null
                     ? null
-                    : t.currencyInvalid,
+                    : IconButton(
+                        tooltip: t.noValidUntil,
+                        icon: const Icon(Icons.close),
+                        onPressed: () => setState(() => _validUntil = null),
+                      ),
+                onTap: _chooseValidUntil,
               ),
-            ),
-            const SizedBox(height: 8),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.event_outlined),
-              title: Text(
-                _validUntil == null
-                    ? t.noValidUntil
-                    : DateFormat.yMd(Localizations.localeOf(context).toString())
-                          .format(_validUntil!),
-              ),
-              subtitle: _errors['valid_until'] == null
-                  ? Text(t.validUntilLabel)
-                  : Text(_errors['valid_until']!, style: error),
-              trailing: _validUntil == null
-                  ? null
-                  : IconButton(
-                      tooltip: t.noValidUntil,
-                      icon: const Icon(Icons.close),
-                      onPressed: () => setState(() => _validUntil = null),
-                    ),
-              onTap: _chooseValidUntil,
-            ),
-            const SizedBox(height: 16),
-            DocumentLinesEditor(lines: _lines, errors: _errors),
-            const SizedBox(height: 24),
-            FilledButton(onPressed: _busy ? null : _save, child: Text(t.save)),
-          ],
+              const SizedBox(height: 16),
+              DocumentLinesEditor(lines: _lines, errors: _errors),
+              const SizedBox(height: 24),
+              FilledButton(onPressed: _busy ? null : _save, child: Text(t.save)),
+            ],
+          ),
         ),
       ),
     );
