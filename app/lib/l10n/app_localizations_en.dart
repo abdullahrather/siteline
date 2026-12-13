@@ -851,4 +851,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nothingOpen => 'Pick one from the list to see it here.';
+
+  @override
+  String get workDone => 'Work done';
+
+  @override
+  String get noWorkNotes => 'Nothing written yet.';
+
+  @override
+  String get writeWorkNotes => 'Write what was done';
+
+  @override
+  String get workNotesHint =>
+      'What was done, what\'s still open, and anything the customer should know.';
 }

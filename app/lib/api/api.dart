@@ -75,6 +75,7 @@ class Api {
   late final team = sl.TeamApi(client);
   late final company = sl.CompanyApi(client);
   late final jobStatus = sl.JobStatusApi(client);
+  late final jobWorkNotes = sl.JobWorkNotesApi(client);
   late final checklist = sl.ChecklistItemApi(client);
   late final timeEntries = sl.TimeEntryApi(client);
   late final materials = sl.MaterialApi(client);

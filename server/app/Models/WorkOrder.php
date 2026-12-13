@@ -28,6 +28,8 @@ use Illuminate\Support\Facades\Storage;
  * @property CarbonImmutable|null $starts_at
  * @property CarbonImmutable|null $ends_at
  * @property CarbonImmutable|null $status_changed_at
+ * @property string|null $work_notes
+ * @property CarbonImmutable|null $work_notes_changed_at
  * @property string|null $signature_path
  * @property string|null $signed_by
  * @property CarbonImmutable|null $signed_at
@@ -53,6 +55,7 @@ class WorkOrder extends Model
             'starts_at' => 'immutable_datetime',
             'ends_at' => 'immutable_datetime',
             'status_changed_at' => 'immutable_datetime',
+            'work_notes_changed_at' => 'immutable_datetime',
             'signed_at' => 'immutable_datetime',
             'updated_at' => 'immutable_datetime',
         ];

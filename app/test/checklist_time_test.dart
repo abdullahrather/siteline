@@ -27,6 +27,12 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Scrolls the job down until [finder] is built and on screen.
+  Future<void> scrollTo(WidgetTester tester, Finder finder) async {
+    await tester.scrollUntilVisible(finder, 200, scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
+  }
+
   /// Taps [finder], scrolling it into view first.
   Future<void> tapVisible(WidgetTester tester, Finder finder) async {
     await tester.ensureVisible(finder);
@@ -71,6 +77,7 @@ void main() {
     await pumpSignedIn(tester, server, worker: true, database: database);
     server.offline = true;
     await openJob(tester, 'Replace fuse board');
+    await scrollTo(tester, find.text('No time recorded yet.'));
     expect(find.text('No time recorded yet.'), findsOneWidget);
 
     await tapVisible(tester, find.text('Start timer'));
@@ -109,6 +116,7 @@ void main() {
     });
     await pumpSignedIn(tester, server, worker: true, database: database);
     await openJob(tester, 'Replace fuse board');
+    await scrollTo(tester, find.byTooltip('Delete time entry'));
     expect(find.text('1 h 30 min'), findsWidgets);
 
     await tapVisible(tester, find.byTooltip('Delete time entry'));

@@ -10,6 +10,7 @@ return [
     'assignees' => 'Ausgeführt von',
     'nobody' => 'Niemand zugewiesen',
     'description' => 'Beschreibung',
+    'work_done' => 'Ausgeführte Arbeiten',
     'checklist' => 'Checkliste',
     'time' => 'Arbeitszeit',
     'person' => 'Person',

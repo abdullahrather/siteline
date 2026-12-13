@@ -857,4 +857,17 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get nothingOpen => 'Wählen Sie links einen Eintrag, um ihn hier zu sehen.';
+
+  @override
+  String get workDone => 'Ausgeführte Arbeiten';
+
+  @override
+  String get noWorkNotes => 'Noch nichts eingetragen.';
+
+  @override
+  String get writeWorkNotes => 'Arbeiten eintragen';
+
+  @override
+  String get workNotesHint =>
+      'Was erledigt wurde, was noch offen ist und was der Kunde wissen sollte.';
 }

@@ -1622,6 +1622,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pick one from the list to see it here.'**
   String get nothingOpen;
+
+  /// No description provided for @workDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Work done'**
+  String get workDone;
+
+  /// No description provided for @noWorkNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing written yet.'**
+  String get noWorkNotes;
+
+  /// No description provided for @writeWorkNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Write what was done'**
+  String get writeWorkNotes;
+
+  /// No description provided for @workNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What was done, what\'s still open, and anything the customer should know.'**
+  String get workNotesHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

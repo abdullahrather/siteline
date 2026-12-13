@@ -10,6 +10,7 @@ return [
     'assignees' => 'Done by',
     'nobody' => 'Nobody assigned',
     'description' => 'Description',
+    'work_done' => 'Work done',
     'checklist' => 'Checklist',
     'time' => 'Time worked',
     'person' => 'Person',

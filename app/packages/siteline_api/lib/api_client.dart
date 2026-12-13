@@ -259,6 +259,8 @@ class ApiClient {
           return JobStatusTypeTransformer().decode(value);
         case 'JobStatusRequest':
           return JobStatusRequest.fromJson(value);
+        case 'JobWorkNotesRequest':
+          return JobWorkNotesRequest.fromJson(value);
         case 'JobsIndex200Response':
           return JobsIndex200Response.fromJson(value);
         case 'Live200Response':

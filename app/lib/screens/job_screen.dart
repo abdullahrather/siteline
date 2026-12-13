@@ -14,6 +14,7 @@ import '../widgets/async_view.dart';
 import '../widgets/messages.dart';
 import 'job_materials.dart';
 import 'job_media.dart';
+import 'job_work_notes.dart';
 import 'jobs_screen.dart';
 
 /// One job: when, where, for whom and who does it.
@@ -192,6 +193,7 @@ class _Details extends ConsumerWidget {
         ),
         if (job.description case final description? when description.isNotEmpty)
           Padding(padding: const EdgeInsets.all(16), child: Text(description)),
+        JobWorkNotes(job: job, worker: worker),
         if (job.checklist.isNotEmpty) ...[
           SectionHeading(
             title: t.checklist,
