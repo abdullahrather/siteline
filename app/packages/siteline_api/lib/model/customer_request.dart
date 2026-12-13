@@ -21,6 +21,9 @@ class CustomerRequest {
     this.postalCode,
     this.city,
     this.country,
+    this.vatId,
+    this.buyerReference,
+    this.peppolId,
   });
 
   String name;
@@ -41,6 +44,14 @@ class CustomerRequest {
   /// ISO 3166-1 alpha-2, such as DE or GB.
   String? country;
 
+  /// VAT identification number with its country prefix, such as DE123456789.
+  String? vatId;
+
+  String? buyerReference;
+
+  /// Peppol participant ID: an EAS scheme code and the identifier, such as 9930:DE123456789.
+  String? peppolId;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is CustomerRequest &&
     other.name == name &&
@@ -50,7 +61,10 @@ class CustomerRequest {
     other.street == street &&
     other.postalCode == postalCode &&
     other.city == city &&
-    other.country == country;
+    other.country == country &&
+    other.vatId == vatId &&
+    other.buyerReference == buyerReference &&
+    other.peppolId == peppolId;
 
   @override
   int get hashCode =>
@@ -62,10 +76,13 @@ class CustomerRequest {
     (street == null ? 0 : street!.hashCode) +
     (postalCode == null ? 0 : postalCode!.hashCode) +
     (city == null ? 0 : city!.hashCode) +
-    (country == null ? 0 : country!.hashCode);
+    (country == null ? 0 : country!.hashCode) +
+    (vatId == null ? 0 : vatId!.hashCode) +
+    (buyerReference == null ? 0 : buyerReference!.hashCode) +
+    (peppolId == null ? 0 : peppolId!.hashCode);
 
   @override
-  String toString() => 'CustomerRequest[name=$name, email=$email, phone=$phone, notes=$notes, street=$street, postalCode=$postalCode, city=$city, country=$country]';
+  String toString() => 'CustomerRequest[name=$name, email=$email, phone=$phone, notes=$notes, street=$street, postalCode=$postalCode, city=$city, country=$country, vatId=$vatId, buyerReference=$buyerReference, peppolId=$peppolId]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -105,6 +122,21 @@ class CustomerRequest {
     } else {
       json[r'country'] = null;
     }
+    if (this.vatId != null) {
+      json[r'vat_id'] = this.vatId;
+    } else {
+      json[r'vat_id'] = null;
+    }
+    if (this.buyerReference != null) {
+      json[r'buyer_reference'] = this.buyerReference;
+    } else {
+      json[r'buyer_reference'] = null;
+    }
+    if (this.peppolId != null) {
+      json[r'peppol_id'] = this.peppolId;
+    } else {
+      json[r'peppol_id'] = null;
+    }
     return json;
   }
 
@@ -133,6 +165,9 @@ class CustomerRequest {
         postalCode: mapValueOfType<String>(json, r'postal_code'),
         city: mapValueOfType<String>(json, r'city'),
         country: mapValueOfType<String>(json, r'country'),
+        vatId: mapValueOfType<String>(json, r'vat_id'),
+        buyerReference: mapValueOfType<String>(json, r'buyer_reference'),
+        peppolId: mapValueOfType<String>(json, r'peppol_id'),
       );
     }
     return null;

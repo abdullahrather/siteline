@@ -72,6 +72,9 @@ void main() {
       'postal_code': null,
       'city': null,
       'country': null,
+      'vat_id': null,
+      'buyer_reference': null,
+      'peppol_id': null,
     });
     expect(find.text('Café Nordlicht'), findsOneWidget);
     expect(find.text('No sites yet.'), findsOneWidget);
@@ -144,5 +147,41 @@ void main() {
 
     expect(server.lastBody('PUT', '/api/customers/cust-wolf')['name'], 'Greta Wolf-Berg');
     expect(find.text('Greta Wolf-Berg'), findsWidgets);
+  });
+
+  appTest('keeps the details e-invoices to a business or public body need', (tester) async {
+    await openCustomers(tester, server);
+    await tester.tap(find.text('Greta Wolf'));
+    await tester.pumpAndSettle();
+    expect(find.text('E-invoices'), findsNothing);
+    await tester.tap(find.byTooltip('Edit'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.widgetWithText(TextFormField, 'VAT ID'), 'DE123456789');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Buyer reference or Leitweg-ID'),
+      '991-12345-67',
+    );
+    await tester.enterText(find.widgetWithText(TextFormField, 'Peppol ID'), '991-12345-67');
+    await tapSave(tester);
+    expect(
+      find.text('Use a four-digit scheme, a colon and the ID, such as 9930:DE123456789.'),
+      findsOneWidget,
+    );
+    expect(server.requests.where((request) => request.method == 'PUT'), isEmpty);
+
+    await tester.enterText(find.widgetWithText(TextFormField, 'Peppol ID'), '0204:991-12345-67');
+    await tapSave(tester);
+    final body = server.lastBody('PUT', '/api/customers/cust-wolf');
+    expect(body['vat_id'], 'DE123456789');
+    expect(body['buyer_reference'], '991-12345-67');
+    expect(body['peppol_id'], '0204:991-12345-67');
+    expect(
+      find.text(
+        'VAT ID: DE123456789\nBuyer reference or Leitweg-ID: 991-12345-67\n'
+        'Peppol ID: 0204:991-12345-67',
+      ),
+      findsOneWidget,
+    );
   });
 }

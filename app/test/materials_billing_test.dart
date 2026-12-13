@@ -227,6 +227,14 @@ void main() {
     await tester.enterText(find.widgetWithText(TextFormField, 'Hourly rate, net'), '68,50');
     await tester.enterText(find.widgetWithText(TextFormField, 'VAT rate in %'), '19');
     await tester.enterText(find.widgetWithText(TextFormField, 'Payment term in days'), '14');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Peppol ID'), 'DE999999999');
+    await tapSave(tester);
+    expect(
+      find.text('Use a four-digit scheme, a colon and the ID, such as 9930:DE123456789.'),
+      findsOneWidget,
+    );
+
+    await tester.enterText(find.widgetWithText(TextFormField, 'Peppol ID'), '9930:DE999999999');
     await tapSave(tester);
     expect(find.text('The iban field format is invalid.'), findsOneWidget);
 
@@ -243,6 +251,7 @@ void main() {
     expect(body['payment_days'], 14);
     expect(body['country'], 'DE');
     expect(body['currency'], 'EUR');
+    expect(body['peppol_id'], '9930:DE999999999');
     expect(find.text('Saved.'), findsOneWidget);
     expect(find.widgetWithText(TextFormField, 'DE89370400440532013000'), findsOneWidget);
 

@@ -4,7 +4,7 @@ Siteline is a job-site app for trade and field-service businesses. The office pl
 
 It's one Flutter codebase for Android, iOS, web, Windows, macOS and Linux, with a Laravel API behind it.
 
-> Early development. What works today: signing in on every platform, planning jobs for customers and their sites, and each worker's own job list with checklists, time tracking, materials used, photos and the customer's signature, which works offline, a map of the day's jobs, a PDF job report, quotes that become jobs, invoices from jobs, live updates, and in-app and push notifications, in English and German.
+> Early development. What works today: signing in on every platform, planning jobs for customers and their sites, and each worker's own job list with checklists, time tracking, materials used, photos and the customer's signature, which works offline, a map of the day's jobs, a PDF job report, quotes that become jobs, invoices from jobs as PDF, XRechnung and Peppol e-invoices, live updates, and in-app and push notifications, in English and German.
 
 ## Features
 
@@ -18,11 +18,12 @@ It's one Flutter codebase for Android, iOS, web, Windows, macOS and Linux, with 
 - **Map of the day.** The day's jobs as numbered pins on an OpenStreetMap map, in the order they start, with the list below. Sites are found on the map from their address.
 - **Job report.** A PDF of the job for the customer: the details, the checklist, the time, the materials, the photos and the signature, in the app's language. Share it from a phone, download it on the web, or save it on a desktop.
 - **Quotes.** The office writes a quote for a customer's site: lines with quantities, units, prices and VAT rates, and an optional date it's valid until. A draft can be changed or deleted; marking it sent gives it the next quote number of the year and today's date, and fixes it. When the customer accepts, the quote becomes a planned job at that site, ready to schedule; a declined quote just stays on record. The PDF comes in the app's language.
-- **Invoices.** The office starts an invoice from a job. A job that came from a quote starts with the quote's lines and currency; any other job starts with a line for the time worked at the company's hourly rate and a line for each material. A draft can be changed freely (lines, prices, VAT rates, discounts, currency). Issuing it gives it the next number of the year (2026-0001, 2026-0002 and so on, without gaps), today's date and a due date from the payment term, and keeps the company's and customer's details as they were. After that it can't be changed or deleted, only marked paid or unpaid; unpaid ones past their due date show as overdue. Totals are worked out per VAT rate, to the cent, and the PDF comes in the app's language.
+- **Invoices.** The office starts an invoice from a job. A job that came from a quote starts with the quote's lines and currency; any other job starts with a line for the time worked at the company's hourly rate and a line for each material. A draft can be changed freely (lines, prices, VAT rates, discounts, currency). Issuing it gives it the next number of the year (2026-0001, 2026-0002 and so on, without gaps), today's date and a due date from the payment term, and keeps the company's and customer's details as they were. After that it can't be changed or deleted, only marked paid or unpaid; unpaid ones past their due date show as overdue. Totals are worked out per VAT rate, to the cent, and the PDF comes in the app's language. Issuing needs the company's address, VAT ID or tax number, email, phone and IBAN, so every issued invoice can also be an e-invoice.
 - **Live updates.** The office's screens show changes as they happen, without reloading, and a worker's device fetches a job as soon as it's assigned or changed. Runs on Laravel Reverb, a WebSocket server that comes with the server.
 - **Notifications.** A bell with the number of unread notifications. Workers hear when they're put on or taken off a job and when a job of theirs is cancelled; the office hears when a job is finished. Tap one to open the job.
 - **Push notifications** on Android and the web, through Firebase Cloud Messaging, so they arrive when the app is closed. Each device gets them in its own language. Off until you add your own Firebase project; see [Push notifications](#push-notifications).
 - **Customers and sites.** Search customers, page through them, and keep each customer's billing address and sites (a house, a shop, a building site).
+- **E-invoices.** An issued invoice downloads as XRechnung 3.0 (UN/CEFACT CII), the German standard, or as Peppol BIS Billing 3.0 (UBL), used across Europe. Customers can carry a VAT ID, a buyer reference such as a Leitweg-ID for public bodies, and a Peppol ID; Peppol needs the Peppol IDs of the company and the customer. Discounts become negative quantities and 0 % lines are zero-rated, as EN 16931 expects. CI checks every format with KoSIT's validator, the reference tool for German e-invoices, against the XRechnung and Peppol rules.
 - **Company details.** The owner keeps the company's address, VAT ID, tax number, bank account, hourly rate, VAT rate and payment term, for quotes and invoices. The office can see them; workers can't.
 - **Works offline.** Workers' jobs from a week ago to a month ahead are kept on the device, so they open without a connection, also after restarting the app. Starting and finishing a job, ticking off the checklist, recording time and materials, taking photos and getting the signature work offline too; each change waits in an outbox and is sent when the connection is back. See [Offline and sync](#offline-and-sync).
 - **Roles.** Owners and the office plan the work; workers see only the jobs they're assigned to. Each company sees only its own data.
@@ -36,9 +37,9 @@ It's one Flutter codebase for Android, iOS, web, Windows, macOS and Linux, with 
 | Part | Technology |
 |---|---|
 | Apps | Flutter 3.50 (Dart), Riverpod, go_router, Drift (SQLite) for offline data, flutter_secure_storage, a client generated with OpenAPI Generator |
-| Server | Laravel 13 (PHP 8.5), PostgreSQL 18, Sanctum tokens, Reverb for live updates, Firebase Cloud Messaging for push, Scramble (OpenAPI), dompdf for PDFs |
+| Server | Laravel 13 (PHP 8.5), PostgreSQL 18, Sanctum tokens, Reverb for live updates, Firebase Cloud Messaging for push, Scramble (OpenAPI), dompdf for PDFs, horstoeko/zugferd for XRechnung |
 | Maps | flutter_map with OpenStreetMap tiles, Nominatim for addresses |
-| Quality | Pest, Larastan (max level), Pint, `flutter analyze`, `flutter test` |
+| Quality | Pest, Larastan (max level), Pint, `flutter analyze`, `flutter test`, KoSIT validator for e-invoices |
 | CI | GitHub Actions: server and app checks, plus a build for all six platforms on every change |
 
 ## Download
@@ -131,6 +132,13 @@ docker compose run --rm server sh -c "vendor/bin/pint --test && vendor/bin/phpst
 cd app && dart format --set-exit-if-changed $(find lib test -name '*.dart' ! -name '*.g.dart') && flutter analyze && flutter test
 ```
 
+To check the e-invoices with KoSIT's validator, let the tests write them, then validate them. The script downloads the validator and the XRechnung and Peppol configurations once, and uses Java, or a Java container when Java isn't installed:
+
+```bash
+docker compose run --rm -e EINVOICE_SAMPLES=/app/storage/framework/testing/einvoices server vendor/bin/pest tests/Feature/EInvoiceTest.php
+scripts/validate-einvoices.sh server/storage/framework/testing/einvoices
+```
+
 ## Offline and sync
 
 Workers' apps keep their jobs in a local SQLite database (Drift; on the web, SQLite in WebAssembly). Office screens work online.
@@ -161,7 +169,7 @@ CI fails if `server/openapi.json` or `app/packages/siteline_api` is out of date.
 | `server/` | The Laravel API |
 | `app/` | The Flutter app for all platforms |
 | `app/packages/siteline_api/` | The API client, generated from `server/openapi.json` |
-| `scripts/` | `generate-api.sh` |
+| `scripts/` | `generate-api.sh`, `validate-einvoices.sh` |
 | `docker/` | The PHP development image and the test database setup |
 
 ## License

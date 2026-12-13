@@ -1282,6 +1282,91 @@
                 }
             }
         },
+        "/invoices/{invoice}/e-invoice": {
+            "get": {
+                "operationId": "invoiceEInvoice",
+                "tags": [
+                    "InvoiceEInvoice"
+                ],
+                "parameters": [
+                    {
+                        "name": "invoice",
+                        "in": "path",
+                        "required": true,
+                        "description": "The invoice ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "format",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "xrechnung",
+                                "peppol"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/xml": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Content-Disposition": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                "Only an issued invoice can be an e-invoice."
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/invoices/{invoice}/pdf": {
             "get": {
                 "operationId": "invoicePdf",
@@ -3838,6 +3923,12 @@
                             "null"
                         ]
                     },
+                    "peppol_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "iban": {
                         "type": [
                             "string",
@@ -3882,6 +3973,7 @@
                     "phone",
                     "vat_id",
                     "tax_number",
+                    "peppol_id",
                     "iban",
                     "bic",
                     "hourly_rate",
@@ -3958,6 +4050,15 @@
                             "null"
                         ],
                         "maxLength": 30
+                    },
+                    "peppol_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Peppol participant ID: an EAS scheme code and the identifier, such as 9930:DE123456789.",
+                        "pattern": "^[0-9]{4}:\\S+$",
+                        "maxLength": 100
                     },
                     "iban": {
                         "type": [
@@ -4087,6 +4188,30 @@
                         ],
                         "description": "ISO 3166-1 alpha-2, such as DE or GB.",
                         "pattern": "^[A-Z]{2}$"
+                    },
+                    "vat_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "VAT identification number with its country prefix, such as DE123456789.",
+                        "pattern": "^[A-Z]{2}[0-9A-Z+*.]{2,12}$"
+                    },
+                    "buyer_reference": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 100
+                    },
+                    "peppol_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Peppol participant ID: an EAS scheme code and the identifier, such as 9930:DE123456789.",
+                        "pattern": "^[0-9]{4}:\\S+$",
+                        "maxLength": 100
                     }
                 },
                 "required": [
@@ -4145,6 +4270,24 @@
                             "null"
                         ]
                     },
+                    "vat_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "buyer_reference": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "peppol_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "sites_count": {
                         "type": "integer"
                     },
@@ -4164,7 +4307,10 @@
                     "street",
                     "postal_code",
                     "city",
-                    "country"
+                    "country",
+                    "vat_id",
+                    "buyer_reference",
+                    "peppol_id"
                 ],
                 "title": "CustomerResource"
             },

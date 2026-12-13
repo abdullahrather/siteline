@@ -231,7 +231,7 @@
   "issueConfirmTitle": "Diese Rechnung ausstellen?",
   "issueConfirmBody": "Sie erhält die nächste Nummer und das heutige Datum. Danach lässt sie sich nicht mehr ändern oder löschen.",
   "issue": "Ausstellen",
-  "issueNeedsCompany": "Ergänzen Sie zuerst in den Firmendaten die Anschrift und die USt-IdNr. oder Steuernummer.",
+  "issueNeedsCompany": "Tragen Sie zuerst Adresse, USt-IdNr. oder Steuernummer, E-Mail, Telefon und IBAN in den Firmendaten ein.",
   "issueNeedsCustomer": "Ergänzen Sie zuerst die Rechnungsadresse des Kunden.",
   "issueNeedsLines": "Fügen Sie zuerst mindestens eine Position hinzu.",
   "markPaid": "Als bezahlt markieren",
@@ -269,5 +269,17 @@
   "sendQuoteConfirmBody": "Es erhält die nächste Nummer und das heutige Datum. Danach lässt es sich nicht mehr ändern oder löschen.",
   "acceptQuote": "Angenommen",
   "declineQuote": "Abgelehnt",
-  "quoteGrossTotal": "Gesamtbetrag"
+  "quoteGrossTotal": "Gesamtbetrag",
+  "eInvoices": "E-Rechnungen",
+  "eInvoicesHint": "Nur nötig für Kunden, die E-Rechnungen erhalten: Unternehmen und Behörden.",
+  "buyerReference": "Käuferreferenz oder Leitweg-ID",
+  "peppolId": "Peppol-ID",
+  "peppolIdInvalid": "Vierstelliges Schema, Doppelpunkt und die ID, etwa 9930:DE123456789.",
+  "eInvoice": "E-Rechnung",
+  "xrechnung": "XRechnung (Deutschland)",
+  "peppol": "Peppol BIS Billing",
+  "peppolIdHint": "Etwa 9930:DE123456789 für eine deutsche USt-IdNr.",
+  "eInvoiceNeedsCompany": "Bei Ausstellung dieser Rechnung fehlten in den Firmendaten E-Mail, Telefon oder IBAN, daher gibt es keine E-Rechnung dazu.",
+  "eInvoiceNeedsCustomer": "Bei Ausstellung dieser Rechnung hatte der Kunde keine E-Mail-Adresse, daher gibt es keine E-Rechnung dazu.",
+  "eInvoiceNeedsPeppolIds": "Peppol braucht die Peppol-ID der Firma und des Kunden. Rechnungen, die danach ausgestellt werden, können per Peppol gehen."
 }

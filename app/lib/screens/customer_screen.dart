@@ -113,6 +113,19 @@ class CustomerScreen extends ConsumerWidget {
                     '$street\n${customer.postalCode} ${customer.city}, ${customer.country}',
                   ),
                 ),
+              if ([
+                    (t.vatId, customer.vatId),
+                    (t.buyerReference, customer.buyerReference),
+                    (t.peppolId, customer.peppolId),
+                  ].where((detail) => detail.$2 != null).toList()
+                  case final details when details.isNotEmpty)
+                ListTile(
+                  leading: const Icon(Icons.description_outlined),
+                  title: Text(t.eInvoices),
+                  subtitle: Text(
+                    [for (final (label, value) in details) '$label: $value'].join('\n'),
+                  ),
+                ),
               if (customer.notes case final notes? when notes.isNotEmpty)
                 ListTile(leading: const Icon(Icons.notes), title: Text(notes)),
               Padding(

@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\ChecklistItemController;
 use App\Http\Controllers\Api\CompanyController;
 use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\InvoiceController;
+use App\Http\Controllers\Api\InvoiceEInvoiceController;
 use App\Http\Controllers\Api\InvoicePdfController;
 use App\Http\Controllers\Api\JobInvoiceController;
 use App\Http\Controllers\Api\JobPhotoController;
@@ -63,6 +64,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/invoices/{invoice}/issue', [InvoiceController::class, 'issue']);
     Route::put('/invoices/{invoice}/payment', [InvoiceController::class, 'payment']);
     Route::get('/invoices/{invoice}/pdf', InvoicePdfController::class);
+    Route::get('/invoices/{invoice}/e-invoice', InvoiceEInvoiceController::class);
 
     Route::get('/live', LiveController::class);
     Route::get('/notifications', [NotificationController::class, 'index']);

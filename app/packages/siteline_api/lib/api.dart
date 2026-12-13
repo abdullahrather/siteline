@@ -34,6 +34,7 @@ part 'api/checklist_item_api.dart';
 part 'api/company_api.dart';
 part 'api/customer_api.dart';
 part 'api/invoice_api.dart';
+part 'api/invoice_e_invoice_api.dart';
 part 'api/invoice_pdf_api.dart';
 part 'api/job_invoice_api.dart';
 part 'api/job_photo_api.dart';

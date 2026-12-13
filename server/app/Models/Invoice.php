@@ -146,7 +146,7 @@ class Invoice extends Model
     public function seller(): array
     {
         return $this->seller ?? $this->company->only([
-            'name', 'street', 'postal_code', 'city', 'country', 'email', 'phone', 'vat_id', 'tax_number', 'iban', 'bic',
+            'name', 'street', 'postal_code', 'city', 'country', 'email', 'phone', 'vat_id', 'tax_number', 'iban', 'bic', 'peppol_id',
         ]);
     }
 
@@ -157,7 +157,9 @@ class Invoice extends Model
      */
     public function buyer(): array
     {
-        return $this->buyer ?? $this->customer->only(['name', 'street', 'postal_code', 'city', 'country', 'email']);
+        return $this->buyer ?? $this->customer->only([
+            'name', 'street', 'postal_code', 'city', 'country', 'email', 'vat_id', 'buyer_reference', 'peppol_id',
+        ]);
     }
 
     /**
@@ -171,9 +173,10 @@ class Invoice extends Model
         $seller = $this->seller();
         $buyer = $this->buyer();
         $missing = [];
-        if (in_array(null, [$seller['street'], $seller['postal_code'], $seller['city']], true)
+        // Email, phone and IBAN as well, as every invoice can then be sent as an e-invoice.
+        if (in_array(null, [$seller['street'], $seller['postal_code'], $seller['city'], $seller['email'], $seller['phone'], $seller['iban']], true)
             || ($seller['vat_id'] === null && $seller['tax_number'] === null)) {
-            $missing['company'] = 'The company needs its address and a VAT ID or tax number.';
+            $missing['company'] = 'The company needs its address, a VAT ID or tax number, an email address, a phone number and an IBAN.';
         }
         if ($buyer['street'] === null) {
             $missing['customer'] = 'The customer needs a billing address.';

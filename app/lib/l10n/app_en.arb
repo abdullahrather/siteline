@@ -327,7 +327,7 @@
   "issueConfirmTitle": "Issue this invoice?",
   "issueConfirmBody": "It gets the next number and today's date. After that, it can't be changed or deleted.",
   "issue": "Issue",
-  "issueNeedsCompany": "Add the company's address and its VAT ID or tax number first, in the company details.",
+  "issueNeedsCompany": "Add the company's address, VAT ID or tax number, email, phone and IBAN first, in the company details.",
   "issueNeedsCustomer": "Add the customer's billing address first.",
   "issueNeedsLines": "Add at least one line first.",
   "markPaid": "Mark as paid",
@@ -386,5 +386,17 @@
   "sendQuoteConfirmBody": "It gets the next number and today's date. After that, it can't be changed or deleted.",
   "acceptQuote": "Accepted",
   "declineQuote": "Declined",
-  "quoteGrossTotal": "Total"
+  "quoteGrossTotal": "Total",
+  "eInvoices": "E-invoices",
+  "eInvoicesHint": "Only needed for customers who receive e-invoices: businesses and public bodies.",
+  "buyerReference": "Buyer reference or Leitweg-ID",
+  "peppolId": "Peppol ID",
+  "peppolIdInvalid": "Use a four-digit scheme, a colon and the ID, such as 9930:DE123456789.",
+  "eInvoice": "E-invoice",
+  "xrechnung": "XRechnung (Germany)",
+  "peppol": "Peppol BIS Billing",
+  "peppolIdHint": "Such as 9930:DE123456789 for a German VAT ID.",
+  "eInvoiceNeedsCompany": "The company details had no email, phone or IBAN when this invoice was issued, so it can't be an e-invoice.",
+  "eInvoiceNeedsCustomer": "The customer had no email address when this invoice was issued, so it can't be an e-invoice.",
+  "eInvoiceNeedsPeppolIds": "Peppol needs the Peppol ID of the company and of the customer. Invoices issued after both are added can go by Peppol."
 }

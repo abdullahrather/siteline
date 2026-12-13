@@ -1266,7 +1266,7 @@ abstract class AppLocalizations {
   /// No description provided for @issueNeedsCompany.
   ///
   /// In en, this message translates to:
-  /// **'Add the company\'s address and its VAT ID or tax number first, in the company details.'**
+  /// **'Add the company\'s address, VAT ID or tax number, email, phone and IBAN first, in the company details.'**
   String get issueNeedsCompany;
 
   /// No description provided for @issueNeedsCustomer.
@@ -1496,6 +1496,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Total'**
   String get quoteGrossTotal;
+
+  /// No description provided for @eInvoices.
+  ///
+  /// In en, this message translates to:
+  /// **'E-invoices'**
+  String get eInvoices;
+
+  /// No description provided for @eInvoicesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only needed for customers who receive e-invoices: businesses and public bodies.'**
+  String get eInvoicesHint;
+
+  /// No description provided for @buyerReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Buyer reference or Leitweg-ID'**
+  String get buyerReference;
+
+  /// No description provided for @peppolId.
+  ///
+  /// In en, this message translates to:
+  /// **'Peppol ID'**
+  String get peppolId;
+
+  /// No description provided for @peppolIdInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a four-digit scheme, a colon and the ID, such as 9930:DE123456789.'**
+  String get peppolIdInvalid;
+
+  /// No description provided for @eInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'E-invoice'**
+  String get eInvoice;
+
+  /// No description provided for @xrechnung.
+  ///
+  /// In en, this message translates to:
+  /// **'XRechnung (Germany)'**
+  String get xrechnung;
+
+  /// No description provided for @peppol.
+  ///
+  /// In en, this message translates to:
+  /// **'Peppol BIS Billing'**
+  String get peppol;
+
+  /// No description provided for @peppolIdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Such as 9930:DE123456789 for a German VAT ID.'**
+  String get peppolIdHint;
+
+  /// No description provided for @eInvoiceNeedsCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'The company details had no email, phone or IBAN when this invoice was issued, so it can\'t be an e-invoice.'**
+  String get eInvoiceNeedsCompany;
+
+  /// No description provided for @eInvoiceNeedsCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer had no email address when this invoice was issued, so it can\'t be an e-invoice.'**
+  String get eInvoiceNeedsCustomer;
+
+  /// No description provided for @eInvoiceNeedsPeppolIds.
+  ///
+  /// In en, this message translates to:
+  /// **'Peppol needs the Peppol ID of the company and of the customer. Invoices issued after both are added can go by Peppol.'**
+  String get eInvoiceNeedsPeppolIds;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

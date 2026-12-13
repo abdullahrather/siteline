@@ -657,7 +657,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get issueNeedsCompany =>
-      'Add the company\'s address and its VAT ID or tax number first, in the company details.';
+      'Add the company\'s address, VAT ID or tax number, email, phone and IBAN first, in the company details.';
 
   @override
   String get issueNeedsCustomer => 'Add the customer\'s billing address first.';
@@ -779,4 +779,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quoteGrossTotal => 'Total';
+
+  @override
+  String get eInvoices => 'E-invoices';
+
+  @override
+  String get eInvoicesHint =>
+      'Only needed for customers who receive e-invoices: businesses and public bodies.';
+
+  @override
+  String get buyerReference => 'Buyer reference or Leitweg-ID';
+
+  @override
+  String get peppolId => 'Peppol ID';
+
+  @override
+  String get peppolIdInvalid =>
+      'Use a four-digit scheme, a colon and the ID, such as 9930:DE123456789.';
+
+  @override
+  String get eInvoice => 'E-invoice';
+
+  @override
+  String get xrechnung => 'XRechnung (Germany)';
+
+  @override
+  String get peppol => 'Peppol BIS Billing';
+
+  @override
+  String get peppolIdHint => 'Such as 9930:DE123456789 for a German VAT ID.';
+
+  @override
+  String get eInvoiceNeedsCompany =>
+      'The company details had no email, phone or IBAN when this invoice was issued, so it can\'t be an e-invoice.';
+
+  @override
+  String get eInvoiceNeedsCustomer =>
+      'The customer had no email address when this invoice was issued, so it can\'t be an e-invoice.';
+
+  @override
+  String get eInvoiceNeedsPeppolIds =>
+      'Peppol needs the Peppol ID of the company and of the customer. Invoices issued after both are added can go by Peppol.';
 }

@@ -84,6 +84,7 @@ class Api {
   late final invoices = sl.InvoiceApi(client);
   late final jobInvoice = sl.JobInvoiceApi(client);
   late final invoicePdf = sl.InvoicePdfApi(client);
+  late final invoiceEInvoice = sl.InvoiceEInvoiceApi(client);
   late final quotes = sl.QuoteApi(client);
   late final quotePdf = sl.QuotePdfApi(client);
   late final sync = sl.SyncApi(client);

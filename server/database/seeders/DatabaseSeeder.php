@@ -31,7 +31,7 @@ class DatabaseSeeder extends Seeder
                 'street' => 'Gneisenaustraße 44', 'postal_code' => '10961', 'city' => 'Berlin',
                 'email' => 'office@lindqvist-electrical.example', 'phone' => '+49 30 5550 1234',
                 'vat_id' => 'DE999999999', 'tax_number' => '11/222/33333',
-                'iban' => 'DE89370400440532013000', 'bic' => 'LINDDEB1XXX',
+                'iban' => 'DE89370400440532013000', 'bic' => 'LINDDEB1XXX', 'peppol_id' => '9930:DE999999999',
                 'hourly_rate' => '68.00', 'vat_rate' => '19.00', 'payment_days' => 14,
             ],
         );
@@ -64,7 +64,12 @@ class DatabaseSeeder extends Seeder
         foreach ($customers as [$name, $email, $addresses]) {
             // Invoices go to the first site's address.
             [, $street, $postalCode, $city] = $addresses[0];
-            $customer = $company->customers()->create(['name' => $name, 'email' => $email, 'street' => $street, 'postal_code' => $postalCode, 'city' => $city, 'country' => 'DE']);
+            $customer = $company->customers()->create([
+                'name' => $name, 'email' => $email, 'street' => $street, 'postal_code' => $postalCode, 'city' => $city, 'country' => 'DE',
+                // The business customer with a VAT ID, which its e-invoices carry.
+                'vat_id' => $name === 'Kaya Property Management' ? 'DE123456789' : null,
+                'peppol_id' => $name === 'Kaya Property Management' ? '9930:DE123456789' : null,
+            ]);
             // Coordinates are set here, so seeding needs no geocoder.
             foreach ($addresses as [$siteName, $street, $postalCode, $city, $latitude, $longitude]) {
                 $site = $customer->sites()->make(['name' => $siteName, 'street' => $street, 'postal_code' => $postalCode, 'city' => $city, 'country' => 'DE']);

@@ -23,6 +23,7 @@ class CompanyRequest {
     this.phone,
     this.vatId,
     this.taxNumber,
+    this.peppolId,
     this.iban,
     this.bic,
     this.hourlyRate,
@@ -53,6 +54,9 @@ class CompanyRequest {
 
   String? taxNumber;
 
+  /// Peppol participant ID: an EAS scheme code and the identifier, such as 9930:DE123456789.
+  String? peppolId;
+
   String? iban;
 
   String? bic;
@@ -77,6 +81,7 @@ class CompanyRequest {
     other.phone == phone &&
     other.vatId == vatId &&
     other.taxNumber == taxNumber &&
+    other.peppolId == peppolId &&
     other.iban == iban &&
     other.bic == bic &&
     other.hourlyRate == hourlyRate &&
@@ -96,6 +101,7 @@ class CompanyRequest {
     (phone == null ? 0 : phone!.hashCode) +
     (vatId == null ? 0 : vatId!.hashCode) +
     (taxNumber == null ? 0 : taxNumber!.hashCode) +
+    (peppolId == null ? 0 : peppolId!.hashCode) +
     (iban == null ? 0 : iban!.hashCode) +
     (bic == null ? 0 : bic!.hashCode) +
     (hourlyRate == null ? 0 : hourlyRate!.hashCode) +
@@ -103,7 +109,7 @@ class CompanyRequest {
     (paymentDays == null ? 0 : paymentDays!.hashCode);
 
   @override
-  String toString() => 'CompanyRequest[name=$name, street=$street, postalCode=$postalCode, city=$city, country=$country, currency=$currency, email=$email, phone=$phone, vatId=$vatId, taxNumber=$taxNumber, iban=$iban, bic=$bic, hourlyRate=$hourlyRate, vatRate=$vatRate, paymentDays=$paymentDays]';
+  String toString() => 'CompanyRequest[name=$name, street=$street, postalCode=$postalCode, city=$city, country=$country, currency=$currency, email=$email, phone=$phone, vatId=$vatId, taxNumber=$taxNumber, peppolId=$peppolId, iban=$iban, bic=$bic, hourlyRate=$hourlyRate, vatRate=$vatRate, paymentDays=$paymentDays]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -144,6 +150,11 @@ class CompanyRequest {
       json[r'tax_number'] = this.taxNumber;
     } else {
       json[r'tax_number'] = null;
+    }
+    if (this.peppolId != null) {
+      json[r'peppol_id'] = this.peppolId;
+    } else {
+      json[r'peppol_id'] = null;
     }
     if (this.iban != null) {
       json[r'iban'] = this.iban;
@@ -204,6 +215,7 @@ class CompanyRequest {
         phone: mapValueOfType<String>(json, r'phone'),
         vatId: mapValueOfType<String>(json, r'vat_id'),
         taxNumber: mapValueOfType<String>(json, r'tax_number'),
+        peppolId: mapValueOfType<String>(json, r'peppol_id'),
         iban: mapValueOfType<String>(json, r'iban'),
         bic: mapValueOfType<String>(json, r'bic'),
         hourlyRate: json[r'hourly_rate'] == null

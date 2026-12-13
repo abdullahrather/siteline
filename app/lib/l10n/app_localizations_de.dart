@@ -663,7 +663,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get issueNeedsCompany =>
-      'Ergänzen Sie zuerst in den Firmendaten die Anschrift und die USt-IdNr. oder Steuernummer.';
+      'Tragen Sie zuerst Adresse, USt-IdNr. oder Steuernummer, E-Mail, Telefon und IBAN in den Firmendaten ein.';
 
   @override
   String get issueNeedsCustomer => 'Ergänzen Sie zuerst die Rechnungsadresse des Kunden.';
@@ -785,4 +785,45 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get quoteGrossTotal => 'Gesamtbetrag';
+
+  @override
+  String get eInvoices => 'E-Rechnungen';
+
+  @override
+  String get eInvoicesHint =>
+      'Nur nötig für Kunden, die E-Rechnungen erhalten: Unternehmen und Behörden.';
+
+  @override
+  String get buyerReference => 'Käuferreferenz oder Leitweg-ID';
+
+  @override
+  String get peppolId => 'Peppol-ID';
+
+  @override
+  String get peppolIdInvalid =>
+      'Vierstelliges Schema, Doppelpunkt und die ID, etwa 9930:DE123456789.';
+
+  @override
+  String get eInvoice => 'E-Rechnung';
+
+  @override
+  String get xrechnung => 'XRechnung (Deutschland)';
+
+  @override
+  String get peppol => 'Peppol BIS Billing';
+
+  @override
+  String get peppolIdHint => 'Etwa 9930:DE123456789 für eine deutsche USt-IdNr.';
+
+  @override
+  String get eInvoiceNeedsCompany =>
+      'Bei Ausstellung dieser Rechnung fehlten in den Firmendaten E-Mail, Telefon oder IBAN, daher gibt es keine E-Rechnung dazu.';
+
+  @override
+  String get eInvoiceNeedsCustomer =>
+      'Bei Ausstellung dieser Rechnung hatte der Kunde keine E-Mail-Adresse, daher gibt es keine E-Rechnung dazu.';
+
+  @override
+  String get eInvoiceNeedsPeppolIds =>
+      'Peppol braucht die Peppol-ID der Firma und des Kunden. Rechnungen, die danach ausgestellt werden, können per Peppol gehen.';
 }

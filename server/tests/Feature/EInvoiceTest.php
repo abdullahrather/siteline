@@ -1,0 +1,202 @@
+<?php
+
+use App\Enums\Role;
+use App\Models\Invoice;
+use App\Models\User;
+use Illuminate\Support\Carbon;
+use Illuminate\Testing\TestResponse;
+
+/**
+ * An issued invoice with labour, materials, a discount, a 7 % line and a 0 % line, to a
+ * customer with a VAT ID.
+ */
+function eInvoice(User $office): Invoice
+{
+    $job = invoiceJob($office);
+    $office->company->update(['peppol_id' => '9930:DE999999999']);
+    $job->customer->update(['vat_id' => 'DE123456789', 'peppol_id' => '9930:DE123456789']);
+    $id = test()->postJson("/api/jobs/{$job->id}/invoice")->json('data.id');
+    test()->putJson("/api/invoices/{$id}", ['title' => 'Kitchen', 'currency' => 'EUR', 'lines' => [
+        ...invoiceLines(),
+        ['description' => 'Wiring guide (book)', 'quantity' => 1, 'unit' => 'piece', 'unit_price' => 24.9, 'vat_rate' => 7],
+        ['description' => 'Solar module', 'quantity' => 2, 'unit' => 'piece', 'unit_price' => 180, 'vat_rate' => 0],
+        ['description' => 'Discount', 'quantity' => 1, 'unit' => 'piece', 'unit_price' => -5.5, 'vat_rate' => 19],
+    ]])->assertOk();
+    test()->postJson("/api/invoices/{$id}/issue")->assertOk();
+
+    return Invoice::findOrFail($id);
+}
+
+/** The response's XML, searchable with the given namespace prefixes. */
+function eInvoiceXml(TestResponse $response, array $namespaces): DOMXPath
+{
+    $document = new DOMDocument;
+    $document->loadXML((string) $response->getContent());
+    $xpath = new DOMXPath($document);
+    foreach ($namespaces as $prefix => $uri) {
+        $xpath->registerNamespace($prefix, $uri);
+    }
+
+    return $xpath;
+}
+
+/** Keeps the file for the KoSIT validator, when CI asks for it (see scripts/validate-einvoices.sh). */
+function keepForValidation(TestResponse $response, string $name): void
+{
+    if (is_string($directory = getenv('EINVOICE_SAMPLES')) && $directory !== '') {
+        @mkdir($directory, recursive: true);
+        file_put_contents("{$directory}/{$name}", $response->getContent());
+    }
+}
+
+beforeEach(fn () => Carbon::setTestNow('2026-12-14 10:00:00'));
+
+it('writes the invoice as XRechnung', function () {
+    $invoice = eInvoice(member(Role::Office));
+
+    $response = $this->get("/api/invoices/{$invoice->id}/e-invoice?format=xrechnung")
+        ->assertOk()
+        ->assertHeader('Content-Type', 'application/xml')
+        ->assertDownload('2026-0001-xrechnung.xml');
+    keepForValidation($response, 'xrechnung.xml');
+    $xml = eInvoiceXml($response, [
+        'rsm' => 'urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100',
+        'ram' => 'urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100',
+        'udt' => 'urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100',
+    ]);
+    $value = fn (string $path) => $xml->evaluate("string({$path})");
+
+    expect($value('//rsm:ExchangedDocumentContext/ram:GuidelineSpecifiedDocumentContextParameter/ram:ID'))
+        ->toBe('urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0')
+        ->and($value('//rsm:ExchangedDocument/ram:ID'))->toBe('2026-0001')
+        ->and($value('//rsm:ExchangedDocument/ram:TypeCode'))->toBe('380')
+        ->and($value('//rsm:ExchangedDocument/ram:IssueDateTime/udt:DateTimeString'))->toBe('20261214')
+        // No buyer reference given, so the invoice number stands in.
+        ->and($value('//ram:BuyerReference'))->toBe('2026-0001')
+        ->and($value('//ram:SellerTradeParty/ram:URIUniversalCommunication/ram:URIID'))->toBe('office@lindqvist.example')
+        ->and($value('//ram:SellerTradeParty/ram:DefinedTradeContact/ram:TelephoneUniversalCommunication/ram:CompleteNumber'))->toBe('+49 30 5550 1234')
+        ->and($value('//ram:SellerTradeParty/ram:SpecifiedTaxRegistration/ram:ID[@schemeID="VA"]'))->toBe('DE999999999')
+        ->and($value('//ram:BuyerTradeParty/ram:Name'))->toBe('Hoffmann Bakery')
+        ->and($value('//ram:BuyerTradeParty/ram:SpecifiedTaxRegistration/ram:ID[@schemeID="VA"]'))->toBe('DE123456789')
+        ->and($value('//ram:BuyerTradeParty/ram:URIUniversalCommunication/ram:URIID'))->toBe('orders@hoffmann.example')
+        ->and($value('//ram:SpecifiedTradeSettlementPaymentMeans/ram:TypeCode'))->toBe('58')
+        ->and($value('//ram:PayeePartyCreditorFinancialAccount/ram:IBANID'))->toBe('DE89370400440532013000')
+        ->and($value('//ram:SpecifiedTradePaymentTerms/ram:DueDateDateTime/udt:DateTimeString'))->toBe('20261228')
+        ->and($value('count(//ram:IncludedSupplyChainTradeLineItem)'))->toBe('6')
+        ->and($value('//ram:IncludedSupplyChainTradeLineItem[1]/ram:SpecifiedLineTradeDelivery/ram:BilledQuantity'))->toBe('1.830')
+        ->and($value('//ram:IncludedSupplyChainTradeLineItem[1]/ram:SpecifiedLineTradeDelivery/ram:BilledQuantity/@unitCode'))->toBe('HUR')
+        ->and($value('//ram:IncludedSupplyChainTradeLineItem[3]/ram:SpecifiedLineTradeDelivery/ram:BilledQuantity/@unitCode'))->toBe('MTR')
+        // The discount: a negative quantity at a positive price.
+        ->and($value('//ram:IncludedSupplyChainTradeLineItem[6]/ram:SpecifiedLineTradeDelivery/ram:BilledQuantity'))->toBe('-1.000')
+        ->and($value('//ram:IncludedSupplyChainTradeLineItem[6]/ram:SpecifiedLineTradeAgreement/ram:NetPriceProductTradePrice/ram:ChargeAmount'))->toBe('5.50')
+        ->and($value('//ram:IncludedSupplyChainTradeLineItem[6]/ram:SpecifiedLineTradeSettlement/ram:SpecifiedTradeSettlementLineMonetarySummation/ram:LineTotalAmount'))->toBe('-5.50')
+        ->and($value('//ram:IncludedSupplyChainTradeLineItem[5]/ram:SpecifiedLineTradeSettlement/ram:ApplicableTradeTax/ram:CategoryCode'))->toBe('Z')
+        ->and($value('count(//ram:ApplicableHeaderTradeSettlement/ram:ApplicableTradeTax)'))->toBe('3')
+        // 161.74 at 19 % (30.73 VAT), 24.90 at 7 % (1.74), 360.00 at 0 %.
+        ->and($value('//ram:SpecifiedTradeSettlementHeaderMonetarySummation/ram:LineTotalAmount'))->toBe('546.64')
+        ->and($value('//ram:SpecifiedTradeSettlementHeaderMonetarySummation/ram:TaxTotalAmount'))->toBe('32.47')
+        ->and($value('//ram:SpecifiedTradeSettlementHeaderMonetarySummation/ram:DuePayableAmount'))->toBe('579.11');
+});
+
+it('writes the invoice as Peppol BIS Billing', function () {
+    $invoice = eInvoice(member(Role::Office));
+
+    $response = $this->get("/api/invoices/{$invoice->id}/e-invoice?format=peppol")
+        ->assertOk()
+        ->assertDownload('2026-0001-peppol.xml');
+    keepForValidation($response, 'peppol.xml');
+    $xml = eInvoiceXml($response, [
+        'ubl' => 'urn:oasis:names:specification:ubl:schema:xsd:Invoice-2',
+        'cac' => 'urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2',
+        'cbc' => 'urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2',
+    ]);
+    $value = fn (string $path) => $xml->evaluate("string({$path})");
+
+    expect($value('/ubl:Invoice/cbc:CustomizationID'))->toBe('urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0')
+        ->and($value('/ubl:Invoice/cbc:ID'))->toBe('2026-0001')
+        ->and($value('/ubl:Invoice/cbc:IssueDate'))->toBe('2026-12-14')
+        ->and($value('/ubl:Invoice/cbc:DueDate'))->toBe('2026-12-28')
+        ->and($value('/ubl:Invoice/cbc:BuyerReference'))->toBe('2026-0001')
+        ->and($value('//cac:AccountingSupplierParty//cbc:EndpointID'))->toBe('DE999999999')
+        ->and($value('//cac:AccountingSupplierParty//cbc:EndpointID/@schemeID'))->toBe('9930')
+        ->and($value('//cac:AccountingSupplierParty//cac:Contact/cbc:ElectronicMail'))->toBe('office@lindqvist.example')
+        ->and($value('//cac:AccountingSupplierParty//cac:PartyTaxScheme[cac:TaxScheme/cbc:ID="VAT"]/cbc:CompanyID'))->toBe('DE999999999')
+        ->and($value('//cac:AccountingCustomerParty//cbc:EndpointID'))->toBe('DE123456789')
+        ->and($value('//cac:AccountingCustomerParty//cac:PartyTaxScheme/cbc:CompanyID'))->toBe('DE123456789')
+        ->and($value('//cac:PayeeFinancialAccount/cbc:ID'))->toBe('DE89370400440532013000')
+        ->and($value('count(//cac:InvoiceLine)'))->toBe('6')
+        ->and($value('//cac:InvoiceLine[1]/cbc:InvoicedQuantity'))->toBe('1.830')
+        ->and($value('//cac:InvoiceLine[1]/cbc:InvoicedQuantity/@unitCode'))->toBe('HUR')
+        ->and($value('//cac:InvoiceLine[6]/cbc:InvoicedQuantity'))->toBe('-1.000')
+        ->and($value('//cac:InvoiceLine[6]/cbc:LineExtensionAmount'))->toBe('-5.50')
+        ->and($value('//cac:InvoiceLine[6]/cac:Price/cbc:PriceAmount'))->toBe('5.50')
+        ->and($value('//cac:InvoiceLine[5]/cac:Item/cac:ClassifiedTaxCategory/cbc:ID'))->toBe('Z')
+        ->and($value('count(//cac:TaxTotal/cac:TaxSubtotal)'))->toBe('3')
+        ->and($value('//cac:LegalMonetaryTotal/cbc:LineExtensionAmount'))->toBe('546.64')
+        ->and($value('//cac:TaxTotal/cbc:TaxAmount'))->toBe('32.47')
+        ->and($value('//cac:LegalMonetaryTotal/cbc:PayableAmount'))->toBe('579.11')
+        ->and($value('//cac:LegalMonetaryTotal/cbc:PayableAmount/@currencyID'))->toBe('EUR');
+});
+
+it('routes the invoice with the customer\'s buyer reference, such as a Leitweg-ID', function () {
+    $office = member(Role::Office);
+    $job = invoiceJob($office);
+    // A public body: Peppol delivers to its Leitweg-ID (scheme 0204).
+    $office->company->update(['peppol_id' => '9930:DE999999999']);
+    $job->customer->update(['buyer_reference' => '991-12345-67', 'peppol_id' => '0204:991-12345-67']);
+    $id = $this->postJson("/api/jobs/{$job->id}/invoice")->json('data.id');
+    $this->postJson("/api/invoices/{$id}/issue")->assertOk();
+    // Set when the invoice was issued; a later change doesn't apply to it.
+    $job->customer->update(['buyer_reference' => 'changed']);
+
+    $response = $this->get("/api/invoices/{$id}/e-invoice?format=xrechnung")->assertOk();
+    keepForValidation($response, 'xrechnung-leitweg.xml');
+    expect(eInvoiceXml($response, ['ram' => 'urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100'])
+        ->evaluate('string(//ram:BuyerReference)'))->toBe('991-12345-67');
+    $peppol = $this->get("/api/invoices/{$id}/e-invoice?format=peppol")->assertOk();
+    keepForValidation($peppol, 'peppol-leitweg.xml');
+    expect($peppol->getContent())->toContain('<cbc:BuyerReference>991-12345-67</cbc:BuyerReference>')
+        ->toContain('<cbc:EndpointID schemeID="0204">991-12345-67</cbc:EndpointID>');
+});
+
+it('makes e-invoices of issued invoices only, and says what they lacked when issued', function () {
+    $office = member(Role::Office);
+    $job = invoiceJob($office);
+    $id = $this->postJson("/api/jobs/{$job->id}/invoice")->json('data.id');
+
+    $this->getJson("/api/invoices/{$id}/e-invoice?format=xrechnung")->assertConflict();
+    $this->getJson("/api/invoices/{$id}/e-invoice?format=pdf")->assertUnprocessable()->assertJsonValidationErrors(['format']);
+
+    // Without Peppol IDs there is XRechnung, but no Peppol.
+    $this->postJson("/api/invoices/{$id}/issue")->assertOk();
+    $this->get("/api/invoices/{$id}/e-invoice?format=xrechnung")->assertOk();
+    $this->getJson("/api/invoices/{$id}/e-invoice?format=peppol")
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['peppol_id'])
+        ->assertJsonMissingValidationErrors(['company', 'customer']);
+
+    $job = invoiceJob($office);
+    $id = $this->postJson("/api/jobs/{$job->id}/invoice")->json('data.id');
+    $job->customer->update(['email' => null]);
+    $this->postJson("/api/invoices/{$id}/issue")->assertOk();
+    $this->getJson("/api/invoices/{$id}/e-invoice?format=peppol")
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['customer']);
+
+    // Issued before issuing asked for the company's email, phone and IBAN.
+    $old = eInvoice($office);
+    $old->forceFill(['seller' => [...$old->seller, 'email' => null, 'phone' => null, 'iban' => null]])->save();
+    $this->getJson("/api/invoices/{$old->id}/e-invoice?format=xrechnung")
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['company'])
+        ->assertJsonMissingValidationErrors(['customer']);
+});
+
+it('keeps e-invoices from workers and other companies', function () {
+    $invoice = eInvoice(member(Role::Office));
+
+    member(Role::Worker, $invoice->company);
+    $this->getJson("/api/invoices/{$invoice->id}/e-invoice?format=xrechnung")->assertForbidden();
+    member(Role::Office);
+    $this->getJson("/api/invoices/{$invoice->id}/e-invoice?format=xrechnung")->assertNotFound();
+});

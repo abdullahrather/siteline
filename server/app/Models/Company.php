@@ -25,7 +25,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $vat_rate
  * @property int|null $payment_days
  */
-#[Fillable(['name', 'country', 'currency', 'timezone', 'street', 'postal_code', 'city', 'email', 'phone', 'vat_id', 'tax_number', 'iban', 'bic', 'hourly_rate', 'vat_rate', 'payment_days'])]
+#[Fillable(['name', 'country', 'currency', 'timezone', 'street', 'postal_code', 'city', 'email', 'phone', 'vat_id', 'tax_number', 'iban', 'bic', 'hourly_rate', 'vat_rate', 'payment_days', 'peppol_id'])]
 class Company extends Model
 {
     /** @use HasFactory<CompanyFactory> */

@@ -22,6 +22,9 @@ class CustomersStore201ResponseData {
     required this.postalCode,
     required this.city,
     required this.country,
+    required this.vatId,
+    required this.buyerReference,
+    required this.peppolId,
     this.sitesCount,
     this.sites = const [],
   });
@@ -44,6 +47,12 @@ class CustomersStore201ResponseData {
 
   String? country;
 
+  String? vatId;
+
+  String? buyerReference;
+
+  String? peppolId;
+
   ///
   /// Please note: This property should have been non-nullable! Since the specification file
   /// does not include a default value (using the "default:" property), however, the generated
@@ -65,6 +74,9 @@ class CustomersStore201ResponseData {
     other.postalCode == postalCode &&
     other.city == city &&
     other.country == country &&
+    other.vatId == vatId &&
+    other.buyerReference == buyerReference &&
+    other.peppolId == peppolId &&
     other.sitesCount == sitesCount &&
     _deepEquality.equals(other.sites, sites);
 
@@ -80,11 +92,14 @@ class CustomersStore201ResponseData {
     (postalCode == null ? 0 : postalCode!.hashCode) +
     (city == null ? 0 : city!.hashCode) +
     (country == null ? 0 : country!.hashCode) +
+    (vatId == null ? 0 : vatId!.hashCode) +
+    (buyerReference == null ? 0 : buyerReference!.hashCode) +
+    (peppolId == null ? 0 : peppolId!.hashCode) +
     (sitesCount == null ? 0 : sitesCount!.hashCode) +
     (sites.hashCode);
 
   @override
-  String toString() => 'CustomersStore201ResponseData[id=$id, name=$name, email=$email, phone=$phone, notes=$notes, street=$street, postalCode=$postalCode, city=$city, country=$country, sitesCount=$sitesCount, sites=$sites]';
+  String toString() => 'CustomersStore201ResponseData[id=$id, name=$name, email=$email, phone=$phone, notes=$notes, street=$street, postalCode=$postalCode, city=$city, country=$country, vatId=$vatId, buyerReference=$buyerReference, peppolId=$peppolId, sitesCount=$sitesCount, sites=$sites]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -125,6 +140,21 @@ class CustomersStore201ResponseData {
     } else {
       json[r'country'] = null;
     }
+    if (this.vatId != null) {
+      json[r'vat_id'] = this.vatId;
+    } else {
+      json[r'vat_id'] = null;
+    }
+    if (this.buyerReference != null) {
+      json[r'buyer_reference'] = this.buyerReference;
+    } else {
+      json[r'buyer_reference'] = null;
+    }
+    if (this.peppolId != null) {
+      json[r'peppol_id'] = this.peppolId;
+    } else {
+      json[r'peppol_id'] = null;
+    }
     if (this.sitesCount != null) {
       json[r'sites_count'] = this.sitesCount;
     } else {
@@ -156,6 +186,9 @@ class CustomersStore201ResponseData {
         assert(json.containsKey(r'postal_code'), 'Required key "CustomersStore201ResponseData[postal_code]" is missing from JSON.');
         assert(json.containsKey(r'city'), 'Required key "CustomersStore201ResponseData[city]" is missing from JSON.');
         assert(json.containsKey(r'country'), 'Required key "CustomersStore201ResponseData[country]" is missing from JSON.');
+        assert(json.containsKey(r'vat_id'), 'Required key "CustomersStore201ResponseData[vat_id]" is missing from JSON.');
+        assert(json.containsKey(r'buyer_reference'), 'Required key "CustomersStore201ResponseData[buyer_reference]" is missing from JSON.');
+        assert(json.containsKey(r'peppol_id'), 'Required key "CustomersStore201ResponseData[peppol_id]" is missing from JSON.');
         assert(json.containsKey(r'sites'), 'Required key "CustomersStore201ResponseData[sites]" is missing from JSON.');
         assert(json[r'sites'] != null, 'Required key "CustomersStore201ResponseData[sites]" has a null value in JSON.');
         return true;
@@ -171,6 +204,9 @@ class CustomersStore201ResponseData {
         postalCode: mapValueOfType<String>(json, r'postal_code'),
         city: mapValueOfType<String>(json, r'city'),
         country: mapValueOfType<String>(json, r'country'),
+        vatId: mapValueOfType<String>(json, r'vat_id'),
+        buyerReference: mapValueOfType<String>(json, r'buyer_reference'),
+        peppolId: mapValueOfType<String>(json, r'peppol_id'),
         sitesCount: mapValueOfType<int>(json, r'sites_count'),
         sites: SiteResource.listFromJson(json[r'sites']),
       );
@@ -229,6 +265,9 @@ class CustomersStore201ResponseData {
     'postal_code',
     'city',
     'country',
+    'vat_id',
+    'buyer_reference',
+    'peppol_id',
     'sites',
   };
 }

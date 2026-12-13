@@ -6,40 +6,10 @@ use App\Models\Customer;
 use App\Models\Invoice;
 use App\Models\Site;
 use App\Models\User;
-use App\Models\WorkOrder;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Smalot\PdfParser\Parser;
-
-/** A finished job: 1 h 50 min of work, 4 sockets and 6 m of cable. */
-function invoiceJob(User $user): WorkOrder
-{
-    $user->company->update([
-        'street' => 'Gneisenaustraße 44', 'postal_code' => '10961', 'city' => 'Berlin', 'vat_id' => 'DE999999999',
-        'iban' => 'DE89370400440532013000', 'hourly_rate' => '68.00', 'vat_rate' => '19.00', 'payment_days' => 14,
-    ]);
-    $customer = Customer::factory()->for($user->company)->create([
-        'name' => 'Hoffmann Bakery', 'street' => 'Lindenstraße 12', 'postal_code' => '10969', 'city' => 'Berlin', 'country' => 'DE',
-    ]);
-    $job = WorkOrder::factory()->for(Site::factory()->for($customer))->create(['title' => 'Replace kitchen sockets']);
-    $job->timeEntries()->forceCreate(['user_id' => $user->id, 'started_at' => '2026-12-14 07:00:00', 'ended_at' => '2026-12-14 08:50:00']);
-    $job->timeEntries()->forceCreate(['user_id' => $user->id, 'started_at' => '2026-12-14 09:00:00', 'ended_at' => null]);
-    $job->materials()->forceCreate(['user_id' => $user->id, 'description' => 'Socket outlet', 'quantity' => 4, 'unit' => 'piece']);
-    $job->materials()->forceCreate(['user_id' => $user->id, 'description' => 'Cable', 'quantity' => 6, 'unit' => 'metre']);
-
-    return $job;
-}
-
-/** Lines for PUT /api/invoices/{id}. */
-function invoiceLines(): array
-{
-    return [
-        ['description' => 'Labour', 'quantity' => 1.83, 'unit' => 'hour', 'unit_price' => 68, 'vat_rate' => 19],
-        ['description' => 'Socket outlet', 'quantity' => 4, 'unit' => 'piece', 'unit_price' => 8.9, 'vat_rate' => 19],
-        ['description' => 'Cable', 'quantity' => 6, 'unit' => 'metre', 'unit_price' => '1.20', 'vat_rate' => 19],
-    ];
-}
 
 function issuedInvoice(User $office): Invoice
 {
@@ -157,6 +127,20 @@ it('says what is missing before an invoice can be issued', function () {
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['company', 'customer', 'lines']);
     expect($invoice->fresh()->status)->toBe(InvoiceStatus::Draft);
+});
+
+it('issues only once the company has what e-invoices need: email, phone and IBAN', function () {
+    $office = member(Role::Office);
+    $invoice = Invoice::startFor(invoiceJob($office));
+    $office->company->update(['email' => null, 'phone' => null, 'iban' => null]);
+
+    $this->postJson("/api/invoices/{$invoice->id}/issue")
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['company'])
+        ->assertJsonMissingValidationErrors(['customer', 'lines']);
+
+    $office->company->update(['email' => 'office@lindqvist.example', 'phone' => '+49 30 5550 1234', 'iban' => 'DE89370400440532013000']);
+    $this->postJson("/api/invoices/{$invoice->id}/issue")->assertOk();
 });
 
 it('issues with the next number, dated in the company\'s time zone, and fixes it', function () {
