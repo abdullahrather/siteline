@@ -18,6 +18,7 @@ class UserResource {
     required this.email,
     required this.role,
     this.company,
+    required this.canDictate,
   });
 
   int id;
@@ -36,13 +37,17 @@ class UserResource {
   ///
   CompanyResource? company;
 
+  /// Whether the server can turn spoken words into work notes (see config/services.php).
+  bool canDictate;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is UserResource &&
     other.id == id &&
     other.name == name &&
     other.email == email &&
     other.role == role &&
-    other.company == company;
+    other.company == company &&
+    other.canDictate == canDictate;
 
   @override
   int get hashCode =>
@@ -51,10 +56,11 @@ class UserResource {
     (name.hashCode) +
     (email.hashCode) +
     (role.hashCode) +
-    (company == null ? 0 : company!.hashCode);
+    (company == null ? 0 : company!.hashCode) +
+    (canDictate.hashCode);
 
   @override
-  String toString() => 'UserResource[id=$id, name=$name, email=$email, role=$role, company=$company]';
+  String toString() => 'UserResource[id=$id, name=$name, email=$email, role=$role, company=$company, canDictate=$canDictate]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -67,6 +73,7 @@ class UserResource {
     } else {
       json[r'company'] = null;
     }
+      json[r'can_dictate'] = this.canDictate;
     return json;
   }
 
@@ -89,6 +96,8 @@ class UserResource {
         assert(json[r'email'] != null, 'Required key "UserResource[email]" has a null value in JSON.');
         assert(json.containsKey(r'role'), 'Required key "UserResource[role]" is missing from JSON.');
         assert(json[r'role'] != null, 'Required key "UserResource[role]" has a null value in JSON.');
+        assert(json.containsKey(r'can_dictate'), 'Required key "UserResource[can_dictate]" is missing from JSON.');
+        assert(json[r'can_dictate'] != null, 'Required key "UserResource[can_dictate]" has a null value in JSON.');
         return true;
       }());
 
@@ -98,6 +107,7 @@ class UserResource {
         email: mapValueOfType<String>(json, r'email')!,
         role: Role.fromJson(json[r'role'])!,
         company: CompanyResource.fromJson(json[r'company']),
+        canDictate: mapValueOfType<bool>(json, r'can_dictate')!,
       );
     }
     return null;
@@ -149,6 +159,7 @@ class UserResource {
     'name',
     'email',
     'role',
+    'can_dictate',
   };
 }
 

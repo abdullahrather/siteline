@@ -1433,6 +1433,167 @@
                 }
             }
         },
+        "/jobs/{job}/dictation": {
+            "post": {
+                "operationId": "jobDictation",
+                "tags": [
+                    "JobDictation"
+                ],
+                "parameters": [
+                    {
+                        "name": "job",
+                        "in": "path",
+                        "required": true,
+                        "description": "The job ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "audio": {
+                                        "type": "string",
+                                        "format": "binary",
+                                        "contentMediaType": "application/octet-stream",
+                                        "description": "Up to 25 MB: a few minutes in the formats phones and browsers record."
+                                    },
+                                    "language": {
+                                        "type": "string",
+                                        "enum": [
+                                            "en",
+                                            "de"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "audio",
+                                    "language"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "transcript": {
+                                                    "type": "string"
+                                                },
+                                                "work_notes": {
+                                                    "type": "string"
+                                                },
+                                                "materials": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "description": {
+                                                                "type": "string"
+                                                            },
+                                                            "quantity": {
+                                                                "type": "number"
+                                                            },
+                                                            "unit": {
+                                                                "anyOf": [
+                                                                    {
+                                                                        "type": "string"
+                                                                    },
+                                                                    {
+                                                                        "type": "string",
+                                                                        "enum": [
+                                                                            ""
+                                                                        ]
+                                                                    }
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "description",
+                                                            "quantity",
+                                                            "unit"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "transcript",
+                                                "work_notes",
+                                                "materials"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "anyOf": [
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "const": "Dictation is not available right now."
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ]
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "const": "Dictation is off on this server."
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/jobs/{job}/invoice": {
             "post": {
                 "operationId": "jobInvoice",
@@ -5224,13 +5385,18 @@
                     },
                     "company": {
                         "$ref": "#/components/schemas/CompanyResource"
+                    },
+                    "can_dictate": {
+                        "type": "boolean",
+                        "description": "Whether the server can turn spoken words into work notes (see config/services.php)."
                     }
                 },
                 "required": [
                     "id",
                     "name",
                     "email",
-                    "role"
+                    "role",
+                    "can_dictate"
                 ],
                 "title": "UserResource"
             },

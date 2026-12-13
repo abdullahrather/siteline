@@ -18,6 +18,7 @@ class AuthLogin200ResponseUser {
     required this.email,
     required this.role,
     required this.company,
+    required this.canDictate,
   });
 
   int id;
@@ -30,13 +31,17 @@ class AuthLogin200ResponseUser {
 
   CompanyResource company;
 
+  /// Whether the server can turn spoken words into work notes (see config/services.php).
+  bool canDictate;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is AuthLogin200ResponseUser &&
     other.id == id &&
     other.name == name &&
     other.email == email &&
     other.role == role &&
-    other.company == company;
+    other.company == company &&
+    other.canDictate == canDictate;
 
   @override
   int get hashCode =>
@@ -45,10 +50,11 @@ class AuthLogin200ResponseUser {
     (name.hashCode) +
     (email.hashCode) +
     (role.hashCode) +
-    (company.hashCode);
+    (company.hashCode) +
+    (canDictate.hashCode);
 
   @override
-  String toString() => 'AuthLogin200ResponseUser[id=$id, name=$name, email=$email, role=$role, company=$company]';
+  String toString() => 'AuthLogin200ResponseUser[id=$id, name=$name, email=$email, role=$role, company=$company, canDictate=$canDictate]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -57,6 +63,7 @@ class AuthLogin200ResponseUser {
       json[r'email'] = this.email;
       json[r'role'] = this.role;
       json[r'company'] = this.company;
+      json[r'can_dictate'] = this.canDictate;
     return json;
   }
 
@@ -81,6 +88,8 @@ class AuthLogin200ResponseUser {
         assert(json[r'role'] != null, 'Required key "AuthLogin200ResponseUser[role]" has a null value in JSON.');
         assert(json.containsKey(r'company'), 'Required key "AuthLogin200ResponseUser[company]" is missing from JSON.');
         assert(json[r'company'] != null, 'Required key "AuthLogin200ResponseUser[company]" has a null value in JSON.');
+        assert(json.containsKey(r'can_dictate'), 'Required key "AuthLogin200ResponseUser[can_dictate]" is missing from JSON.');
+        assert(json[r'can_dictate'] != null, 'Required key "AuthLogin200ResponseUser[can_dictate]" has a null value in JSON.');
         return true;
       }());
 
@@ -90,6 +99,7 @@ class AuthLogin200ResponseUser {
         email: mapValueOfType<String>(json, r'email')!,
         role: Role.fromJson(json[r'role'])!,
         company: CompanyResource.fromJson(json[r'company'])!,
+        canDictate: mapValueOfType<bool>(json, r'can_dictate')!,
       );
     }
     return null;
@@ -142,6 +152,7 @@ class AuthLogin200ResponseUser {
     'email',
     'role',
     'company',
+    'can_dictate',
   };
 }
 

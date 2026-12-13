@@ -46,4 +46,15 @@ return [
         'credentials' => env('FCM_CREDENTIALS'),
     ],
 
+    // Dictation: a Whisper server with an OpenAI-style API, such as a local speaches, turns speech
+    // into text, and Ollama writes the work notes and materials from it. Without both URLs,
+    // dictation is off.
+    'dictation' => [
+        'whisper_url' => env('DICTATION_WHISPER_URL'),
+        'whisper_model' => env('DICTATION_WHISPER_MODEL', 'Systran/faster-whisper-small'),
+        'ollama_url' => env('DICTATION_OLLAMA_URL'),
+        'ollama_model' => env('DICTATION_OLLAMA_MODEL', 'qwen3.5:9b'),
+        'timeout' => (int) env('DICTATION_TIMEOUT', 120),
+    ],
+
 ];
