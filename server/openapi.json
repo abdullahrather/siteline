@@ -1509,17 +1509,7 @@
                                                                 "type": "number"
                                                             },
                                                             "unit": {
-                                                                "anyOf": [
-                                                                    {
-                                                                        "type": "string"
-                                                                    },
-                                                                    {
-                                                                        "type": "string",
-                                                                        "enum": [
-                                                                            ""
-                                                                        ]
-                                                                    }
-                                                                ]
+                                                                "$ref": "#/components/schemas/Unit"
                                                             }
                                                         },
                                                         "required": [
@@ -1539,41 +1529,6 @@
                                     },
                                     "required": [
                                         "data"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "503": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "anyOf": [
-                                        {
-                                            "type": "object",
-                                            "properties": {
-                                                "message": {
-                                                    "type": "string",
-                                                    "const": "Dictation is not available right now."
-                                                }
-                                            },
-                                            "required": [
-                                                "message"
-                                            ]
-                                        },
-                                        {
-                                            "type": "object",
-                                            "properties": {
-                                                "message": {
-                                                    "type": "string",
-                                                    "const": "Dictation is off on this server."
-                                                }
-                                            },
-                                            "required": [
-                                                "message"
-                                            ]
-                                        }
                                     ]
                                 }
                             }
@@ -5388,15 +5343,14 @@
                     },
                     "can_dictate": {
                         "type": "boolean",
-                        "description": "Whether the server can turn spoken words into work notes (see config/services.php)."
+                        "description": "Whether the server can turn spoken words into work notes (see config/services.php).\nOnly on the signed-in person's own profile, which is the one that carries the company."
                     }
                 },
                 "required": [
                     "id",
                     "name",
                     "email",
-                    "role",
-                    "can_dictate"
+                    "role"
                 ],
                 "title": "UserResource"
             },

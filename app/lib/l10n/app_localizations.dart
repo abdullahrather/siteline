@@ -1646,6 +1646,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What was done, what\'s still open, and anything the customer should know.'**
   String get workNotesHint;
+
+  /// No description provided for @dictate.
+  ///
+  /// In en, this message translates to:
+  /// **'Dictate'**
+  String get dictate;
+
+  /// No description provided for @listening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening…'**
+  String get listening;
+
+  /// No description provided for @dictationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Say what you did, what you used, and what\'s still open.'**
+  String get dictationHint;
+
+  /// No description provided for @stopDictating.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get stopDictating;
+
+  /// No description provided for @writingUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing it up…'**
+  String get writingUp;
+
+  /// No description provided for @nothingHeard.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing could be heard. Try again closer to the microphone.'**
+  String get nothingHeard;
+
+  /// No description provided for @dictationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Dictation isn\'t available right now. Try again later, or type the notes.'**
+  String get dictationUnavailable;
+
+  /// No description provided for @microphoneNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Siteline needs the microphone to dictate. Allow it in your settings.'**
+  String get microphoneNeeded;
+
+  /// No description provided for @addToJob.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to job'**
+  String get addToJob;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

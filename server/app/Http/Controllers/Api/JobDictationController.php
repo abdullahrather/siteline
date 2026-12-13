@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\Unit;
 use App\Http\Controllers\Controller;
 use App\Models\WorkOrder;
 use App\Services\Dictation;
@@ -23,6 +24,9 @@ use RuntimeException;
  */
 class JobDictationController extends Controller
 {
+    /**
+     * @response array{data: array{transcript: string, work_notes: string, materials: list<array{description: string, quantity: float, unit: Unit}>}}
+     */
     public function __invoke(Request $request, WorkOrder $job, Dictation $dictation): JsonResponse
     {
         Gate::authorize('view', $job);

@@ -48,7 +48,7 @@ class Dictation
     /**
      * Work notes and materials from [transcript], in [language].
      *
-     * @return array{work_notes: string, materials: list<array{description: string, quantity: float, unit: string}>}
+     * @return array{work_notes: string, materials: list<array{description: string, quantity: float, unit: Unit}>}
      *
      * @throws RuntimeException when Ollama can't be reached, fails, or answers in another shape.
      */
@@ -120,8 +120,8 @@ class Dictation
         foreach ($answer['materials'] as $material) {
             $description = is_array($material) && is_string($material['description'] ?? null) ? trim($material['description']) : '';
             $quantity = is_array($material) && is_numeric($material['quantity'] ?? null) ? round((float) $material['quantity'], 3) : 0.0;
-            $unit = is_array($material) && is_string($material['unit'] ?? null) ? $material['unit'] : '';
-            if ($description !== '' && $quantity > 0 && $quantity <= 999999999 && in_array($unit, $units, true)) {
+            $unit = is_array($material) && is_string($material['unit'] ?? null) ? Unit::tryFrom($material['unit']) : null;
+            if ($description !== '' && $quantity > 0 && $quantity <= 999999999 && $unit !== null && $unit !== Unit::Hour) {
                 $materials[] = ['description' => mb_substr($description, 0, 255), 'quantity' => $quantity, 'unit' => $unit];
             }
         }

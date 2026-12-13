@@ -22,7 +22,7 @@ class JobDictation200ResponseDataMaterialsInner {
 
   num quantity;
 
-  JobDictation200ResponseDataMaterialsInnerUnit unit;
+  Unit unit;
 
   @override
   bool operator ==(Object other) => identical(this, other) || other is JobDictation200ResponseDataMaterialsInner &&
@@ -71,7 +71,7 @@ class JobDictation200ResponseDataMaterialsInner {
       return JobDictation200ResponseDataMaterialsInner(
         description: mapValueOfType<String>(json, r'description')!,
         quantity: num.parse('${json[r'quantity']}'),
-        unit: JobDictation200ResponseDataMaterialsInnerUnit.fromJson(json[r'unit'])!,
+        unit: Unit.fromJson(json[r'unit'])!,
       );
     }
     return null;

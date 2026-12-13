@@ -20,7 +20,8 @@ class UserResource extends JsonResource
             'role' => $this->role,
             'company' => new CompanyResource($this->whenLoaded('company')),
             // Whether the server can turn spoken words into work notes (see config/services.php).
-            'can_dictate' => Dictation::enabled(),
+            // Only on the signed-in person's own profile, which is the one that carries the company.
+            'can_dictate' => $this->when($this->relationLoaded('company'), fn () => Dictation::enabled()),
         ];
     }
 }

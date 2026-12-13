@@ -10,6 +10,7 @@ import '../auth/auth_controller.dart';
 import '../widgets/async_view.dart';
 import '../widgets/messages.dart';
 import '../widgets/save_shortcut.dart';
+import 'job_dictation.dart';
 import 'job_media.dart';
 
 /// What the team did on the job, in their own words, for the job report. Anyone who sees the job
@@ -58,13 +59,23 @@ class JobWorkNotes extends ConsumerWidget {
         ),
         Padding(
           padding: const EdgeInsets.all(16),
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: OutlinedButton.icon(
-              onPressed: () => _edit(context, ref),
-              icon: Icon(notes == null ? Icons.edit_note : Icons.edit_outlined),
-              label: Text(notes == null ? t.writeWorkNotes : t.edit),
-            ),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              OutlinedButton.icon(
+                onPressed: () => _edit(context, ref),
+                icon: Icon(notes == null ? Icons.edit_note : Icons.edit_outlined),
+                label: Text(notes == null ? t.writeWorkNotes : t.edit),
+              ),
+              // Workers record materials too, so dictation is theirs; it needs the server.
+              if (worker && (ref.watch(authProvider).value?.user.canDictate ?? false))
+                OutlinedButton.icon(
+                  onPressed: () => dictate(context, ref, job),
+                  icon: const Icon(Icons.mic_none),
+                  label: Text(t.dictate),
+                ),
+            ],
           ),
         ),
       ],

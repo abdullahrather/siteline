@@ -257,14 +257,6 @@ class ApiClient {
           return JobDictation200ResponseData.fromJson(value);
         case 'JobDictation200ResponseDataMaterialsInner':
           return JobDictation200ResponseDataMaterialsInner.fromJson(value);
-        case 'JobDictation200ResponseDataMaterialsInnerUnit':
-          return JobDictation200ResponseDataMaterialsInnerUnit.fromJson(value);
-        case 'JobDictation503Response':
-          return JobDictation503Response.fromJson(value);
-        case 'JobDictation503ResponseAnyOf':
-          return JobDictation503ResponseAnyOf.fromJson(value);
-        case 'JobDictation503ResponseAnyOf1':
-          return JobDictation503ResponseAnyOf1.fromJson(value);
         case 'JobInvoiceRequest':
           return JobInvoiceRequest.fromJson(value);
         case 'JobPhotoStore200Response':

@@ -18,7 +18,7 @@ class UserResource {
     required this.email,
     required this.role,
     this.company,
-    required this.canDictate,
+    this.canDictate,
   });
 
   int id;
@@ -37,8 +37,14 @@ class UserResource {
   ///
   CompanyResource? company;
 
-  /// Whether the server can turn spoken words into work notes (see config/services.php).
-  bool canDictate;
+  /// Whether the server can turn spoken words into work notes (see config/services.php). Only on the signed-in person's own profile, which is the one that carries the company.
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  bool? canDictate;
 
   @override
   bool operator ==(Object other) => identical(this, other) || other is UserResource &&
@@ -57,7 +63,7 @@ class UserResource {
     (email.hashCode) +
     (role.hashCode) +
     (company == null ? 0 : company!.hashCode) +
-    (canDictate.hashCode);
+    (canDictate == null ? 0 : canDictate!.hashCode);
 
   @override
   String toString() => 'UserResource[id=$id, name=$name, email=$email, role=$role, company=$company, canDictate=$canDictate]';
@@ -73,7 +79,11 @@ class UserResource {
     } else {
       json[r'company'] = null;
     }
+    if (this.canDictate != null) {
       json[r'can_dictate'] = this.canDictate;
+    } else {
+      json[r'can_dictate'] = null;
+    }
     return json;
   }
 
@@ -96,8 +106,6 @@ class UserResource {
         assert(json[r'email'] != null, 'Required key "UserResource[email]" has a null value in JSON.');
         assert(json.containsKey(r'role'), 'Required key "UserResource[role]" is missing from JSON.');
         assert(json[r'role'] != null, 'Required key "UserResource[role]" has a null value in JSON.');
-        assert(json.containsKey(r'can_dictate'), 'Required key "UserResource[can_dictate]" is missing from JSON.');
-        assert(json[r'can_dictate'] != null, 'Required key "UserResource[can_dictate]" has a null value in JSON.');
         return true;
       }());
 
@@ -107,7 +115,7 @@ class UserResource {
         email: mapValueOfType<String>(json, r'email')!,
         role: Role.fromJson(json[r'role'])!,
         company: CompanyResource.fromJson(json[r'company']),
-        canDictate: mapValueOfType<bool>(json, r'can_dictate')!,
+        canDictate: mapValueOfType<bool>(json, r'can_dictate'),
       );
     }
     return null;
@@ -159,7 +167,6 @@ class UserResource {
     'name',
     'email',
     'role',
-    'can_dictate',
   };
 }
 

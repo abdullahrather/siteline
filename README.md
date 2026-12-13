@@ -17,6 +17,7 @@ It's one Flutter codebase for Android, iOS, web, Windows, macOS and Linux, with 
 - **Customer's signature.** The customer writes their name and signs on the screen when the work is done.
 - **Map of the day.** The day's jobs as numbered pins on an OpenStreetMap map, in the order they start, with the list below. Sites are found on the map from their address.
 - **Work done.** The team writes what they did on each job, offline too, and the office can correct it. It goes into the job report under its own heading. When the same text changes on two devices, the later change wins.
+- **Dictation.** A worker says what they did, what they used and what's still open; the server writes down the words with Whisper and sorts them with a local language model into work notes and material lines. The worker checks both, unticks what's wrong, and adds the rest to the job. Everything runs on your own machine. Off until you set it up; see [Dictation](#dictation).
 - **Job report.** A PDF of the job for the customer: the details, the checklist, the time, the materials, the photos and the signature, in the app's language. Share it from a phone, download it on the web, or save it on a desktop.
 - **Quotes.** The office writes a quote for a customer's site: lines with quantities, units, prices and VAT rates, and an optional date it's valid until. A draft can be changed or deleted; marking it sent gives it the next quote number of the year and today's date, and fixes it. When the customer accepts, the quote becomes a planned job at that site, ready to schedule; a declined quote just stays on record. The PDF comes in the app's language.
 - **Invoices.** The office starts an invoice from a job. A job that came from a quote starts with the quote's lines and currency; any other job starts with a line for the time worked at the company's hourly rate and a line for each material. A draft can be changed freely (lines, prices, VAT rates, discounts, currency). Issuing it gives it the next number of the year (2026-0001, 2026-0002 and so on, without gaps), today's date and a due date from the payment term, and keeps the company's and customer's details as they were. After that it can't be changed or deleted, only marked paid or unpaid; unpaid ones past their due date show as overdue. Each invoice carries the service date (Leistungsdatum), the day or period of the work: it starts from the job's time entries, or else its planned dates, and can be changed on the draft. Totals are worked out per VAT rate, to the cent, and the PDF comes in the app's language. Issuing needs the service date, and the company's address, VAT ID or tax number, email, phone and IBAN, so every issued invoice can also be an e-invoice.
@@ -41,6 +42,7 @@ It's one Flutter codebase for Android, iOS, web, Windows, macOS and Linux, with 
 |---|---|
 | Apps | Flutter 3.50 (Dart), Riverpod, go_router, Drift (SQLite) for offline data, flutter_secure_storage, a client generated with OpenAPI Generator |
 | Server | Laravel 13 (PHP 8.5), PostgreSQL 18, Sanctum tokens, Reverb for live updates, Firebase Cloud Messaging for push, Scramble (OpenAPI), dompdf for PDFs, horstoeko/zugferd for XRechnung and ZUGFeRD |
+| Dictation | record (microphone), speaches (Whisper) and Ollama, both local |
 | Maps | flutter_map with OpenStreetMap tiles, Nominatim for addresses |
 | Quality | Pest, Larastan (max level), Pint, `flutter analyze`, `flutter test`, KoSIT validator and Mustang for e-invoices |
 | CI | GitHub Actions: server and app checks, plus a build for all six platforms on every change |
@@ -129,6 +131,30 @@ Push goes through Firebase Cloud Messaging, which is free. It's off until you co
 5. Run or build the app with them: `flutter run --dart-define-from-file=firebase.json`.
 
 On the notifications screen, people turn push on for their device. Android 12 and older allow it without asking. Signing out stops push on that device. Browsers need the web app served over HTTPS, or from `localhost`, and at the root of its domain, where `web/firebase-messaging-sw.js` shows the notifications. iOS push isn't set up, because it needs Apple's paid developer account.
+
+## Dictation
+
+Dictation needs two local servers. Without them the app doesn't offer it.
+
+1. **Whisper**, for the words: [speaches](https://speaches.ai), an OpenAI-compatible speech server.
+
+   ```bash
+   docker run -d --name speaches -p 8001:8000 ghcr.io/speaches-ai/speaches:latest-cpu
+   curl -X POST http://localhost:8001/v1/models/Systran/faster-whisper-small
+   ```
+
+   With an NVIDIA GPU, use the `latest-cuda` image with `--gpus all`.
+2. **Ollama**, to sort the words into notes and materials: install it from [ollama.com](https://ollama.com), then `ollama pull qwen3.5:9b`.
+3. In `server/.env`, point the server at both. From the server container, the host is `host.docker.internal`:
+
+   ```
+   DICTATION_WHISPER_URL=http://host.docker.internal:8001
+   DICTATION_OLLAMA_URL=http://host.docker.internal:11434
+   ```
+
+   `DICTATION_WHISPER_MODEL` and `DICTATION_OLLAMA_MODEL` choose other models.
+
+Then restart the server. Workers get a **Dictate** button under **Work done**. The app records 16 kHz mono and sends it with the app's language (English or German); nothing is saved until the worker adds it to the job. On a laptop with speaches on the CPU and Ollama on the GPU, a 15-second recording took about 8 seconds once the model was loaded, and about 20 the first time. Browsers allow the microphone only over HTTPS or from `localhost`.
 
 ## Tests
 

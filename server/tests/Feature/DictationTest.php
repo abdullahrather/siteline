@@ -165,9 +165,10 @@ it('answers 503 when Whisper or Ollama fails', function (array $responses) {
 ]);
 
 it('tells the app that dictation is on', function () {
-    member(Role::Worker);
+    member(Role::Office);
 
     $this->getJson('/api/me')->assertJsonPath('user.can_dictate', true);
+    $this->getJson('/api/team')->assertJsonMissingPath('data.0.can_dictate');
 });
 
 it('hides jobs a worker is not assigned to', function () {
