@@ -21,6 +21,12 @@ FormFieldValidator<String> serverChecked(
 ]) =>
     (value) => local?.call(value) ?? errors[field];
 
+/// Empty, or a Peppol participant ID: a four-digit scheme, a colon and the ID.
+FormFieldValidator<String> peppolIdCheck(AppLocalizations t) => (value) {
+  final text = (value ?? '').trim();
+  return text.isEmpty || RegExp(r'^\d{4}:\S+$').hasMatch(text) ? null : t.peppolIdInvalid;
+};
+
 String statusLabel(AppLocalizations t, JobStatus status) => switch (status) {
   JobStatus.planned => t.statusPlanned,
   JobStatus.inProgress => t.statusInProgress,

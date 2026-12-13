@@ -22,6 +22,9 @@ class CustomerResource extends JsonResource
             'postal_code' => $this->postal_code,
             'city' => $this->city,
             'country' => $this->country,
+            'vat_id' => $this->vat_id,
+            'buyer_reference' => $this->buyer_reference,
+            'peppol_id' => $this->peppol_id,
             'sites_count' => $this->whenCounted('sites'),
             'sites' => SiteResource::collection($this->whenLoaded('sites')),
         ];

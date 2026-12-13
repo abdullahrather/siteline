@@ -52,6 +52,7 @@ class _CompanyFormState extends ConsumerState<_CompanyForm> {
   late final _taxNumber = TextEditingController(text: widget.company.taxNumber);
   late final _iban = TextEditingController(text: widget.company.iban);
   late final _bic = TextEditingController(text: widget.company.bic);
+  late final _peppolId = TextEditingController(text: widget.company.peppolId);
   late final _hourlyRate = TextEditingController();
   late final _vatRate = TextEditingController();
   late final _paymentDays = TextEditingController(text: widget.company.paymentDays?.toString());
@@ -71,6 +72,7 @@ class _CompanyFormState extends ConsumerState<_CompanyForm> {
     _taxNumber,
     _iban,
     _bic,
+    _peppolId,
     _hourlyRate,
     _vatRate,
     _paymentDays,
@@ -124,6 +126,7 @@ class _CompanyFormState extends ConsumerState<_CompanyForm> {
       taxNumber: _text(_taxNumber),
       iban: _text(_iban),
       bic: _text(_bic),
+      peppolId: _text(_peppolId),
       hourlyRate: parseNumber(_hourlyRate.text),
       vatRate: parseNumber(_vatRate.text),
       paymentDays: int.tryParse(_paymentDays.text.trim()),
@@ -155,11 +158,12 @@ class _CompanyFormState extends ConsumerState<_CompanyForm> {
     String field, {
     FormFieldValidator<String>? validator,
     TextInputType? keyboardType,
+    String? helperText,
   }) => Padding(
     padding: const EdgeInsets.only(bottom: 16),
     child: TextFormField(
       controller: controller,
-      decoration: InputDecoration(labelText: label),
+      decoration: InputDecoration(labelText: label, helperText: helperText),
       keyboardType: keyboardType,
       validator: serverChecked(_errors, field, validator),
     ),
@@ -207,6 +211,14 @@ class _CompanyFormState extends ConsumerState<_CompanyForm> {
             _field(_taxNumber, t.taxNumber, 'tax_number'),
             _field(_iban, t.iban, 'iban'),
             _field(_bic, t.bic, 'bic'),
+            _heading(t.eInvoices),
+            _field(
+              _peppolId,
+              t.peppolId,
+              'peppol_id',
+              helperText: t.peppolIdHint,
+              validator: peppolIdCheck(t),
+            ),
             _heading(t.invoiceDefaults),
             _field(
               _currency,

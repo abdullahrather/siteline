@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:file_saver/file_saver.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:printing/printing.dart';
@@ -64,6 +65,19 @@ final pickPhotoProvider = Provider<Future<XFile?> Function(ImageSource source)>(
 final sharePdfProvider = Provider<Future<void> Function(Uint8List pdf, String fileName)>(
   (ref) =>
       (pdf, fileName) => Printing.sharePdf(bytes: pdf, filename: fileName),
+);
+
+/// Saves an XML file, such as an e-invoice: a download on the web, the Downloads folder
+/// elsewhere. Tests replace it.
+final saveXmlProvider = Provider<Future<void> Function(Uint8List xml, String name)>(
+  (ref) => (xml, name) async {
+    await FileSaver.instance.saveFile(
+      name: name,
+      bytes: xml,
+      fileExtension: 'xml',
+      mimeType: MimeType.xml,
+    );
+  },
 );
 
 /// The signed-in person's latest notifications, and how many are unread.

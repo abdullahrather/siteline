@@ -24,6 +24,8 @@ class CompanyRequest extends FormRequest
             // VAT identification number with its country prefix, such as DE123456789.
             'vat_id' => ['nullable', 'string', 'regex:/^[A-Z]{2}[0-9A-Z+*.]{2,12}$/'],
             'tax_number' => ['nullable', 'string', 'max:30'],
+            // Peppol participant ID: an EAS scheme code and the identifier, such as 9930:DE123456789.
+            'peppol_id' => ['nullable', 'string', 'max:100', 'regex:/^[0-9]{4}:\S+$/'],
             'iban' => ['nullable', 'string', 'regex:/^[A-Z]{2}[0-9]{2}[0-9A-Z]{11,30}$/'],
             'bic' => ['nullable', 'string', 'regex:/^[A-Z]{6}[0-9A-Z]{2}([0-9A-Z]{3})?$/'],
             'hourly_rate' => ['nullable', 'numeric', 'min:0', 'max:99999999', 'decimal:0,2'],

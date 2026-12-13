@@ -25,6 +25,7 @@ class CompanyDetailsResource {
     required this.phone,
     required this.vatId,
     required this.taxNumber,
+    required this.peppolId,
     required this.iban,
     required this.bic,
     required this.hourlyRate,
@@ -56,6 +57,8 @@ class CompanyDetailsResource {
 
   String? taxNumber;
 
+  String? peppolId;
+
   String? iban;
 
   String? bic;
@@ -80,6 +83,7 @@ class CompanyDetailsResource {
     other.phone == phone &&
     other.vatId == vatId &&
     other.taxNumber == taxNumber &&
+    other.peppolId == peppolId &&
     other.iban == iban &&
     other.bic == bic &&
     other.hourlyRate == hourlyRate &&
@@ -101,6 +105,7 @@ class CompanyDetailsResource {
     (phone == null ? 0 : phone!.hashCode) +
     (vatId == null ? 0 : vatId!.hashCode) +
     (taxNumber == null ? 0 : taxNumber!.hashCode) +
+    (peppolId == null ? 0 : peppolId!.hashCode) +
     (iban == null ? 0 : iban!.hashCode) +
     (bic == null ? 0 : bic!.hashCode) +
     (hourlyRate == null ? 0 : hourlyRate!.hashCode) +
@@ -108,7 +113,7 @@ class CompanyDetailsResource {
     (paymentDays == null ? 0 : paymentDays!.hashCode);
 
   @override
-  String toString() => 'CompanyDetailsResource[id=$id, name=$name, country=$country, currency=$currency, timezone=$timezone, street=$street, postalCode=$postalCode, city=$city, email=$email, phone=$phone, vatId=$vatId, taxNumber=$taxNumber, iban=$iban, bic=$bic, hourlyRate=$hourlyRate, vatRate=$vatRate, paymentDays=$paymentDays]';
+  String toString() => 'CompanyDetailsResource[id=$id, name=$name, country=$country, currency=$currency, timezone=$timezone, street=$street, postalCode=$postalCode, city=$city, email=$email, phone=$phone, vatId=$vatId, taxNumber=$taxNumber, peppolId=$peppolId, iban=$iban, bic=$bic, hourlyRate=$hourlyRate, vatRate=$vatRate, paymentDays=$paymentDays]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -151,6 +156,11 @@ class CompanyDetailsResource {
       json[r'tax_number'] = this.taxNumber;
     } else {
       json[r'tax_number'] = null;
+    }
+    if (this.peppolId != null) {
+      json[r'peppol_id'] = this.peppolId;
+    } else {
+      json[r'peppol_id'] = null;
     }
     if (this.iban != null) {
       json[r'iban'] = this.iban;
@@ -208,6 +218,7 @@ class CompanyDetailsResource {
         assert(json.containsKey(r'phone'), 'Required key "CompanyDetailsResource[phone]" is missing from JSON.');
         assert(json.containsKey(r'vat_id'), 'Required key "CompanyDetailsResource[vat_id]" is missing from JSON.');
         assert(json.containsKey(r'tax_number'), 'Required key "CompanyDetailsResource[tax_number]" is missing from JSON.');
+        assert(json.containsKey(r'peppol_id'), 'Required key "CompanyDetailsResource[peppol_id]" is missing from JSON.');
         assert(json.containsKey(r'iban'), 'Required key "CompanyDetailsResource[iban]" is missing from JSON.');
         assert(json.containsKey(r'bic'), 'Required key "CompanyDetailsResource[bic]" is missing from JSON.');
         assert(json.containsKey(r'hourly_rate'), 'Required key "CompanyDetailsResource[hourly_rate]" is missing from JSON.');
@@ -229,6 +240,7 @@ class CompanyDetailsResource {
         phone: mapValueOfType<String>(json, r'phone'),
         vatId: mapValueOfType<String>(json, r'vat_id'),
         taxNumber: mapValueOfType<String>(json, r'tax_number'),
+        peppolId: mapValueOfType<String>(json, r'peppol_id'),
         iban: mapValueOfType<String>(json, r'iban'),
         bic: mapValueOfType<String>(json, r'bic'),
         hourlyRate: json[r'hourly_rate'] == null
@@ -297,6 +309,7 @@ class CompanyDetailsResource {
     'phone',
     'vat_id',
     'tax_number',
+    'peppol_id',
     'iban',
     'bic',
     'hourly_rate',

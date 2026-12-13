@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['name', 'email', 'phone', 'notes', 'street', 'postal_code', 'city', 'country'])]
+#[Fillable(['name', 'email', 'phone', 'notes', 'street', 'postal_code', 'city', 'country', 'vat_id', 'buyer_reference', 'peppol_id'])]
 class Customer extends Model
 {
     /** @use HasFactory<CustomerFactory> */

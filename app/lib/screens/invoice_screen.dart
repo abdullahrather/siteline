@@ -110,6 +110,30 @@ class InvoiceScreen extends ConsumerWidget {
     }
   }
 
+  /// Fetches the invoice as XRechnung or Peppol XML and saves it, or says what it lacked.
+  Future<void> _eInvoice(
+    BuildContext context,
+    WidgetRef ref,
+    Invoice invoice,
+    String format,
+  ) async {
+    final t = AppLocalizations.of(context);
+    try {
+      final xml = await Api.bytes(
+        () => ref.read(apiProvider).invoiceEInvoice.invoiceEInvoiceWithHttpInfo(id, format),
+      );
+      await ref.read(saveXmlProvider)(xml, '${invoice.number}-$format');
+    } on ApiException catch (error) {
+      if (!context.mounted) return;
+      final missing = [
+        if (error.fieldErrors.containsKey('company')) t.eInvoiceNeedsCompany,
+        if (error.fieldErrors.containsKey('customer')) t.eInvoiceNeedsCustomer,
+        if (error.fieldErrors.containsKey('peppol_id')) t.eInvoiceNeedsPeppolIds,
+      ];
+      showMessage(context, missing.isEmpty ? failureMessage(t, error) : missing.join('\n'));
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
@@ -126,6 +150,24 @@ class InvoiceScreen extends ConsumerWidget {
               tooltip: 'PDF',
               icon: const Icon(Icons.picture_as_pdf_outlined),
               onPressed: () => _pdf(context, ref, loaded),
+            ),
+          if (loaded != null && !draft)
+            MenuAnchor(
+              builder: (context, controller, _) => IconButton(
+                tooltip: t.eInvoice,
+                icon: const Icon(Icons.code),
+                onPressed: () => controller.isOpen ? controller.close() : controller.open(),
+              ),
+              menuChildren: [
+                MenuItemButton(
+                  onPressed: () => _eInvoice(context, ref, loaded, 'xrechnung'),
+                  child: Text(t.xrechnung),
+                ),
+                MenuItemButton(
+                  onPressed: () => _eInvoice(context, ref, loaded, 'peppol'),
+                  child: Text(t.peppol),
+                ),
+              ],
             ),
           if (loaded != null && draft) ...[
             IconButton(

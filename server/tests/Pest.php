@@ -2,7 +2,10 @@
 
 use App\Enums\Role;
 use App\Models\Company;
+use App\Models\Customer;
+use App\Models\Site;
 use App\Models\User;
+use App\Models\WorkOrder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
@@ -70,4 +73,33 @@ function fakeImage(string $name): UploadedFile
         : '/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=';
 
     return UploadedFile::fake()->createWithContent($name, base64_decode($bytes));
+}
+
+/** A finished job: 1 h 50 min of work, 4 sockets and 6 m of cable. */
+function invoiceJob(User $user): WorkOrder
+{
+    $user->company->update([
+        'street' => 'Gneisenaustraße 44', 'postal_code' => '10961', 'city' => 'Berlin', 'vat_id' => 'DE999999999',
+        'email' => 'office@lindqvist.example', 'phone' => '+49 30 5550 1234', 'iban' => 'DE89370400440532013000', 'hourly_rate' => '68.00', 'vat_rate' => '19.00', 'payment_days' => 14,
+    ]);
+    $customer = Customer::factory()->for($user->company)->create([
+        'name' => 'Hoffmann Bakery', 'email' => 'orders@hoffmann.example', 'street' => 'Lindenstraße 12', 'postal_code' => '10969', 'city' => 'Berlin', 'country' => 'DE',
+    ]);
+    $job = WorkOrder::factory()->for(Site::factory()->for($customer))->create(['title' => 'Replace kitchen sockets']);
+    $job->timeEntries()->forceCreate(['user_id' => $user->id, 'started_at' => '2026-12-14 07:00:00', 'ended_at' => '2026-12-14 08:50:00']);
+    $job->timeEntries()->forceCreate(['user_id' => $user->id, 'started_at' => '2026-12-14 09:00:00', 'ended_at' => null]);
+    $job->materials()->forceCreate(['user_id' => $user->id, 'description' => 'Socket outlet', 'quantity' => 4, 'unit' => 'piece']);
+    $job->materials()->forceCreate(['user_id' => $user->id, 'description' => 'Cable', 'quantity' => 6, 'unit' => 'metre']);
+
+    return $job;
+}
+
+/** Lines for PUT /api/invoices/{id}. */
+function invoiceLines(): array
+{
+    return [
+        ['description' => 'Labour', 'quantity' => 1.83, 'unit' => 'hour', 'unit_price' => 68, 'vat_rate' => 19],
+        ['description' => 'Socket outlet', 'quantity' => 4, 'unit' => 'piece', 'unit_price' => 8.9, 'vat_rate' => 19],
+        ['description' => 'Cable', 'quantity' => 6, 'unit' => 'metre', 'unit_price' => '1.20', 'vat_rate' => 19],
+    ];
 }

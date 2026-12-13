@@ -17,7 +17,7 @@ trait HasDocumentTotals
     /**
      * The net total, VAT per rate and the total to pay, as decimal strings.
      *
-     * @return array{net: string, vat: string, gross: string, vat_rates: list<array{rate: string, net: string, vat: string}>}
+     * @return array{net: numeric-string, vat: numeric-string, gross: numeric-string, vat_rates: list<array{rate: numeric-string, net: numeric-string, vat: numeric-string}>}
      */
     public function totals(): array
     {

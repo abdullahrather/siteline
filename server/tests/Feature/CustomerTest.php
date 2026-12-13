@@ -68,6 +68,19 @@ it('keeps a billing address, whole or not at all', function () {
         ->assertJsonValidationErrors(['postal_code', 'city', 'country']);
 });
 
+it('keeps the VAT ID and buyer reference e-invoices carry', function () {
+    member(Role::Office);
+
+    $this->postJson('/api/customers', ['name' => 'Kaya Property Management', 'vat_id' => 'de 123 456 789', 'buyer_reference' => '991-12345-67', 'peppol_id' => '0204:991-12345-67'])
+        ->assertCreated()
+        ->assertJsonPath('data.vat_id', 'DE123456789')
+        ->assertJsonPath('data.buyer_reference', '991-12345-67')
+        ->assertJsonPath('data.peppol_id', '0204:991-12345-67');
+    $this->postJson('/api/customers', ['name' => 'Wrong', 'vat_id' => '123456789', 'buyer_reference' => str_repeat('1', 101), 'peppol_id' => 'DE123456789'])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['vat_id', 'buyer_reference', 'peppol_id']);
+});
+
 it('shows and updates a customer with its sites', function () {
     $office = member(Role::Office);
     $customer = Customer::factory()->for($office->company)->create();

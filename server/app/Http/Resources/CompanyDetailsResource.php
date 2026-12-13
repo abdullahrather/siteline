@@ -25,6 +25,7 @@ class CompanyDetailsResource extends JsonResource
             'phone' => $this->phone,
             'vat_id' => $this->vat_id,
             'tax_number' => $this->tax_number,
+            'peppol_id' => $this->peppol_id,
             'iban' => $this->iban,
             'bic' => $this->bic,
             'hourly_rate' => $this->hourly_rate === null ? null : (float) $this->hourly_rate,

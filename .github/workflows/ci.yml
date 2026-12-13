@@ -57,7 +57,17 @@ jobs:
       - name: Static analysis
         run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
       - name: Tests
+        env:
+          # The e-invoice tests keep their files here for the next step.
+          EINVOICE_SAMPLES: ${{ runner.temp }}/einvoices
         run: vendor/bin/pest
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: E-invoices pass KoSIT validation (XRechnung, Peppol BIS)
+        working-directory: .
+        run: scripts/validate-einvoices.sh "$RUNNER_TEMP/einvoices"
       - name: Audit Composer packages
         run: composer audit
       - name: API spec and app client are up to date

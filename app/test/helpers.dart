@@ -121,6 +121,7 @@ class FakeServer {
       'tax_number',
       'iban',
       'bic',
+      'peppol_id',
       'hourly_rate',
       'vat_rate',
       'payment_days',
@@ -268,6 +269,9 @@ class FakeServer {
     'postal_code': null,
     'city': null,
     'country': null,
+    'vat_id': null,
+    'buyer_reference': null,
+    'peppol_id': null,
   });
 
   void addSite(
@@ -383,6 +387,11 @@ class FakeServer {
       ),
       ('GET', ['sync']) => _sync(user),
       ('POST', ['jobs', final id, 'invoice']) when user['role'] != 'worker' => _jobInvoice(id),
+      ('GET', ['invoices', final id, 'e-invoice']) => http.Response.bytes(
+        utf8.encode('<Invoice format="${request.url.queryParameters['format']}">$id</Invoice>'),
+        200,
+        headers: {'content-type': 'application/xml'},
+      ),
       ('GET', ['quotes']) when user['role'] != 'worker' => _json(
         _page(
           [
@@ -766,6 +775,9 @@ class FakeServer {
   /// The PDFs the app handed to the platform to share or save, with their file names.
   final sharedPdfs = <(Uint8List, String)>[];
 
+  /// XML files the app saved, such as e-invoices, with their names.
+  final savedXml = <(String, String)>[];
+
   /// Uploaded photos (`photo-<id>`) and signatures (`signature-<job id>`).
   final files = <String, Uint8List>{};
 
@@ -891,6 +903,9 @@ class FakeServer {
       'postal_code': body['postal_code'],
       'city': body['city'],
       'country': body['country'],
+      'vat_id': body['vat_id'],
+      'buyer_reference': body['buyer_reference'],
+      'peppol_id': body['peppol_id'],
     });
     return _customer(id);
   }
@@ -1146,6 +1161,9 @@ Future<void> pumpApp(
         pushMessagingProvider.overrideWithValue(push),
         sharePdfProvider.overrideWithValue(
           (pdf, fileName) async => server.sharedPdfs.add((pdf, fileName)),
+        ),
+        saveXmlProvider.overrideWithValue(
+          (xml, name) async => server.savedXml.add((utf8.decode(xml), name)),
         ),
         pickPhotoProvider.overrideWithValue(
           (source) async => XFile.fromData(onePixelPng, name: 'board.png'),

@@ -18,6 +18,7 @@ $details = [
     'hourly_rate' => 68.5,
     'vat_rate' => 19,
     'payment_days' => 14,
+    'peppol_id' => '9930:DE999999999',
 ];
 
 it('lets the owner fill in the billing details, tidying IBAN and VAT ID', function () use ($details) {
@@ -31,7 +32,8 @@ it('lets the owner fill in the billing details, tidying IBAN and VAT ID', functi
         ->assertJsonPath('data.bic', 'LINDDEB1XXX')
         ->assertJsonPath('data.hourly_rate', 68.5)
         ->assertJsonPath('data.vat_rate', 19)
-        ->assertJsonPath('data.payment_days', 14);
+        ->assertJsonPath('data.payment_days', 14)
+        ->assertJsonPath('data.peppol_id', '9930:DE999999999');
 
     $this->getJson('/api/company')->assertOk()->assertJsonPath('data.city', 'Berlin');
 });
@@ -54,9 +56,9 @@ it('keeps the billing details from workers', function () {
 it('checks the billing details', function () use ($details) {
     member(Role::Owner);
 
-    $this->putJson('/api/company', [...$details, 'country' => 'Germany', 'currency' => 'euro', 'iban' => '1234', 'vat_id' => '999999999', 'vat_rate' => 120, 'hourly_rate' => -1, 'payment_days' => 1000])
+    $this->putJson('/api/company', [...$details, 'country' => 'Germany', 'currency' => 'euro', 'iban' => '1234', 'vat_id' => '999999999', 'vat_rate' => 120, 'hourly_rate' => -1, 'payment_days' => 1000, 'peppol_id' => 'DE999999999'])
         ->assertUnprocessable()
-        ->assertJsonValidationErrors(['country', 'currency', 'iban', 'vat_id', 'vat_rate', 'hourly_rate', 'payment_days']);
+        ->assertJsonValidationErrors(['country', 'currency', 'iban', 'vat_id', 'vat_rate', 'hourly_rate', 'payment_days', 'peppol_id']);
 });
 
 it('leaves the billing details empty until they are known', function () {

@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers.dart';
@@ -146,7 +149,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       find.text(
-        'Add the company\'s address and its VAT ID or tax number first, in the company details.\n'
+        'Add the company\'s address, VAT ID or tax number, email, phone and IBAN first, in the '
+        'company details.\n'
         'Add the customer\'s billing address first.',
       ),
       findsOneWidget,
@@ -238,6 +242,49 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pumpAndSettle();
     expect(server.invoices, isEmpty);
+  });
+
+  appTest('saves an issued invoice as XRechnung or Peppol, or says what it lacked', (tester) async {
+    server.addInvoice('draft', jobId: 'job-lights');
+    server.addInvoice('invoice-1', jobId: 'job-fuse', status: 'issued', number: '2026-0001');
+    await pumpSignedIn(tester, server);
+    await openInvoice(tester, 'draft');
+    expect(find.byTooltip('E-invoice'), findsNothing);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await openInvoice(tester, 'invoice-1');
+
+    await tester.tap(find.byTooltip('E-invoice'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('XRechnung (Germany)'));
+    await tester.pumpAndSettle();
+    expect(server.savedXml.single, (
+      '<Invoice format="xrechnung">invoice-1</Invoice>',
+      '2026-0001-xrechnung',
+    ));
+
+    server.answers['GET /api/invoices/invoice-1/e-invoice'] = http.Response(
+      jsonEncode({
+        'message': 'Invalid.',
+        'errors': {
+          'peppol_id': ['Peppol needs the Peppol ID of both.'],
+        },
+      }),
+      422,
+      headers: {'content-type': 'application/json'},
+    );
+    await tester.tap(find.byTooltip('E-invoice'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Peppol BIS Billing'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Peppol needs the Peppol ID of the company and of the customer. Invoices issued after '
+        'both are added can go by Peppol.',
+      ),
+      findsOneWidget,
+    );
+    expect(server.savedXml, hasLength(1));
   });
 
   appTest('keeps invoices from workers', (tester) async {
