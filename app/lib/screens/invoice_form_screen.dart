@@ -68,14 +68,18 @@ class _InvoiceFormState extends ConsumerState<_InvoiceForm> {
 
   static DateTime? _day(String? day) => day == null ? null : DateTime.parse(day);
 
-  /// Asks for a day of the work, from a year back to today.
+  /// Asks for a day of the work, from the start of last year to the start of
+  /// next year, or further to reach the day already set.
   Future<DateTime?> _pickDay(DateTime? current) {
     final today = ref.read(clockProvider)();
+    final initial = current ?? today;
+    final first = DateTime(today.year - 1);
+    final last = DateTime(today.year + 1);
     return showDatePicker(
       context: context,
-      initialDate: current ?? today,
-      firstDate: DateTime(today.year - 1),
-      lastDate: DateTime(today.year + 1),
+      initialDate: initial,
+      firstDate: initial.isBefore(first) ? initial : first,
+      lastDate: initial.isAfter(last) ? initial : last,
     );
   }
 

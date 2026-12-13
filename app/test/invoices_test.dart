@@ -166,6 +166,21 @@ void main() {
     expect(find.text('Service period 12/9/2026 – 12/11/2026'), findsOneWidget);
   });
 
+  appTest('opens the date picker on a service date long ago', (tester) async {
+    server.addInvoice('invoice-1', jobId: 'job-fuse')['service_from'] = '2024-03-05';
+    await pumpSignedIn(tester, server);
+    await openInvoice(tester, 'invoice-1');
+    await tester.tap(find.byTooltip('Edit invoice'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('3/5/2024'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tapSave(tester);
+    expect(server.lastBody('PUT', '/api/invoices/invoice-1')['service_from'], '2024-03-05');
+  });
+
   appTest('says what is missing, then issues the invoice and records the payment', (tester) async {
     server.addInvoice('invoice-1', jobId: 'job-fuse')['service_from'] = null;
     await pumpSignedIn(tester, server);
