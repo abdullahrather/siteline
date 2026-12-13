@@ -1,4 +1,4 @@
-# Siteline
+# <img src="app/assets/icon/siteline.svg" width="40" alt=""> Siteline
 
 Siteline is a job-site app for trade and field-service businesses. The office plans the work, the team does it on site, and the finished job becomes the invoice.
 
@@ -53,7 +53,7 @@ Each [release](https://github.com/abdullahrather/siteline/releases) has the app 
 | Windows | `siteline-windows-…-x64.zip` | Unzip and run `siteline.exe`. |
 | macOS | `siteline-macos-….zip` | Not signed with an Apple certificate, so open it with right-click → Open the first time. |
 | Linux | `siteline-linux-…-x64.tar.gz` | Unpack and run `siteline`. |
-| Web | `siteline-web-….zip` | Static files for any web server. |
+| Web | `siteline-web-….zip` | Static files for any web server. Served over HTTPS, it installs as an app: on an iPhone, open it in Safari and choose Share → Add to Home Screen; in Chrome or Edge, choose Install. Once opened, it opens again without a connection. |
 
 iOS builds need Apple signing, so there's no iOS download yet; run it from source on a Mac.
 
@@ -151,7 +151,11 @@ Workers' apps keep their jobs in a local SQLite database (Drift; on the web, SQL
 - **Rejected changes:** a change for a job that was deleted or given to someone else is dropped, and the app says so.
 - **Signing out** removes the jobs and any changes not sent yet from the device; the app asks first if there are any.
 
-On the web, Drift needs `app/web/sqlite3.wasm` (from sqlite3.dart 3.9.3) and `app/web/drift_worker.js` (from drift 2.36.0). Replace both when those packages are upgraded.
+On the web, Drift needs `app/web/sqlite3.wasm` (from sqlite3.dart 3.9.3) and `app/web/drift_worker.js` (from drift 2.36.0). Replace both when those packages are upgraded. The web app's own files are kept by `app/web/app_worker.js`, which takes each from the network when it can and from its saved copy when it can't, so the web app opens offline too.
+
+## App icon
+
+The icon's source is `app/assets/icon/siteline.svg`. The PNGs next to it are what each platform starts from: `icon.png` (square), `foreground.png` (Android's adaptive icon, on the brand orange) and `macos.png` (with the margin macOS icons have). After changing them, `dart run flutter_launcher_icons` in `app/` makes every platform's icon.
 
 ## Changing the API
 

@@ -3,10 +3,9 @@
     "short_name": "Siteline",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
+    "background_color": "#E8590C",
+    "theme_color": "#E8590C",
     "description": "Siteline: plan jobs, work on site, send the invoice.",
-    "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
         {
