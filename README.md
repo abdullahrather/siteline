@@ -219,7 +219,7 @@ Then restart the server. Workers get a **Dictate** button under **Work done**. T
 ## Tests
 
 ```bash
-docker compose run --rm server sh -c "vendor/bin/pint --test && vendor/bin/phpstan analyse && vendor/bin/pest"
+docker compose run --rm server sh -c "vendor/bin/pint --test && vendor/bin/phpstan analyse --memory-limit=1G && vendor/bin/pest"
 cd app && dart format --set-exit-if-changed $(find lib test -name '*.dart' ! -name '*.g.dart') && flutter analyze && flutter test
 ```
 
