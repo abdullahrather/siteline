@@ -14,7 +14,8 @@ class PushChannel
 
     public function send(User $notifiable, JobNotification $notification): void
     {
-        foreach ($notifiable->pushTokens as $device) {
+        // Queried, not lazy-loaded: a notification for several people loads them together.
+        foreach ($notifiable->pushTokens()->get() as $device) {
             ['title' => $title, 'body' => $body] = $notification->toPush($device->locale);
             try {
                 if (! $this->fcm->send($device->token, $title, $body, $notification->pushData())) {

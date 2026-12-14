@@ -172,3 +172,23 @@ it('sends no push without a service account key', function () {
     expect(fcmMessages())->toBeEmpty()
         ->and($leo->notifications()->count())->toBe(1);
 });
+
+it('sends a push to everyone a notification is for, also when it is for several people', function () {
+    fakeFirebaseAccount();
+    Http::fake([
+        'oauth2.googleapis.com/*' => Http::response(['access_token' => 'access-1', 'expires_in' => 3600]),
+        'fcm.googleapis.com/*' => Http::response(['name' => 'ok']),
+    ]);
+    $owner = member(Role::Owner);
+    $office = User::factory()->role(Role::Office)->create(['company_id' => $owner->company_id]);
+    $leo = User::factory()->role(Role::Worker)->create(['company_id' => $owner->company_id]);
+    device($owner, 'owner-phone');
+    device($office, 'office-phone');
+    $job = pushJob($owner);
+    $job->assignees()->attach($leo);
+
+    $this->actingAs($leo)->postJson("/api/jobs/{$job->id}/status", ['status' => 'done', 'changed_at' => now()->toIso8601String()])->assertOk();
+
+    expect(collect(fcmMessages())->map(fn (Request $request) => $request['message']['token'])->sort()->values()->all())
+        ->toBe(['office-phone', 'owner-phone']);
+});
