@@ -15,7 +15,7 @@ import 'job_materials.dart';
 import 'job_media.dart';
 
 /// One invoice: who it's to, its lines and totals. A draft is edited and issued here; an issued
-/// one is marked paid.
+/// one is marked paid, or cancelled with a credit note.
 class InvoiceScreen extends ConsumerWidget {
   const InvoiceScreen({super.key, required this.id});
 
@@ -61,6 +61,33 @@ class InvoiceScreen extends ConsumerWidget {
     if ((confirmed ?? false) && context.mounted) {
       await _change(context, ref, (api) => api.invoices.invoiceIssue(id));
     }
+  }
+
+  /// Cancels the invoice with a credit note, after asking, then opens the credit note.
+  Future<void> _cancel(BuildContext context, WidgetRef ref, Invoice invoice) async {
+    final t = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(t.cancelInvoiceTitle(invoice.number!)),
+        content: Text(t.cancelInvoiceBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.keepInvoice)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(t.cancelInvoice)),
+        ],
+      ),
+    );
+    if (!(confirmed ?? false) || !context.mounted) return;
+    final Invoice credit;
+    try {
+      credit = (await Api.call(() => ref.read(apiProvider).invoices.invoiceCancel(id))).data;
+    } on ApiException catch (error) {
+      if (context.mounted) showMessage(context, failureMessage(t, error));
+      return;
+    }
+    ref.invalidate(invoiceProvider(id));
+    ref.invalidate(invoiceListProvider);
+    if (context.mounted) context.go('/invoices/${credit.id}');
   }
 
   /// Asks for the day the money came in, from the invoice date up to today.
@@ -141,10 +168,18 @@ class InvoiceScreen extends ConsumerWidget {
     final invoice = ref.watch(invoiceProvider(id));
     final loaded = invoice.value;
     final draft = loaded?.status == InvoiceStatus.draft;
+    final creditNote = loaded?.creditNoteFor != null;
+    final cancellable =
+        !creditNote &&
+        (loaded?.status == InvoiceStatus.issued || loaded?.status == InvoiceStatus.paid);
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(loaded == null ? '' : '${t.invoice} ${loaded.number ?? t.invoiceDraft}'),
+        title: Text(
+          loaded == null
+              ? ''
+              : '${creditNote ? t.creditNote : t.invoice} ${loaded.number ?? t.invoiceDraft}',
+        ),
         actions: [
           if (loaded != null)
             IconButton(
@@ -170,6 +205,12 @@ class InvoiceScreen extends ConsumerWidget {
                 ),
               ],
             ),
+          if (cancellable)
+            IconButton(
+              tooltip: t.cancelInvoice,
+              icon: const Icon(Icons.block),
+              onPressed: () => _cancel(context, ref, loaded!),
+            ),
           if (loaded != null && draft) ...[
             IconButton(
               tooltip: t.editInvoice,
@@ -190,7 +231,8 @@ class InvoiceScreen extends ConsumerWidget {
         builder: (invoice) => Readable(child: _Details(invoice: invoice)),
       ),
       bottomNavigationBar: switch (loaded?.status) {
-        null => null,
+        null || InvoiceStatus.cancelled => null,
+        _ when creditNote => null,
         InvoiceStatus.draft => BottomAction(
           label: t.issueInvoice,
           icon: Icons.send_outlined,
@@ -256,7 +298,8 @@ class _Details extends StatelessWidget {
     final locale = Localizations.localeOf(context).toString();
     final quantity = quantityFormat(context);
     final rate = NumberFormat('0.##', locale);
-    String money(num amount) => formatMoney(context, amount, invoice.currency);
+    String money(num amount) =>
+        formatMoney(context, invoiceSign(invoice) * amount, invoice.currency);
     final buyer = invoice.buyer;
     final total = Theme.of(context).textTheme.titleMedium;
 
@@ -269,7 +312,9 @@ class _Details extends StatelessWidget {
           children: [
             InvoiceStatusChip(invoice: invoice),
             const SizedBox(width: 12),
-            Expanded(child: Text(invoiceState(context, invoice))),
+            // A credit note and a cancelled invoice name each other in a link below instead.
+            if (invoice.creditNoteFor == null && invoice.cancelledBy == null)
+              Expanded(child: Text(invoiceState(context, invoice))),
           ],
         ),
         if (invoice.issuedOn case final issued?)
@@ -303,6 +348,18 @@ class _Details extends StatelessWidget {
             leading: const Icon(Icons.event_note_outlined),
             title: Text(job.title),
             onTap: () => context.push('/jobs/${job.id}'),
+          ),
+        if (invoice.creditNoteFor case final original?)
+          ListTile(
+            leading: const Icon(Icons.receipt_long_outlined),
+            title: Text(t.cancelsInvoice(original.number)),
+            onTap: () => context.go('/invoices/${original.id}'),
+          ),
+        if (invoice.cancelledBy case final credit?)
+          ListTile(
+            leading: const Icon(Icons.receipt_long_outlined),
+            title: Text(t.cancelledBy(credit.number)),
+            onTap: () => context.go('/invoices/${credit.id}'),
           ),
         SectionHeading(title: t.invoiceLines),
         for (final line in invoice.lines)

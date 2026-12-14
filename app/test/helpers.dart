@@ -210,6 +210,8 @@ class FakeServer {
       'paid_on': status == 'paid' ? '2026-12-12' : null,
       'service_from': '2026-12-09',
       'service_until': null,
+      'credit_note_for': null,
+      'cancelled_by': null,
       'seller': {
         for (final field in ['street', 'postal_code', 'city', 'country', 'vat_id', 'tax_number'])
           field: companyDetails[field],
@@ -432,6 +434,7 @@ class FakeServer {
       ('DELETE', ['invoices', final id]) => _delete(invoices, id),
       ('POST', ['invoices', final id, 'issue']) => _issue(id),
       ('PUT', ['invoices', final id, 'payment']) => _payment(id, body),
+      ('POST', ['invoices', final id, 'cancel']) => _cancel(id),
       ('GET', ['invoices', final id, 'pdf']) => http.Response.bytes(
         utf8.encode('%PDF-1.7 invoice $id'),
         200,
@@ -793,6 +796,36 @@ class FakeServer {
     invoice['paid_on'] = body['paid_on'];
     invoice['status'] = body['paid_on'] == null ? 'issued' : 'paid';
     return _json({'data': invoice});
+  }
+
+  /// Cancels like the server: a credit note with the next number and the same lines.
+  http.Response _cancel(String id) {
+    final invoice = _invoice(id)!;
+    if (!['issued', 'paid'].contains(invoice['status']) || invoice['credit_note_for'] != null) {
+      return _json({'message': 'Wrong state.'}, 409);
+    }
+    final number =
+        '2026-${'${invoices.where((each) => each['number'] != null).length + 1}'.padLeft(4, '0')}';
+    final credit = <String, Object?>{
+      ...invoice,
+      'id': 'credit-$id',
+      'status': 'issued',
+      'overdue': false,
+      'number': number,
+      'job': null,
+      'issued_on': '2026-12-14',
+      'due_on': '2026-12-14',
+      'paid_on': null,
+      'credit_note_for': {'id': id, 'number': invoice['number'], 'issued_on': invoice['issued_on']},
+      'cancelled_by': null,
+    };
+    invoices.add(credit);
+    invoice.addAll({
+      'status': 'cancelled',
+      'overdue': false,
+      'cancelled_by': {'id': credit['id'], 'number': number},
+    });
+    return _json({'data': credit}, 201);
   }
 
   /// Saves the company's details like the server: IBAN in capitals without spaces.

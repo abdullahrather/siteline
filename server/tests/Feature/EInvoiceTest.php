@@ -200,6 +200,38 @@ it('makes the PDF of an issued invoice a ZUGFeRD e-invoice, with the XML inside'
     expect($this->get("/api/invoices/{$draft}/pdf")->assertOk()->getContent())->not->toContain('factur-x.xml');
 });
 
+it('makes credit notes as e-invoices that refer to the invoice they cancel', function () {
+    $office = member(Role::Office);
+    $invoice = eInvoice($office);
+    $credit = $this->postJson("/api/invoices/{$invoice->id}/cancel")->assertCreated()->json('data.id');
+
+    $response = $this->get("/api/invoices/{$credit}/e-invoice?format=xrechnung")->assertOk();
+    keepForValidation($response, 'xrechnung-credit-note.xml');
+    $xml = eInvoiceXml($response, [
+        'rsm' => 'urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100',
+        'ram' => 'urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100',
+    ]);
+    expect($xml->evaluate('string(//rsm:ExchangedDocument/ram:TypeCode)'))->toBe('381')
+        ->and($xml->evaluate('string(//ram:InvoiceReferencedDocument/ram:IssuerAssignedID)'))->toBe('2026-0001')
+        ->and($xml->evaluate('string(//ram:DuePayableAmount)'))->toBe('579.11');
+
+    $response = $this->get("/api/invoices/{$credit}/e-invoice?format=peppol")->assertOk();
+    keepForValidation($response, 'peppol-credit-note.xml');
+    $xml = eInvoiceXml($response, [
+        'ubl' => 'urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2',
+        'cac' => 'urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2',
+        'cbc' => 'urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2',
+    ]);
+    expect($xml->evaluate('string(/ubl:CreditNote/cbc:CreditNoteTypeCode)'))->toBe('381')
+        ->and($xml->evaluate('string(/ubl:CreditNote/cac:BillingReference/cac:InvoiceDocumentReference/cbc:ID)'))->toBe('2026-0001')
+        ->and($xml->evaluate('count(/ubl:CreditNote/cac:CreditNoteLine)'))->toBe(6.0)
+        ->and($xml->evaluate('string(/ubl:CreditNote/cac:LegalMonetaryTotal/cbc:PayableAmount)'))->toBe('579.11');
+
+    $pdf = $this->get("/api/invoices/{$credit}/pdf?locale=de")->assertOk();
+    keepForValidation($pdf, 'zugferd-credit-note.pdf');
+    expect(ZugferdDocumentPdfReader::getXmlFromContent((string) $pdf->getContent()))->toContain('<ram:TypeCode>381</ram:TypeCode>');
+});
+
 it('makes e-invoices of issued invoices only, and says what they lacked when issued', function () {
     $office = member(Role::Office);
     $job = invoiceJob($office);

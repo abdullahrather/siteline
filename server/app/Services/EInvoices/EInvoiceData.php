@@ -19,7 +19,12 @@ final readonly class EInvoiceData
      * @param  list<array{category: string, rate: string, net: string, vat: string}>  $rates
      */
     private function __construct(
+        /** 380 for an invoice, 381 for a credit note. */
+        public string $typeCode,
         public string $number,
+        /** For a credit note, the number and date of the invoice it cancels (BG-3). */
+        public ?string $precedingNumber,
+        public ?CarbonImmutable $precedingIssuedOn,
         public CarbonImmutable $issuedOn,
         public CarbonImmutable $dueOn,
         public ?CarbonImmutable $serviceFrom,
@@ -37,12 +42,17 @@ final readonly class EInvoiceData
 
     public static function from(Invoice $invoice): self
     {
-        $invoice->loadMissing('lines');
+        $invoice->loadMissing(['lines', 'credits']);
         $totals = $invoice->totals();
         $buyer = $invoice->buyer();
 
         return new self(
+            // A credit note has the same amounts as the invoice it cancels; the type says they
+            // go the other way.
+            typeCode: $invoice->credits === null ? '380' : '381',
             number: (string) $invoice->number,
+            precedingNumber: $invoice->credits?->number,
+            precedingIssuedOn: $invoice->credits?->issued_on,
             issuedOn: $invoice->issued_on ?? throw new \LogicException('Only issued invoices are e-invoices.'),
             dueOn: $invoice->due_on ?? $invoice->issued_on,
             serviceFrom: $invoice->service_from,

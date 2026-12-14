@@ -30,18 +30,25 @@ class InvoicePdfController extends Controller
         App::setLocale($request->string('locale', config()->string('app.locale'))->toString());
         $invoice->load(InvoiceController::DETAILS);
         $locale = App::getLocale();
+        // A credit note shows its amounts negative: it takes back the invoice it cancels.
+        $sign = $invoice->credits === null ? 1 : -1;
 
+        $name = match (true) {
+            $invoice->number === null => __('invoices.draft'),
+            $invoice->credits !== null => __('invoices.credit_note').' '.$invoice->number,
+            default => __('invoices.title').' '.$invoice->number,
+        };
         $pdf = Pdf::loadView('invoices.pdf', [
             'invoice' => $invoice,
+            'name' => $name,
             'seller' => $invoice->seller(),
             'buyer' => $invoice->buyer(),
             'totals' => $invoice->totals(),
-            'money' => fn (string $amount) => (string) Number::currency((float) $amount, in: $invoice->currency, locale: $locale),
+            'money' => fn (string $amount) => (string) Number::currency($sign * (float) $amount, in: $invoice->currency, locale: $locale),
             'number' => fn (string $value, int $decimals) => (string) Number::format((float) $value, maxPrecision: $decimals, locale: $locale),
             'date' => fn (?CarbonImmutable $date) => $date?->settings(['locale' => $locale])->isoFormat('L'),
         ]);
 
-        $name = $invoice->number === null ? __('invoices.draft') : __('invoices.title').' '.$invoice->number;
         $fileName = str($name)->slug().'.pdf';
         if ($invoice->status === InvoiceStatus::Draft || EInvoiceData::missing($invoice, peppol: false) !== []) {
             return $pdf->download($fileName);

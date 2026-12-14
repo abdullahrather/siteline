@@ -265,6 +265,75 @@ it('marks unpaid invoices overdue after the due date', function () {
     $this->putJson("/api/invoices/{$invoice->id}/payment", ['paid_on' => '2026-12-29'])->assertJsonPath('data.overdue', false);
 });
 
+it('cancels an issued invoice with a credit note, after which the job can be invoiced again', function () {
+    $office = member(Role::Office);
+    $invoice = issuedInvoice($office);
+    Carbon::setTestNow('2026-12-16 10:00:00');
+
+    $credit = $this->postJson("/api/invoices/{$invoice->id}/cancel")->assertCreated()
+        ->assertJsonPath('data.number', '2026-0002')
+        ->assertJsonPath('data.status', 'issued')
+        ->assertJsonPath('data.issued_on', '2026-12-16')
+        ->assertJsonPath('data.service_from', '2026-12-14')
+        ->assertJsonPath('data.credit_note_for', ['id' => $invoice->id, 'number' => '2026-0001', 'issued_on' => '2026-12-14'])
+        ->assertJsonPath('data.cancelled_by', null)
+        ->assertJsonPath('data.gross', 199.02)
+        ->assertJsonPath('data.job', null)
+        ->assertJsonCount(count(invoiceLines()), 'data.lines')
+        ->json('data');
+    $this->getJson("/api/invoices/{$invoice->id}")
+        ->assertJsonPath('data.status', 'cancelled')
+        ->assertJsonPath('data.cancelled_by', ['id' => $credit['id'], 'number' => '2026-0002'])
+        ->assertJsonPath('data.credit_note_for', null);
+
+    // Neither can be cancelled again, nor paid; a credit note isn't overdue.
+    $this->postJson("/api/invoices/{$invoice->id}/cancel")->assertConflict();
+    $this->postJson("/api/invoices/{$credit['id']}/cancel")->assertConflict();
+    $this->putJson("/api/invoices/{$invoice->id}/payment", ['paid_on' => '2026-12-20'])->assertConflict();
+    $this->putJson("/api/invoices/{$credit['id']}/payment", ['paid_on' => '2026-12-20'])->assertConflict();
+    Carbon::setTestNow('2027-02-01 10:00:00');
+    $this->getJson("/api/invoices/{$credit['id']}")->assertJsonPath('data.overdue', false);
+    $this->getJson("/api/invoices/{$invoice->id}")->assertJsonPath('data.overdue', false);
+    $this->getJson('/api/invoices?status=cancelled')->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $invoice->id);
+
+    // The job gets a new invoice to put right what was wrong.
+    $new = $this->postJson("/api/jobs/{$invoice->work_order_id}/invoice")->assertCreated()->json('data.id');
+    expect($new)->not->toBe($invoice->id);
+    $this->postJson("/api/jobs/{$invoice->work_order_id}/invoice")->assertOk()->assertJsonPath('data.id', $new);
+});
+
+it('cancels a paid invoice too, but not a draft, and not for workers', function () {
+    $office = member(Role::Office);
+    $paid = issuedInvoice($office);
+    $this->putJson("/api/invoices/{$paid->id}/payment", ['paid_on' => '2026-12-14'])->assertOk();
+    $draft = Invoice::startFor(invoiceJob($office));
+
+    $this->postJson("/api/invoices/{$draft->id}/cancel")->assertConflict();
+    $this->postJson("/api/invoices/{$paid->id}/cancel")->assertCreated();
+    expect($paid->fresh())->status->toBe(InvoiceStatus::Cancelled)
+        ->paid_on->toDateString()->toBe('2026-12-14');
+
+    $other = issuedInvoice($office);
+    member(Role::Worker, $office->company);
+    $this->postJson("/api/invoices/{$other->id}/cancel")->assertForbidden();
+});
+
+it('makes the credit note\'s PDF, with negative amounts and the invoice it cancels', function () {
+    $office = member(Role::Office);
+    $invoice = issuedInvoice($office);
+    $credit = $this->postJson("/api/invoices/{$invoice->id}/cancel")->json('data.id');
+    $parse = fn (string $pdf) => (new Parser)->parseContent($pdf)->getText();
+
+    $text = $parse($this->get("/api/invoices/{$credit}/pdf?locale=de")
+        ->assertOk()
+        ->assertDownload('stornorechnung-2026-0002.pdf')
+        ->getContent());
+    expect($text)->toContain('Stornorechnung 2026-0002', 'Storniert die Rechnung 2026-0001 vom 14.12.2026', '-124,44', '-199,02')
+        ->not->toContain('Bitte überweisen');
+    expect($parse($this->get("/api/invoices/{$credit}/pdf?locale=en")->getContent()))
+        ->toContain('Credit note 2026-0002', 'Cancels invoice 2026-0001 of 12/14/2026', 'Total credited');
+});
+
 it('lists the company\'s invoices, newest first, by status', function () {
     $office = member(Role::Office);
     $issued = issuedInvoice($office);

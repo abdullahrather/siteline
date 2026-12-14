@@ -5,10 +5,15 @@ namespace App\Services\EInvoices;
 use DOMDocument;
 use DOMElement;
 
-/** Peppol BIS Billing 3.0 in the UBL 2.1 syntax: the e-invoice used across Europe and beyond. */
+/**
+ * Peppol BIS Billing 3.0 in the UBL 2.1 syntax: the e-invoice used across Europe and beyond.
+ * A credit note is UBL's own document, CreditNote, with the same parts under other names.
+ */
 final class PeppolInvoice
 {
     private const string INVOICE = 'urn:oasis:names:specification:ubl:schema:xsd:Invoice-2';
+
+    private const string CREDIT_NOTE = 'urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2';
 
     private const string CAC = 'urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2';
 
@@ -30,7 +35,8 @@ final class PeppolInvoice
     private function build(): string
     {
         $invoice = $this->invoice;
-        $root = $this->xml->createElementNS(self::INVOICE, 'Invoice');
+        $credit = $invoice->typeCode === '381';
+        $root = $this->xml->createElementNS($credit ? self::CREDIT_NOTE : self::INVOICE, $credit ? 'CreditNote' : 'Invoice');
         $root->setAttributeNS('http://www.w3.org/2000/xmlns/', 'xmlns:cac', self::CAC);
         $root->setAttributeNS('http://www.w3.org/2000/xmlns/', 'xmlns:cbc', self::CBC);
         $this->xml->appendChild($root);
@@ -39,8 +45,11 @@ final class PeppolInvoice
         $this->basic($root, 'ProfileID', 'urn:fdc:peppol.eu:2017:poacc:billing:01:1.0');
         $this->basic($root, 'ID', $invoice->number);
         $this->basic($root, 'IssueDate', $invoice->issuedOn->toDateString());
-        $this->basic($root, 'DueDate', $invoice->dueOn->toDateString());
-        $this->basic($root, 'InvoiceTypeCode', '380');
+        // A credit note has its due date with the payment means instead.
+        if (! $credit) {
+            $this->basic($root, 'DueDate', $invoice->dueOn->toDateString());
+        }
+        $this->basic($root, $credit ? 'CreditNoteTypeCode' : 'InvoiceTypeCode', $invoice->typeCode);
         $this->basic($root, 'DocumentCurrencyCode', $invoice->currency);
         $this->basic($root, 'BuyerReference', $invoice->buyerReference);
         // When the work was done: a period (BG-14) here, or a day (BT-72) under Delivery.
@@ -48,6 +57,13 @@ final class PeppolInvoice
             $period = $this->aggregate($root, 'InvoicePeriod');
             $this->basic($period, 'StartDate', $invoice->serviceFrom->toDateString());
             $this->basic($period, 'EndDate', $invoice->serviceUntil->toDateString());
+        }
+        if ($invoice->precedingNumber !== null) {
+            $reference = $this->aggregate($this->aggregate($root, 'BillingReference'), 'InvoiceDocumentReference');
+            $this->basic($reference, 'ID', $invoice->precedingNumber);
+            if ($invoice->precedingIssuedOn !== null) {
+                $this->basic($reference, 'IssueDate', $invoice->precedingIssuedOn->toDateString());
+            }
         }
 
         $this->party($this->aggregate($root, 'AccountingSupplierParty'), $invoice->seller, seller: true);
@@ -59,6 +75,9 @@ final class PeppolInvoice
 
         $means = $this->aggregate($root, 'PaymentMeans');
         $this->basic($means, 'PaymentMeansCode', '58'); // SEPA credit transfer
+        if ($credit) {
+            $this->basic($means, 'PaymentDueDate', $invoice->dueOn->toDateString());
+        }
         $this->basic($means, 'PaymentID', $invoice->number);
         $account = $this->aggregate($means, 'PayeeFinancialAccount');
         $this->basic($account, 'ID', (string) $invoice->seller['iban']);
@@ -83,9 +102,9 @@ final class PeppolInvoice
         $this->amount($totals, 'PayableAmount', $invoice->gross);
 
         foreach ($invoice->lines as $index => $line) {
-            $element = $this->aggregate($root, 'InvoiceLine');
+            $element = $this->aggregate($root, $credit ? 'CreditNoteLine' : 'InvoiceLine');
             $this->basic($element, 'ID', (string) ($index + 1));
-            $this->basic($element, 'InvoicedQuantity', $line['quantity'])->setAttribute('unitCode', $line['unit']);
+            $this->basic($element, $credit ? 'CreditedQuantity' : 'InvoicedQuantity', $line['quantity'])->setAttribute('unitCode', $line['unit']);
             $this->amount($element, 'LineExtensionAmount', $line['net']);
             $item = $this->aggregate($element, 'Item');
             $this->basic($item, 'Name', $line['description']);

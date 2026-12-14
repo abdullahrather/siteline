@@ -1531,6 +1531,119 @@
                         }
                     },
                     "409": {
+                        "description": "An error\n\nAn error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "anyOf": [
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Error overview.",
+                                                    "examples": [
+                                                        "A draft can't be paid yet."
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ]
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Error overview.",
+                                                    "examples": [
+                                                        "Cancelled invoices and credit notes aren't paid."
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/invoices/{invoice}/cancel": {
+            "post": {
+                "operationId": "invoice.cancel",
+                "summary": "Cancels an issued or paid invoice with a credit note (Stornorechnung), which is returned:\nthe next number, today's date, the same lines, and the cancelled invoice's number. The job\ncan then have a new invoice",
+                "tags": [
+                    "Invoice"
+                ],
+                "parameters": [
+                    {
+                        "name": "invoice",
+                        "in": "path",
+                        "required": true,
+                        "description": "The invoice ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "`InvoiceResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/InvoiceResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
                         "description": "An error",
                         "content": {
                             "application/json": {
@@ -1541,7 +1654,7 @@
                                             "type": "string",
                                             "description": "Error overview.",
                                             "examples": [
-                                                "A draft can't be paid yet."
+                                                "Only an issued or paid invoice can be cancelled, and only once."
                                             ]
                                         }
                                     },
@@ -1573,9 +1686,6 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/AuthorizationException"
-                    },
-                    "422": {
-                        "$ref": "#/components/responses/ValidationException"
                     },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
@@ -5848,6 +5958,51 @@
                             "null"
                         ]
                     },
+                    "credit_note_for": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "A credit note: the invoice it cancels.",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "number": {
+                                "type": "string"
+                            },
+                            "issued_on": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "number",
+                            "issued_on"
+                        ]
+                    },
+                    "cancelled_by": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "A cancelled invoice: the credit note that cancelled it.",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "number": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "number"
+                        ]
+                    },
                     "seller": {
                         "type": "object",
                         "properties": {
@@ -6034,6 +6189,8 @@
                     "paid_on",
                     "service_from",
                     "service_until",
+                    "credit_note_for",
+                    "cancelled_by",
                     "seller",
                     "buyer",
                     "lines",
@@ -6046,11 +6203,12 @@
             },
             "InvoiceStatus": {
                 "type": "string",
-                "description": "A draft can still change. Once issued, an invoice has its number and stays as it is.\n",
+                "description": "A draft can still change. Once issued, an invoice has its number and stays as it is; a mistake is put right by cancelling it with a credit note.\n",
                 "enum": [
                     "draft",
                     "issued",
-                    "paid"
+                    "paid",
+                    "cancelled"
                 ],
                 "title": "InvoiceStatus"
             },

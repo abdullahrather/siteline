@@ -235,6 +235,10 @@ class ApiClient {
           return InvoiceResource.fromJson(value);
         case 'InvoiceResourceBuyer':
           return InvoiceResourceBuyer.fromJson(value);
+        case 'InvoiceResourceCancelledBy':
+          return InvoiceResourceCancelledBy.fromJson(value);
+        case 'InvoiceResourceCreditNoteFor':
+          return InvoiceResourceCreditNoteFor.fromJson(value);
         case 'InvoiceResourceCustomer':
           return InvoiceResourceCustomer.fromJson(value);
         case 'InvoiceResourceJob':

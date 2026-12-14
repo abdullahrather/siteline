@@ -10,11 +10,12 @@
 
 part of openapi.api;
 
-/// A draft can still change. Once issued, an invoice has its number and stays as it is. 
+/// A draft can still change. Once issued, an invoice has its number and stays as it is; a mistake is put right by cancelling it with a credit note. 
 enum InvoiceStatus {
   draft._(r'draft'),
   issued._(r'issued'),
   paid._(r'paid'),
+  cancelled._(r'cancelled'),
   ;
 
   /// Instantiate a new enum with the provided value.
@@ -77,6 +78,7 @@ class InvoiceStatusTypeTransformer {
         case r'draft': return InvoiceStatus.draft;
         case r'issued': return InvoiceStatus.issued;
         case r'paid': return InvoiceStatus.paid;
+        case r'cancelled': return InvoiceStatus.cancelled;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');

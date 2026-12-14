@@ -327,6 +327,35 @@
   "issueInvoice": "Issue invoice",
   "issueConfirmTitle": "Issue this invoice?",
   "issueConfirmBody": "It gets the next number and today's date. After that, it can't be changed or deleted.",
+  "cancelInvoice": "Cancel invoice",
+  "cancelInvoiceTitle": "Cancel invoice {number}?",
+  "@cancelInvoiceTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelInvoiceBody": "This makes a credit note with the next number that cancels the whole invoice. It can't be undone. The job can then get a new invoice.",
+  "keepInvoice": "Keep it",
+  "creditNote": "Credit note",
+  "invoiceCancelled": "Cancelled",
+  "cancelsInvoice": "Cancels invoice {number}",
+  "@cancelsInvoice": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelledBy": "Cancelled by credit note {number}",
+  "@cancelledBy": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
   "issue": "Issue",
   "issueNeedsCompany": "Add the company's address, VAT ID or tax number, email, phone and IBAN first, in the company details.",
   "issueNeedsCustomer": "Add the customer's billing address first.",

@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\DB;
 use RoundingMode;
 
@@ -32,11 +33,14 @@ use RoundingMode;
  * @property CarbonImmutable|null $service_until
  * @property array<string, string|null>|null $seller
  * @property array<string, string|null>|null $buyer
+ * @property string|null $credits_id
  * @property CarbonImmutable $created_at
  * @property-read Company $company
  * @property-read Customer $customer
  * @property-read WorkOrder|null $workOrder
  * @property-read Collection<int, InvoiceLine> $lines
+ * @property-read Invoice|null $credits
+ * @property-read Invoice|null $creditNote
  */
 #[Fillable(['title', 'currency', 'service_from', 'service_until'])]
 class Invoice extends Model
@@ -164,6 +168,26 @@ class Invoice extends Model
         return $this->belongsTo(WorkOrder::class);
     }
 
+    /**
+     * For a credit note, the invoice it cancels.
+     *
+     * @return BelongsTo<Invoice, $this>
+     */
+    public function credits(): BelongsTo
+    {
+        return $this->belongsTo(Invoice::class, 'credits_id');
+    }
+
+    /**
+     * The credit note that cancelled this invoice.
+     *
+     * @return HasOne<Invoice, $this>
+     */
+    public function creditNote(): HasOne
+    {
+        return $this->hasOne(Invoice::class, 'credits_id');
+    }
+
     /** @return HasMany<InvoiceLine, $this> */
     public function lines(): HasMany
     {
@@ -258,9 +282,54 @@ class Invoice extends Model
         });
     }
 
-    /** Issued, not paid, and the due date has passed. */
+    /**
+     * Cancels an issued or paid invoice with a credit note: a new document with the next number
+     * and today's date, with the same lines, parties and service dates, that names this invoice.
+     * This invoice becomes cancelled, and its job can have a new one. Null if it can't be
+     * cancelled (any more).
+     */
+    public function cancel(CarbonImmutable $today): ?self
+    {
+        return DB::transaction(function () use ($today) {
+            // One at a time per company, so two documents never get the same number.
+            Company::query()->whereKey($this->company_id)->lockForUpdate()->first();
+            $locked = self::query()->whereKey($this->id)->lockForUpdate()->first(['id', 'status', 'credits_id']);
+            if ($locked === null || $locked->credits_id !== null
+                || ! in_array($locked->status, [InvoiceStatus::Issued, InvoiceStatus::Paid], true)) {
+                return null;
+            }
+
+            $credit = new self([
+                'title' => $this->title,
+                'currency' => $this->currency,
+                'service_from' => $this->service_from,
+                'service_until' => $this->service_until,
+            ]);
+            $credit->company_id = $this->company_id;
+            $credit->customer_id = $this->customer_id;
+            $credit->credits_id = $this->id;
+            $credit->status = InvoiceStatus::Issued;
+            $credit->number = $this->nextNumber($today->year);
+            $credit->issued_on = $today;
+            $credit->due_on = $today;
+            $credit->seller = $this->seller;
+            $credit->buyer = $this->buyer;
+            $credit->save();
+            foreach ($this->lines as $line) {
+                $credit->lines()->create($line->only(['position', 'description', 'quantity', 'unit', 'unit_price', 'vat_rate']));
+            }
+
+            $this->status = InvoiceStatus::Cancelled;
+            $this->save();
+
+            return $credit;
+        });
+    }
+
+    /** Issued, not paid, and the due date has passed. A credit note is never overdue. */
     public function isOverdue(CarbonImmutable $today): bool
     {
-        return $this->status === InvoiceStatus::Issued && $this->due_on !== null && $this->due_on->lt($today->startOfDay());
+        return $this->status === InvoiceStatus::Issued && $this->credits_id === null
+            && $this->due_on !== null && $this->due_on->lt($today->startOfDay());
     }
 }

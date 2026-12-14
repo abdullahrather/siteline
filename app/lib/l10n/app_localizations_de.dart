@@ -662,6 +662,37 @@ class AppLocalizationsDe extends AppLocalizations {
       'Sie erhält die nächste Nummer und das heutige Datum. Danach lässt sie sich nicht mehr ändern oder löschen.';
 
   @override
+  String get cancelInvoice => 'Rechnung stornieren';
+
+  @override
+  String cancelInvoiceTitle(String number) {
+    return 'Rechnung $number stornieren?';
+  }
+
+  @override
+  String get cancelInvoiceBody =>
+      'Dabei entsteht eine Stornorechnung mit der nächsten Nummer, die die ganze Rechnung aufhebt. Das lässt sich nicht rückgängig machen. Der Auftrag kann danach eine neue Rechnung bekommen.';
+
+  @override
+  String get keepInvoice => 'Behalten';
+
+  @override
+  String get creditNote => 'Stornorechnung';
+
+  @override
+  String get invoiceCancelled => 'Storniert';
+
+  @override
+  String cancelsInvoice(String number) {
+    return 'Storniert Rechnung $number';
+  }
+
+  @override
+  String cancelledBy(String number) {
+    return 'Storniert durch Stornorechnung $number';
+  }
+
+  @override
   String get issue => 'Ausstellen';
 
   @override
