@@ -18,6 +18,7 @@ class InvoiceResourceBuyer {
     required this.postalCode,
     required this.city,
     required this.country,
+    required this.vatId,
   });
 
   String name;
@@ -30,13 +31,16 @@ class InvoiceResourceBuyer {
 
   String? country;
 
+  String? vatId;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is InvoiceResourceBuyer &&
     other.name == name &&
     other.street == street &&
     other.postalCode == postalCode &&
     other.city == city &&
-    other.country == country;
+    other.country == country &&
+    other.vatId == vatId;
 
   @override
   int get hashCode =>
@@ -45,10 +49,11 @@ class InvoiceResourceBuyer {
     (street == null ? 0 : street!.hashCode) +
     (postalCode == null ? 0 : postalCode!.hashCode) +
     (city == null ? 0 : city!.hashCode) +
-    (country == null ? 0 : country!.hashCode);
+    (country == null ? 0 : country!.hashCode) +
+    (vatId == null ? 0 : vatId!.hashCode);
 
   @override
-  String toString() => 'InvoiceResourceBuyer[name=$name, street=$street, postalCode=$postalCode, city=$city, country=$country]';
+  String toString() => 'InvoiceResourceBuyer[name=$name, street=$street, postalCode=$postalCode, city=$city, country=$country, vatId=$vatId]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -73,6 +78,11 @@ class InvoiceResourceBuyer {
     } else {
       json[r'country'] = null;
     }
+    if (this.vatId != null) {
+      json[r'vat_id'] = this.vatId;
+    } else {
+      json[r'vat_id'] = null;
+    }
     return json;
   }
 
@@ -93,6 +103,7 @@ class InvoiceResourceBuyer {
         assert(json.containsKey(r'postal_code'), 'Required key "InvoiceResourceBuyer[postal_code]" is missing from JSON.');
         assert(json.containsKey(r'city'), 'Required key "InvoiceResourceBuyer[city]" is missing from JSON.');
         assert(json.containsKey(r'country'), 'Required key "InvoiceResourceBuyer[country]" is missing from JSON.');
+        assert(json.containsKey(r'vat_id'), 'Required key "InvoiceResourceBuyer[vat_id]" is missing from JSON.');
         return true;
       }());
 
@@ -102,6 +113,7 @@ class InvoiceResourceBuyer {
         postalCode: mapValueOfType<String>(json, r'postal_code'),
         city: mapValueOfType<String>(json, r'city'),
         country: mapValueOfType<String>(json, r'country'),
+        vatId: mapValueOfType<String>(json, r'vat_id'),
       );
     }
     return null;
@@ -154,6 +166,7 @@ class InvoiceResourceBuyer {
     'postal_code',
     'city',
     'country',
+    'vat_id',
   };
 }
 

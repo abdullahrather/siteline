@@ -721,6 +721,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vatPercent => 'VAT %';
 
   @override
+  String get vatTreatment => 'VAT';
+
+  @override
+  String get vatStandard => 'Standard rates';
+
+  @override
+  String get vatReverseCharge => 'Reverse charge (§ 13b UStG)';
+
+  @override
+  String get vatSmallBusiness => 'Small business (§ 19 UStG)';
+
+  @override
+  String get reverseChargeNote => 'Reverse charge: the customer owes the VAT (§ 13b UStG).';
+
+  @override
+  String get smallBusinessNote => 'No VAT: small business (§ 19 UStG).';
+
+  @override
+  String get issueNeedsVatIds =>
+      'Reverse charge needs the VAT ID of the company and of the customer.';
+
+  @override
+  String get smallBusinessHint => 'New invoices charge no VAT.';
+
+  @override
   String get vat => 'VAT';
 
   @override

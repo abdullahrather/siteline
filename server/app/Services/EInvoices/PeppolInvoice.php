@@ -92,7 +92,7 @@ final class PeppolInvoice
             $subtotal = $this->aggregate($taxTotal, 'TaxSubtotal');
             $this->amount($subtotal, 'TaxableAmount', $rate['net']);
             $this->amount($subtotal, 'TaxAmount', $rate['vat']);
-            $this->category($subtotal, 'TaxCategory', $rate['category'], $rate['rate']);
+            $this->category($subtotal, 'TaxCategory', $rate['category'], $rate['rate'], $rate['reason_code'], $rate['reason']);
         }
 
         $totals = $this->aggregate($root, 'LegalMonetaryTotal');
@@ -153,11 +153,17 @@ final class PeppolInvoice
         $this->basic($this->aggregate($tax, 'TaxScheme'), 'ID', $scheme);
     }
 
-    private function category(DOMElement $parent, string $name, string $category, string $rate): void
+    private function category(DOMElement $parent, string $name, string $category, string $rate, ?string $reasonCode = null, ?string $reason = null): void
     {
         $element = $this->aggregate($parent, $name);
         $this->basic($element, 'ID', $category);
         $this->basic($element, 'Percent', $rate);
+        if ($reasonCode !== null) {
+            $this->basic($element, 'TaxExemptionReasonCode', $reasonCode);
+        }
+        if ($reason !== null) {
+            $this->basic($element, 'TaxExemptionReason', $reason);
+        }
         $this->basic($this->aggregate($element, 'TaxScheme'), 'ID', 'VAT');
     }
 

@@ -727,6 +727,31 @@ class AppLocalizationsDe extends AppLocalizations {
   String get vatPercent => 'USt. %';
 
   @override
+  String get vatTreatment => 'Umsatzsteuer';
+
+  @override
+  String get vatStandard => 'Normale Steuersätze';
+
+  @override
+  String get vatReverseCharge => 'Reverse-Charge (§ 13b UStG)';
+
+  @override
+  String get vatSmallBusiness => 'Kleinunternehmer (§ 19 UStG)';
+
+  @override
+  String get reverseChargeNote => 'Steuerschuldnerschaft des Leistungsempfängers (§ 13b UStG).';
+
+  @override
+  String get smallBusinessNote => 'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.';
+
+  @override
+  String get issueNeedsVatIds =>
+      'Für Reverse-Charge braucht es die USt-IdNr. des Unternehmens und des Kunden.';
+
+  @override
+  String get smallBusinessHint => 'Neue Rechnungen ohne Umsatzsteuer.';
+
+  @override
   String get vat => 'USt.';
 
   @override

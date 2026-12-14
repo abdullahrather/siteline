@@ -17,6 +17,7 @@ class InvoiceRequest {
     required this.currency,
     this.serviceFrom,
     this.serviceUntil,
+    this.vatTreatment,
     this.lines = const [],
   });
 
@@ -30,6 +31,15 @@ class InvoiceRequest {
 
   DateTime? serviceUntil;
 
+  /// Without it, the invoice keeps what it has.
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  VatTreatment? vatTreatment;
+
   List<InvoiceRequestLinesInner> lines;
 
   @override
@@ -38,6 +48,7 @@ class InvoiceRequest {
     other.currency == currency &&
     other.serviceFrom == serviceFrom &&
     other.serviceUntil == serviceUntil &&
+    other.vatTreatment == vatTreatment &&
     _deepEquality.equals(other.lines, lines);
 
   @override
@@ -47,10 +58,11 @@ class InvoiceRequest {
     (currency.hashCode) +
     (serviceFrom == null ? 0 : serviceFrom!.hashCode) +
     (serviceUntil == null ? 0 : serviceUntil!.hashCode) +
+    (vatTreatment == null ? 0 : vatTreatment!.hashCode) +
     (lines.hashCode);
 
   @override
-  String toString() => 'InvoiceRequest[title=$title, currency=$currency, serviceFrom=$serviceFrom, serviceUntil=$serviceUntil, lines=$lines]';
+  String toString() => 'InvoiceRequest[title=$title, currency=$currency, serviceFrom=$serviceFrom, serviceUntil=$serviceUntil, vatTreatment=$vatTreatment, lines=$lines]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -65,6 +77,11 @@ class InvoiceRequest {
       json[r'service_until'] = _dateFormatter.format(this.serviceUntil!);
     } else {
       json[r'service_until'] = null;
+    }
+    if (this.vatTreatment != null) {
+      json[r'vat_treatment'] = this.vatTreatment;
+    } else {
+      json[r'vat_treatment'] = null;
     }
       json[r'lines'] = this.lines;
     return json;
@@ -95,6 +112,7 @@ class InvoiceRequest {
         currency: mapValueOfType<String>(json, r'currency')!,
         serviceFrom: mapDateTime(json, r'service_from', r''),
         serviceUntil: mapDateTime(json, r'service_until', r''),
+        vatTreatment: VatTreatment.fromJson(json[r'vat_treatment']),
         lines: InvoiceRequestLinesInner.listFromJson(json[r'lines']),
       );
     }

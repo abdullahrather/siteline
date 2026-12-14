@@ -134,6 +134,7 @@ class FakeServer {
       'payment_days',
     ])
       field: null,
+    'small_business': false,
   };
 
   /// The company as /me shows it, without the billing details.
@@ -210,6 +211,7 @@ class FakeServer {
       'paid_on': status == 'paid' ? '2026-12-12' : null,
       'service_from': '2026-12-09',
       'service_until': null,
+      'vat_treatment': 'standard',
       'credit_note_for': null,
       'cancelled_by': null,
       'seller': {
@@ -219,7 +221,11 @@ class FakeServer {
         'iban': companyDetails['iban'],
         'bic': companyDetails['bic'],
       },
-      'buyer': {'name': (job['customer']! as Map)['name'], ..._billingAddress(jobId)},
+      'buyer': {
+        'name': (job['customer']! as Map)['name'],
+        'vat_id': null,
+        ..._billingAddress(jobId),
+      },
     };
     _setLines(invoice, [
       for (final (description, quantity, unit, price) in lines)
@@ -696,7 +702,12 @@ class FakeServer {
     invoice['currency'] = body['currency'];
     invoice['service_from'] = body['service_from'];
     invoice['service_until'] = body['service_until'];
-    _setLines(invoice, (body['lines'] as List).cast<Map<String, dynamic>>());
+    invoice['vat_treatment'] = body['vat_treatment'] ?? invoice['vat_treatment'];
+    final standard = invoice['vat_treatment'] == 'standard';
+    _setLines(invoice, [
+      for (final line in (body['lines'] as List).cast<Map<String, dynamic>>())
+        {...line, if (!standard) 'vat_rate': 0},
+    ]);
     return _json({'data': invoice});
   }
 
@@ -779,6 +790,9 @@ class FakeServer {
         'customer': ['The customer needs a billing address.'],
       if (invoice['service_from'] == null)
         'service_from': ['The invoice needs the date of the work.'],
+      if (invoice['vat_treatment'] == 'reverse_charge' &&
+          (invoice['buyer']! as Map)['vat_id'] == null)
+        'vat_treatment': ['Reverse charge needs both VAT IDs.'],
     };
     if (missing.isNotEmpty) return _json({'message': 'Invalid.', 'errors': missing}, 422);
     final issued = invoices.where((each) => each['number'] != null).length;

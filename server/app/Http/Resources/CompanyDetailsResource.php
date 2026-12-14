@@ -31,6 +31,7 @@ class CompanyDetailsResource extends JsonResource
             'hourly_rate' => $this->hourly_rate === null ? null : (float) $this->hourly_rate,
             'vat_rate' => $this->vat_rate === null ? null : (float) $this->vat_rate,
             'payment_days' => $this->payment_days,
+            'small_business' => $this->small_business,
         ];
     }
 }

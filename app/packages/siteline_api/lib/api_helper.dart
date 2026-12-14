@@ -70,6 +70,9 @@ String parameterToString(dynamic value) {
   if (value is Unit) {
     return UnitTypeTransformer().encode(value).toString();
   }
+  if (value is VatTreatment) {
+    return VatTreatmentTypeTransformer().encode(value).toString();
+  }
   return value.toString();
 }
 

@@ -232,6 +232,34 @@ it('makes credit notes as e-invoices that refer to the invoice they cancel', fun
     expect(ZugferdDocumentPdfReader::getXmlFromContent((string) $pdf->getContent()))->toContain('<ram:TypeCode>381</ram:TypeCode>');
 });
 
+it('marks reverse charge and small business e-invoices with their VAT category and reason', function (string $treatment, string $category, string $reason) {
+    $office = member(Role::Office);
+    $job = invoiceJob($office);
+    $office->company->update(['peppol_id' => '9930:DE999999999']);
+    $job->customer->update(['vat_id' => 'DE123456789', 'peppol_id' => '9930:DE123456789']);
+    $id = $this->postJson("/api/jobs/{$job->id}/invoice")->json('data.id');
+    $this->putJson("/api/invoices/{$id}", ['title' => 'Kitchen', 'currency' => 'EUR', 'service_from' => '2026-12-14', 'vat_treatment' => $treatment, 'lines' => invoiceLines()])->assertOk();
+    $this->postJson("/api/invoices/{$id}/issue")->assertOk();
+    $name = str_replace('_', '-', $treatment);
+
+    $response = $this->get("/api/invoices/{$id}/e-invoice?format=xrechnung")->assertOk();
+    keepForValidation($response, "xrechnung-{$name}.xml");
+    $xml = eInvoiceXml($response, ['ram' => 'urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100']);
+    expect($xml->evaluate('string(//ram:ApplicableHeaderTradeSettlement/ram:ApplicableTradeTax/ram:CategoryCode)'))->toBe($category)
+        ->and($xml->evaluate('string(//ram:ApplicableHeaderTradeSettlement/ram:ApplicableTradeTax/ram:ExemptionReason)'))->toBe($reason)
+        ->and($xml->evaluate('string(//ram:TaxTotalAmount)'))->toBe('0.00');
+
+    $response = $this->get("/api/invoices/{$id}/e-invoice?format=peppol")->assertOk();
+    keepForValidation($response, "peppol-{$name}.xml");
+    expect($response->getContent())->toContain("<cbc:TaxExemptionReason>{$reason}</cbc:TaxExemptionReason>")
+        ->toContain("<cbc:ID>{$category}</cbc:ID>");
+
+    keepForValidation($this->get("/api/invoices/{$id}/pdf?locale=de")->assertOk(), "zugferd-{$name}.pdf");
+})->with([
+    'reverse charge' => ['reverse_charge', 'AE', 'Steuerschuldnerschaft des Leistungsempfängers (§ 13b UStG)'],
+    'small business' => ['small_business', 'E', 'Kleinunternehmer: keine Umsatzsteuer gemäß § 19 UStG'],
+]);
+
 it('makes e-invoices of issued invoices only, and says what they lacked when issued', function () {
     $office = member(Role::Office);
     $job = invoiceJob($office);

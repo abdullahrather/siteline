@@ -18,4 +18,7 @@ return [
     'credit_note' => 'Stornorechnung',
     'cancels' => 'Storniert die Rechnung :number vom :date.',
     'credit_total' => 'Stornobetrag',
+    // Why an invoice has no VAT, which it has to say.
+    'reverse_charge' => 'Steuerschuldnerschaft des Leistungsempfängers (§ 13b UStG). USt-IdNr. des Leistungsempfängers: :vat_id',
+    'small_business' => 'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.',
 ];

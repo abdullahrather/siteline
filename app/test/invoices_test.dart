@@ -271,6 +271,46 @@ void main() {
     expect(find.text('€161.84'), findsOneWidget);
   });
 
+  appTest('switches a draft to reverse charge, which takes the VAT off and says why', (
+    tester,
+  ) async {
+    readyToIssue();
+    server.addInvoice('invoice-1', jobId: 'job-fuse');
+    (server.invoices.single['buyer']! as Map)['street'] = 'Lindenstraße 12';
+    await pumpSignedIn(tester, server);
+    await openInvoice(tester, 'invoice-1');
+    await tester.tap(find.byTooltip('Edit invoice'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Standard rates'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reverse charge (§ 13b UStG)').last);
+    await tester.pumpAndSettle();
+    final vat = tester.widget<TextField>(
+      find.descendant(
+        of: find.widgetWithText(TextFormField, 'VAT %'),
+        matching: find.byType(TextField),
+      ),
+    );
+    expect(vat.controller!.text, '0');
+    expect(vat.enabled, isFalse);
+    await tapSave(tester);
+
+    final body = server.lastBody('PUT', '/api/invoices/invoice-1');
+    expect(body['vat_treatment'], 'reverse_charge');
+    expect((body['lines'] as List).single['vat_rate'], 0);
+    expect(find.text('Reverse charge: the customer owes the VAT (§ 13b UStG).'), findsOneWidget);
+
+    await tester.tap(find.text('Issue invoice'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Issue'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Reverse charge needs the VAT ID of the company and of the customer.'),
+      findsOneWidget,
+    );
+  });
+
   appTest('lists invoices by status, with overdue ones marked', (tester) async {
     server.addInvoice('draft', jobId: 'job-fuse');
     server.addInvoice(

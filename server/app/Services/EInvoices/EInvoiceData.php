@@ -2,6 +2,7 @@
 
 namespace App\Services\EInvoices;
 
+use App\Enums\VatTreatment;
 use App\Models\Invoice;
 use App\Models\InvoiceLine;
 use Carbon\CarbonImmutable;
@@ -16,7 +17,7 @@ final readonly class EInvoiceData
      * @param  array<string, string|null>  $seller
      * @param  array<string, string|null>  $buyer
      * @param  list<array{description: string, quantity: string, unit: string, price: string, net: string, category: string, rate: string}>  $lines
-     * @param  list<array{category: string, rate: string, net: string, vat: string}>  $rates
+     * @param  list<array{category: string, rate: string, net: string, vat: string, reason: string|null, reason_code: string|null}>  $rates
      */
     private function __construct(
         /** 380 for an invoice, 381 for a credit note. */
@@ -45,6 +46,13 @@ final readonly class EInvoiceData
         $invoice->loadMissing(['lines', 'credits']);
         $totals = $invoice->totals();
         $buyer = $invoice->buyer();
+        $category = fn (string $rate) => $invoice->vat_treatment->category() ?? self::category(is_numeric($rate) ? $rate : '0');
+        // Reverse charge and small business invoices have to say why there's no VAT (BT-120).
+        [$reason, $reasonCode] = match ($invoice->vat_treatment) {
+            VatTreatment::ReverseCharge => ['Steuerschuldnerschaft des Leistungsempfängers (§ 13b UStG)', 'VATEX-EU-AE'],
+            VatTreatment::SmallBusiness => ['Kleinunternehmer: keine Umsatzsteuer gemäß § 19 UStG', null],
+            VatTreatment::Standard => [null, null],
+        };
 
         return new self(
             // A credit note has the same amounts as the invoice it cancels; the type says they
@@ -63,7 +71,7 @@ final readonly class EInvoiceData
             // E-invoices need one. Public bodies give a Leitweg-ID; businesses rarely give
             // anything, so the invoice number stands in.
             buyerReference: $buyer['buyer_reference'] ?? (string) $invoice->number,
-            lines: array_values($invoice->lines->map(function (InvoiceLine $line) {
+            lines: array_values($invoice->lines->map(function (InvoiceLine $line) use ($category) {
                 // EN 16931 doesn't allow a negative price, so a discount line has a negative
                 // quantity instead; the amount stays the same.
                 $negative = bccomp($line->unit_price, '0', 2) < 0;
@@ -74,15 +82,17 @@ final readonly class EInvoiceData
                     'unit' => $line->unit->code(),
                     'price' => $negative ? bcmul($line->unit_price, '-1', 2) : $line->unit_price,
                     'net' => $line->net(),
-                    'category' => self::category($line->vat_rate),
+                    'category' => $category($line->vat_rate),
                     'rate' => $line->vat_rate,
                 ];
             })->all()),
             rates: array_map(fn (array $rate) => [
-                'category' => self::category($rate['rate']),
+                'category' => $category($rate['rate']),
                 'rate' => $rate['rate'],
                 'net' => $rate['net'],
                 'vat' => $rate['vat'],
+                'reason' => $reason,
+                'reason_code' => $reasonCode,
             ], $totals['vat_rates']),
             net: $totals['net'],
             vat: $totals['vat'],

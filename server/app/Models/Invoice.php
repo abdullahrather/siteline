@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\InvoiceStatus;
 use App\Enums\Unit;
+use App\Enums\VatTreatment;
 use App\Models\Concerns\HasDocumentTotals;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -34,6 +35,7 @@ use RoundingMode;
  * @property array<string, string|null>|null $seller
  * @property array<string, string|null>|null $buyer
  * @property string|null $credits_id
+ * @property VatTreatment $vat_treatment
  * @property CarbonImmutable $created_at
  * @property-read Company $company
  * @property-read Customer $customer
@@ -42,7 +44,7 @@ use RoundingMode;
  * @property-read Invoice|null $credits
  * @property-read Invoice|null $creditNote
  */
-#[Fillable(['title', 'currency', 'service_from', 'service_until'])]
+#[Fillable(['title', 'currency', 'service_from', 'service_until', 'vat_treatment'])]
 class Invoice extends Model
 {
     use HasDocumentTotals, HasUuids;
@@ -51,6 +53,7 @@ class Invoice extends Model
     {
         return [
             'status' => InvoiceStatus::class,
+            'vat_treatment' => VatTreatment::class,
             'issued_on' => 'immutable_date',
             'due_on' => 'immutable_date',
             'paid_on' => 'immutable_date',
@@ -132,7 +135,9 @@ class Invoice extends Model
         return DB::transaction(function () use ($job, $currency, $lines) {
             $invoice = new self;
             [$from, $until] = self::serviceDates($job);
+            $smallBusiness = $job->company->small_business;
             $invoice->forceFill([
+                'vat_treatment' => $smallBusiness ? VatTreatment::SmallBusiness : VatTreatment::Standard,
                 'service_from' => $from,
                 'service_until' => $until,
                 'company_id' => $job->company_id,
@@ -143,7 +148,7 @@ class Invoice extends Model
                 'currency' => $currency,
             ])->save();
             foreach ($lines as $position => $line) {
-                $invoice->lines()->create([...$line, 'position' => $position]);
+                $invoice->lines()->create([...$line, ...($smallBusiness ? ['vat_rate' => '0'] : []), 'position' => $position]);
             }
 
             return $invoice;
@@ -243,6 +248,10 @@ class Invoice extends Model
         if ($this->service_from === null) {
             $missing['service_from'] = 'The invoice needs the date of the work.';
         }
+        // The reverse charge invoice has to name both VAT IDs.
+        if ($this->vat_treatment === VatTreatment::ReverseCharge && ($seller['vat_id'] === null || ($buyer['vat_id'] ?? null) === null)) {
+            $missing['vat_treatment'] = 'Reverse charge needs the VAT ID of the company and of the customer.';
+        }
 
         return $missing;
     }
@@ -300,6 +309,7 @@ class Invoice extends Model
             }
 
             $credit = new self([
+                'vat_treatment' => $this->vat_treatment,
                 'title' => $this->title,
                 'currency' => $this->currency,
                 'service_from' => $this->service_from,

@@ -54,6 +54,12 @@
 
 @include('documents.lines', ['document' => $invoice, 'grossLabel' => __($invoice->credits ? 'invoices.credit_total' : 'invoices.gross_total')])
 
+@if ($invoice->vat_treatment === \App\Enums\VatTreatment::ReverseCharge)
+    <p>{{ __('invoices.reverse_charge', ['vat_id' => $buyer['vat_id'] ?? '']) }}</p>
+@elseif ($invoice->vat_treatment === \App\Enums\VatTreatment::SmallBusiness)
+    <p>{{ __('invoices.small_business') }}</p>
+@endif
+
 @if ($invoice->number && ! $invoice->credits && ! $invoice->paid_on && $seller['iban'])
     <p class="pay">{{ __('invoices.pay_by', ['amount' => $money($totals['gross']), 'date' => $date($invoice->due_on), 'number' => $invoice->number]) }}</p>
 @endif
