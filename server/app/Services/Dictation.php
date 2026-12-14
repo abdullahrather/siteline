@@ -82,7 +82,8 @@ class Dictation
             .'work_done: one short sentence per task they say they did, in the first person plural ("we"). '
             .'still_open: anything they say is missing, still to do or to follow up, one short sentence each; '
             .'empty if nothing. Keep every fact they said and add none. '
-            .'materials: each material they say they used, with its quantity and unit; leave out tools, and anything '
+            .'materials: each material or part they say they used, installed, fitted, mounted or replaced, with its '
+            .'quantity and unit; a part without a number, such as "a breaker", is 1 piece. Leave out tools, and anything '
             .'only planned or still missing. '
             .'Write in '.($language === 'de' ? 'German' : 'English').'.';
 

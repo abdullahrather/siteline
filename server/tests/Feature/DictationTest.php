@@ -97,6 +97,18 @@ it('asks for the notes in German when the app is in German', function () {
         && str_contains($request['messages'][0]['content'], 'Write in German.'));
 });
 
+it('counts the parts a worker installed as materials, one piece when no number is said', function () {
+    $worker = member(Role::Worker);
+    $job = dictationJob($worker, [$worker->id]);
+    fakeDictation('Installed a breaker.', ['work_done' => ['We installed a breaker.'], 'still_open' => [], 'materials' => []]);
+
+    $this->post("/api/jobs/{$job->id}/dictation", ['audio' => recording(), 'language' => 'en'])->assertOk();
+
+    Http::assertSent(fn (Request $request) => $request->url() === 'http://ollama.test/api/chat'
+        && str_contains($request['messages'][0]['content'], 'used, installed, fitted, mounted or replaced')
+        && str_contains($request['messages'][0]['content'], 'is 1 piece'));
+});
+
 it('writes each task, then what is still open in its own paragraph', function () {
     $worker = member(Role::Worker);
     $job = dictationJob($worker, [$worker->id]);
