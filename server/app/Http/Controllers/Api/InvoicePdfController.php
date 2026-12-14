@@ -36,6 +36,7 @@ class InvoicePdfController extends Controller
         $name = match (true) {
             $invoice->number === null => __('invoices.draft'),
             $invoice->credits !== null => __('invoices.credit_note').' '.$invoice->number,
+            $invoice->partial => __('invoices.down_payment').' '.$invoice->number,
             default => __('invoices.title').' '.$invoice->number,
         };
         $pdf = Pdf::loadView('invoices.pdf', [
@@ -44,6 +45,7 @@ class InvoicePdfController extends Controller
             'seller' => $invoice->seller(),
             'buyer' => $invoice->buyer(),
             'totals' => $invoice->totals(),
+            'due' => bcsub($invoice->totals()['gross'], $invoice->prepaid(), 2),
             'money' => fn (string $amount) => (string) Number::currency($sign * (float) $amount, in: $invoice->currency, locale: $locale),
             'number' => fn (string $value, int $decimals) => (string) Number::format((float) $value, maxPrecision: $decimals, locale: $locale),
             'date' => fn (?CarbonImmutable $date) => $date?->settings(['locale' => $locale])->isoFormat('L'),

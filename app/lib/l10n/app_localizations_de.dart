@@ -693,6 +693,20 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get finalInvoice => 'Schlussrechnung';
+
+  @override
+  String get downPaymentInvoice => 'Abschlagsrechnung';
+
+  @override
+  String lessDownPayment(String number) {
+    return 'Abzüglich Abschlag $number';
+  }
+
+  @override
+  String get stillToPay => 'Noch zu zahlen';
+
+  @override
   String get issue => 'Ausstellen';
 
   @override

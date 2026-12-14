@@ -1311,6 +1311,30 @@ abstract class AppLocalizations {
   /// **'Cancelled by credit note {number}'**
   String cancelledBy(String number);
 
+  /// No description provided for @finalInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Final invoice'**
+  String get finalInvoice;
+
+  /// No description provided for @downPaymentInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Down payment invoice'**
+  String get downPaymentInvoice;
+
+  /// No description provided for @lessDownPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Less down payment {number}'**
+  String lessDownPayment(String number);
+
+  /// No description provided for @stillToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Still to pay'**
+  String get stillToPay;
+
   /// No description provided for @issue.
   ///
   /// In en, this message translates to:

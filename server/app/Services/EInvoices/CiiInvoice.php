@@ -51,8 +51,8 @@ final class CiiInvoice
         } elseif ($invoice->serviceFrom !== null) {
             $document->setDocumentSupplyChainEvent($invoice->serviceFrom);
         }
-        if ($invoice->precedingNumber !== null) {
-            $document->addDocumentInvoiceReferencedDocument($invoice->precedingNumber, null, $invoice->precedingIssuedOn);
+        foreach ($invoice->references as $reference) {
+            $document->addDocumentInvoiceReferencedDocument($reference['number'], null, $reference['issued_on']);
         }
         if ($seller['vat_id'] !== null) {
             $document->addDocumentSellerVATRegistrationNumber($seller['vat_id']);
@@ -77,10 +77,11 @@ final class CiiInvoice
         }
         $document->setDocumentSummation(
             grandTotalAmount: (float) $invoice->gross,
-            duePayableAmount: (float) $invoice->gross,
+            duePayableAmount: (float) $invoice->due,
             lineTotalAmount: (float) $invoice->net,
             taxBasisTotalAmount: (float) $invoice->net,
             taxTotalAmount: (float) $invoice->vat,
+            totalPrepaidAmount: bccomp($invoice->prepaid, '0', 2) === 0 ? null : (float) $invoice->prepaid,
         );
 
         return $document;

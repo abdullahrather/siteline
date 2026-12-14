@@ -36,6 +36,8 @@ use RoundingMode;
  * @property array<string, string|null>|null $buyer
  * @property string|null $credits_id
  * @property VatTreatment $vat_treatment
+ * @property bool $partial
+ * @property list<array{number: string, issued_on: string, net: numeric-string, vat: numeric-string, gross: numeric-string}>|null $prepayments
  * @property CarbonImmutable $created_at
  * @property-read Company $company
  * @property-read Customer $customer
@@ -43,8 +45,9 @@ use RoundingMode;
  * @property-read Collection<int, InvoiceLine> $lines
  * @property-read Invoice|null $credits
  * @property-read Invoice|null $creditNote
+ * @property-read Collection<int, Invoice> $downPayments
  */
-#[Fillable(['title', 'currency', 'service_from', 'service_until', 'vat_treatment'])]
+#[Fillable(['title', 'currency', 'service_from', 'service_until', 'vat_treatment', 'partial', 'prepayments'])]
 class Invoice extends Model
 {
     use HasDocumentTotals, HasUuids;
@@ -61,6 +64,8 @@ class Invoice extends Model
             'service_until' => 'immutable_date',
             'seller' => 'array',
             'buyer' => 'array',
+            'partial' => 'boolean',
+            'prepayments' => 'array',
             'created_at' => 'immutable_datetime',
         ];
     }
@@ -129,11 +134,27 @@ class Invoice extends Model
         return [$from, $from === $until ? null : $until];
     }
 
-    /** @param  list<array<string, mixed>>  $lines */
-    private static function start(WorkOrder $job, string $currency, array $lines): self
+    /**
+     * A draft down payment invoice (Abschlagsrechnung) for [job], with one line at 0 for the
+     * office to fill in. A job can have any number; its final invoice deducts the issued ones.
+     */
+    public static function startPartialFor(WorkOrder $job): self
     {
-        return DB::transaction(function () use ($job, $currency, $lines) {
+        return self::start($job, $job->company->currency, [[
+            'description' => __('invoices.down_payment_line', ['job' => $job->title]),
+            'quantity' => '1',
+            'unit' => Unit::Piece,
+            'unit_price' => '0',
+            'vat_rate' => $job->company->vat_rate ?? '0',
+        ]], partial: true);
+    }
+
+    /** @param  list<array<string, mixed>>  $lines */
+    private static function start(WorkOrder $job, string $currency, array $lines, bool $partial = false): self
+    {
+        return DB::transaction(function () use ($job, $currency, $lines, $partial) {
             $invoice = new self;
+            $invoice->partial = $partial;
             [$from, $until] = self::serviceDates($job);
             $smallBusiness = $job->company->small_business;
             $invoice->forceFill([
@@ -191,6 +212,21 @@ class Invoice extends Model
     public function creditNote(): HasOne
     {
         return $this->hasOne(Invoice::class, 'credits_id');
+    }
+
+    /**
+     * The job's issued down payment invoices that aren't cancelled, which its final invoice
+     * deducts.
+     *
+     * @return HasMany<Invoice, $this>
+     */
+    public function downPayments(): HasMany
+    {
+        return $this->hasMany(Invoice::class, 'work_order_id', 'work_order_id')
+            ->where('partial', true)
+            ->whereNull('credits_id')
+            ->whereIn('status', [InvoiceStatus::Issued, InvoiceStatus::Paid])
+            ->orderBy('number');
     }
 
     /** @return HasMany<InvoiceLine, $this> */
@@ -284,11 +320,50 @@ class Invoice extends Model
             $this->due_on = $today->addDays($this->company->payment_days ?? 0);
             $this->seller = $this->seller();
             $this->buyer = $this->buyer();
+            $this->prepayments = $this->partial ? null : $this->prepayments();
             $this->status = InvoiceStatus::Issued;
             $this->save();
 
             return true;
         });
+    }
+
+    /**
+     * The down payments a final invoice deducts: as they were when it was issued, or, for a
+     * draft, the job's issued down payment invoices that aren't cancelled.
+     *
+     * @return list<array{number: string, issued_on: string, net: numeric-string, vat: numeric-string, gross: numeric-string}>
+     */
+    public function prepayments(): array
+    {
+        if ($this->status !== InvoiceStatus::Draft || $this->partial || $this->work_order_id === null) {
+            return $this->prepayments ?? [];
+        }
+
+        /** @var list<array{number: string, issued_on: string, net: numeric-string, vat: numeric-string, gross: numeric-string}> $payments */
+        $payments = array_values($this->downPayments->map(function (self $partial) {
+            $totals = $partial->totals();
+
+            return [
+                'number' => (string) $partial->number,
+                'issued_on' => (string) $partial->issued_on?->toDateString(),
+                'net' => $totals['net'],
+                'vat' => $totals['vat'],
+                'gross' => $totals['gross'],
+            ];
+        })->all());
+
+        return $payments;
+    }
+
+    /**
+     * What the down payments came to, with VAT.
+     *
+     * @return numeric-string
+     */
+    public function prepaid(): string
+    {
+        return array_reduce($this->prepayments(), fn (string $sum, array $payment) => bcadd($sum, $payment['gross'], 2), '0.00');
     }
 
     /**
@@ -304,12 +379,15 @@ class Invoice extends Model
             Company::query()->whereKey($this->company_id)->lockForUpdate()->first();
             $locked = self::query()->whereKey($this->id)->lockForUpdate()->first(['id', 'status', 'credits_id']);
             if ($locked === null || $locked->credits_id !== null
-                || ! in_array($locked->status, [InvoiceStatus::Issued, InvoiceStatus::Paid], true)) {
+                || ! in_array($locked->status, [InvoiceStatus::Issued, InvoiceStatus::Paid], true)
+                || $this->deductedByFinalInvoice()) {
                 return null;
             }
 
             $credit = new self([
                 'vat_treatment' => $this->vat_treatment,
+                'partial' => $this->partial,
+                'prepayments' => $this->prepayments,
                 'title' => $this->title,
                 'currency' => $this->currency,
                 'service_from' => $this->service_from,
@@ -334,6 +412,18 @@ class Invoice extends Model
 
             return $credit;
         });
+    }
+
+    /** A down payment invoice that an issued final invoice, not cancelled, already deducts. */
+    private function deductedByFinalInvoice(): bool
+    {
+        return $this->partial && self::query()
+            ->where('work_order_id', $this->work_order_id)
+            ->where('partial', false)
+            ->whereNull('credits_id')
+            ->whereIn('status', [InvoiceStatus::Issued, InvoiceStatus::Paid])
+            ->whereJsonContains('prepayments', [['number' => $this->number]])
+            ->exists();
     }
 
     /** Issued, not paid, and the due date has passed. A credit note is never overdue. */

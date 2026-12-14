@@ -21,4 +21,9 @@ return [
     // Why an invoice has no VAT, which it has to say.
     'reverse_charge' => 'Steuerschuldnerschaft des Leistungsempfängers (§ 13b UStG). USt-IdNr. des Leistungsempfängers: :vat_id',
     'small_business' => 'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.',
+    // Down payment invoices, and the final invoice that deducts them.
+    'down_payment_line' => 'Abschlag: :job',
+    'down_payment' => 'Abschlagsrechnung',
+    'less_down_payment' => 'Abzüglich Abschlagsrechnung :number vom :date (netto :net, USt. :vat)',
+    'still_to_pay' => 'Noch zu zahlen',
 ];

@@ -60,6 +60,8 @@ void main() {
 
     await tester.tap(find.byTooltip('Invoice'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Final invoice'));
+    await tester.pumpAndSettle();
 
     expect(find.text('Invoice Draft'), findsOneWidget);
     expect(find.text('Labour: Replace fuse board'), findsOneWidget);
@@ -73,6 +75,8 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Invoice'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Final invoice'));
     await tester.pumpAndSettle();
     expect(server.invoices, hasLength(1));
     expect(find.text('Labour: Replace fuse board'), findsOneWidget);
@@ -309,6 +313,44 @@ void main() {
       find.text('Reverse charge needs the VAT ID of the company and of the customer.'),
       findsOneWidget,
     );
+  });
+
+  appTest('starts a down payment invoice, and shows what the final invoice deducts', (
+    tester,
+  ) async {
+    await pumpSignedIn(tester, server);
+    await tester.tap(find.text('Replace fuse board'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Invoice'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Down payment invoice'));
+    await tester.pumpAndSettle();
+
+    expect(server.lastBody('POST', '/api/jobs/job-fuse/invoice')['partial'], isTrue);
+    expect(find.text('Down payment invoice Draft'), findsOneWidget);
+    expect(find.text('Down payment: Replace fuse board'), findsOneWidget);
+
+    final last = server.addInvoice(
+      'final',
+      jobId: 'job-lights',
+      status: 'issued',
+      number: '2026-0002',
+      lines: [('Labour', 20, 'hour', 68)],
+    );
+    last['prepayments'] = [
+      {'number': '2026-0001', 'issued_on': '2026-12-10', 'net': 500, 'vat': 95, 'gross': 595},
+    ];
+    last['prepaid'] = 595;
+    last['amount_due'] = 1023.4;
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await openInvoice(tester, 'final');
+    expect(find.text('Less down payment 2026-0001'), findsOneWidget);
+    expect(find.text('-€595.00'), findsOneWidget);
+    expect(find.text('Still to pay'), findsOneWidget);
+    expect(find.text('€1,023.40'), findsOneWidget);
   });
 
   appTest('lists invoices by status, with overdue ones marked', (tester) async {

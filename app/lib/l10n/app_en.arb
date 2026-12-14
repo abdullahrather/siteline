@@ -356,6 +356,17 @@
       }
     }
   },
+  "finalInvoice": "Final invoice",
+  "downPaymentInvoice": "Down payment invoice",
+  "lessDownPayment": "Less down payment {number}",
+  "@lessDownPayment": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "stillToPay": "Still to pay",
   "issue": "Issue",
   "issueNeedsCompany": "Add the company's address, VAT ID or tax number, email, phone and IBAN first, in the company details.",
   "issueNeedsCustomer": "Add the customer's billing address first.",

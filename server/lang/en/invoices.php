@@ -21,4 +21,9 @@ return [
     // Why an invoice has no VAT, which it has to say.
     'reverse_charge' => 'Reverse charge: the recipient owes the VAT (section 13b UStG). Recipient\'s VAT ID: :vat_id',
     'small_business' => 'No VAT is charged: small business under section 19 UStG.',
+    // Down payment invoices, and the final invoice that deducts them.
+    'down_payment_line' => 'Down payment: :job',
+    'down_payment' => 'Down payment invoice',
+    'less_down_payment' => 'Less down payment invoice :number of :date (net :net, VAT :vat)',
+    'still_to_pay' => 'Still to pay',
 ];

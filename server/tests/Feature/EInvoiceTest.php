@@ -260,6 +260,45 @@ it('marks reverse charge and small business e-invoices with their VAT category a
     'small business' => ['small_business', 'E', 'Kleinunternehmer: keine Umsatzsteuer gemäß § 19 UStG'],
 ]);
 
+it('makes down payment e-invoices, and final ones that deduct them', function () {
+    $office = member(Role::Office);
+    $job = invoiceJob($office);
+    $office->company->update(['peppol_id' => '9930:DE999999999']);
+    $job->customer->update(['vat_id' => 'DE123456789', 'peppol_id' => '9930:DE123456789']);
+    $fields = ['title' => 'Kitchen', 'currency' => 'EUR', 'service_from' => '2026-12-14'];
+    $partial = $this->postJson("/api/jobs/{$job->id}/invoice", ['partial' => true])->json('data.id');
+    $this->putJson("/api/invoices/{$partial}", [...$fields, 'lines' => [
+        ['description' => 'Down payment', 'quantity' => 1, 'unit' => 'piece', 'unit_price' => 500, 'vat_rate' => 19],
+    ]])->assertOk();
+    $this->postJson("/api/invoices/{$partial}/issue")->assertOk();
+    $final = $this->postJson("/api/jobs/{$job->id}/invoice")->json('data.id');
+    $this->putJson("/api/invoices/{$final}", [...$fields, 'lines' => [
+        ['description' => 'Labour', 'quantity' => 20, 'unit' => 'hour', 'unit_price' => 68, 'vat_rate' => 19],
+    ]])->assertOk();
+    $this->postJson("/api/invoices/{$final}/issue")->assertOk();
+    $cii = ['rsm' => 'urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100', 'ram' => 'urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100'];
+
+    $response = $this->get("/api/invoices/{$partial}/e-invoice?format=xrechnung")->assertOk();
+    keepForValidation($response, 'xrechnung-down-payment.xml');
+    expect(eInvoiceXml($response, $cii)->evaluate('string(//rsm:ExchangedDocument/ram:TypeCode)'))->toBe('326');
+    keepForValidation($this->get("/api/invoices/{$partial}/e-invoice?format=peppol")->assertOk(), 'peppol-down-payment.xml');
+
+    $response = $this->get("/api/invoices/{$final}/e-invoice?format=xrechnung")->assertOk();
+    keepForValidation($response, 'xrechnung-final.xml');
+    $xml = eInvoiceXml($response, $cii);
+    expect($xml->evaluate('string(//rsm:ExchangedDocument/ram:TypeCode)'))->toBe('380')
+        ->and($xml->evaluate('string(//ram:TotalPrepaidAmount)'))->toBe('595.00')
+        ->and($xml->evaluate('string(//ram:DuePayableAmount)'))->toBe('1023.40')
+        ->and($xml->evaluate('string(//ram:InvoiceReferencedDocument/ram:IssuerAssignedID)'))->toBe('2026-0001');
+
+    $response = $this->get("/api/invoices/{$final}/e-invoice?format=peppol")->assertOk();
+    keepForValidation($response, 'peppol-final.xml');
+    expect($response->getContent())->toContain('<cbc:PrepaidAmount currencyID="EUR">595.00</cbc:PrepaidAmount>')
+        ->toContain('<cbc:PayableAmount currencyID="EUR">1023.40</cbc:PayableAmount>');
+
+    keepForValidation($this->get("/api/invoices/{$final}/pdf")->assertOk(), 'zugferd-final.pdf');
+});
+
 it('makes e-invoices of issued invoices only, and says what they lacked when issued', function () {
     $office = member(Role::Office);
     $job = invoiceJob($office);

@@ -27,6 +27,10 @@ class InvoiceResource {
     required this.serviceFrom,
     required this.serviceUntil,
     required this.vatTreatment,
+    required this.partial,
+    this.prepayments = const [],
+    required this.prepaid,
+    required this.amountDue,
     required this.creditNoteFor,
     required this.cancelledBy,
     required this.seller,
@@ -67,6 +71,16 @@ class InvoiceResource {
 
   VatTreatment vatTreatment;
 
+  /// A down payment invoice (Abschlagsrechnung).
+  bool partial;
+
+  /// On a final invoice: the down payments it deducts, and what's left to pay.
+  List<InvoiceResourcePrepaymentsInner> prepayments;
+
+  num prepaid;
+
+  num amountDue;
+
   InvoiceResourceCreditNoteFor? creditNoteFor;
 
   InvoiceResourceCancelledBy? cancelledBy;
@@ -101,6 +115,10 @@ class InvoiceResource {
     other.serviceFrom == serviceFrom &&
     other.serviceUntil == serviceUntil &&
     other.vatTreatment == vatTreatment &&
+    other.partial == partial &&
+    _deepEquality.equals(other.prepayments, prepayments) &&
+    other.prepaid == prepaid &&
+    other.amountDue == amountDue &&
     other.creditNoteFor == creditNoteFor &&
     other.cancelledBy == cancelledBy &&
     other.seller == seller &&
@@ -128,6 +146,10 @@ class InvoiceResource {
     (serviceFrom == null ? 0 : serviceFrom!.hashCode) +
     (serviceUntil == null ? 0 : serviceUntil!.hashCode) +
     (vatTreatment.hashCode) +
+    (partial.hashCode) +
+    (prepayments.hashCode) +
+    (prepaid.hashCode) +
+    (amountDue.hashCode) +
     (creditNoteFor == null ? 0 : creditNoteFor!.hashCode) +
     (cancelledBy == null ? 0 : cancelledBy!.hashCode) +
     (seller.hashCode) +
@@ -139,7 +161,7 @@ class InvoiceResource {
     (vatRates.hashCode);
 
   @override
-  String toString() => 'InvoiceResource[id=$id, status=$status, overdue=$overdue, number=$number, title=$title, currency=$currency, customer=$customer, job=$job, issuedOn=$issuedOn, dueOn=$dueOn, paidOn=$paidOn, serviceFrom=$serviceFrom, serviceUntil=$serviceUntil, vatTreatment=$vatTreatment, creditNoteFor=$creditNoteFor, cancelledBy=$cancelledBy, seller=$seller, buyer=$buyer, lines=$lines, net=$net, vat=$vat, gross=$gross, vatRates=$vatRates]';
+  String toString() => 'InvoiceResource[id=$id, status=$status, overdue=$overdue, number=$number, title=$title, currency=$currency, customer=$customer, job=$job, issuedOn=$issuedOn, dueOn=$dueOn, paidOn=$paidOn, serviceFrom=$serviceFrom, serviceUntil=$serviceUntil, vatTreatment=$vatTreatment, partial=$partial, prepayments=$prepayments, prepaid=$prepaid, amountDue=$amountDue, creditNoteFor=$creditNoteFor, cancelledBy=$cancelledBy, seller=$seller, buyer=$buyer, lines=$lines, net=$net, vat=$vat, gross=$gross, vatRates=$vatRates]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -185,6 +207,10 @@ class InvoiceResource {
       json[r'service_until'] = null;
     }
       json[r'vat_treatment'] = this.vatTreatment;
+      json[r'partial'] = this.partial;
+      json[r'prepayments'] = this.prepayments;
+      json[r'prepaid'] = this.prepaid;
+      json[r'amount_due'] = this.amountDue;
     if (this.creditNoteFor != null) {
       json[r'credit_note_for'] = this.creditNoteFor;
     } else {
@@ -237,6 +263,14 @@ class InvoiceResource {
         assert(json.containsKey(r'service_until'), 'Required key "InvoiceResource[service_until]" is missing from JSON.');
         assert(json.containsKey(r'vat_treatment'), 'Required key "InvoiceResource[vat_treatment]" is missing from JSON.');
         assert(json[r'vat_treatment'] != null, 'Required key "InvoiceResource[vat_treatment]" has a null value in JSON.');
+        assert(json.containsKey(r'partial'), 'Required key "InvoiceResource[partial]" is missing from JSON.');
+        assert(json[r'partial'] != null, 'Required key "InvoiceResource[partial]" has a null value in JSON.');
+        assert(json.containsKey(r'prepayments'), 'Required key "InvoiceResource[prepayments]" is missing from JSON.');
+        assert(json[r'prepayments'] != null, 'Required key "InvoiceResource[prepayments]" has a null value in JSON.');
+        assert(json.containsKey(r'prepaid'), 'Required key "InvoiceResource[prepaid]" is missing from JSON.');
+        assert(json[r'prepaid'] != null, 'Required key "InvoiceResource[prepaid]" has a null value in JSON.');
+        assert(json.containsKey(r'amount_due'), 'Required key "InvoiceResource[amount_due]" is missing from JSON.');
+        assert(json[r'amount_due'] != null, 'Required key "InvoiceResource[amount_due]" has a null value in JSON.');
         assert(json.containsKey(r'credit_note_for'), 'Required key "InvoiceResource[credit_note_for]" is missing from JSON.');
         assert(json.containsKey(r'cancelled_by'), 'Required key "InvoiceResource[cancelled_by]" is missing from JSON.');
         assert(json.containsKey(r'seller'), 'Required key "InvoiceResource[seller]" is missing from JSON.');
@@ -271,6 +305,10 @@ class InvoiceResource {
         serviceFrom: mapValueOfType<String>(json, r'service_from'),
         serviceUntil: mapValueOfType<String>(json, r'service_until'),
         vatTreatment: VatTreatment.fromJson(json[r'vat_treatment'])!,
+        partial: mapValueOfType<bool>(json, r'partial')!,
+        prepayments: InvoiceResourcePrepaymentsInner.listFromJson(json[r'prepayments']),
+        prepaid: num.parse('${json[r'prepaid']}'),
+        amountDue: num.parse('${json[r'amount_due']}'),
         creditNoteFor: InvoiceResourceCreditNoteFor.fromJson(json[r'credit_note_for']),
         cancelledBy: InvoiceResourceCancelledBy.fromJson(json[r'cancelled_by']),
         seller: InvoiceResourceSeller.fromJson(json[r'seller'])!,
@@ -341,6 +379,10 @@ class InvoiceResource {
     'service_from',
     'service_until',
     'vat_treatment',
+    'partial',
+    'prepayments',
+    'prepaid',
+    'amount_due',
     'credit_note_for',
     'cancelled_by',
     'seller',

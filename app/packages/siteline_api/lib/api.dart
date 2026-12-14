@@ -86,6 +86,7 @@ part 'model/invoice_resource_credit_note_for.dart';
 part 'model/invoice_resource_customer.dart';
 part 'model/invoice_resource_job.dart';
 part 'model/invoice_resource_lines_inner.dart';
+part 'model/invoice_resource_prepayments_inner.dart';
 part 'model/invoice_resource_seller.dart';
 part 'model/invoice_resource_vat_rates_inner.dart';
 part 'model/invoice_status.dart';

@@ -27,7 +27,7 @@ use Illuminate\Validation\ValidationException;
 class InvoiceController extends Controller
 {
     /** The relations the invoice resource shows. */
-    public const DETAILS = ['company', 'customer', 'workOrder', 'lines', 'credits', 'creditNote'];
+    public const DETAILS = ['company', 'customer', 'workOrder', 'lines', 'credits', 'creditNote', 'downPayments.lines'];
 
     /** Newest first, 50 a page. `status` shows only drafts, issued (unpaid) or paid ones. */
     public function index(Request $request, #[CurrentUser] User $user): AnonymousResourceCollection

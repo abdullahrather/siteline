@@ -34,6 +34,18 @@ class InvoiceResource extends JsonResource
             'service_from' => $this->service_from?->toDateString(),
             'service_until' => $this->service_until?->toDateString(),
             'vat_treatment' => $this->vat_treatment,
+            // A down payment invoice (Abschlagsrechnung).
+            'partial' => $this->partial,
+            // On a final invoice: the down payments it deducts, and what's left to pay.
+            'prepayments' => collect($this->prepayments())->map(fn (array $payment) => [
+                'number' => (string) $payment['number'],
+                'issued_on' => (string) $payment['issued_on'],
+                'net' => (float) $payment['net'],
+                'vat' => (float) $payment['vat'],
+                'gross' => (float) $payment['gross'],
+            ])->values(),
+            'prepaid' => (float) $this->prepaid(),
+            'amount_due' => (float) bcsub($totals['gross'], $this->prepaid(), 2),
             // A credit note: the invoice it cancels.
             'credit_note_for' => $this->credits === null ? null : [
                 'id' => $this->credits->id,

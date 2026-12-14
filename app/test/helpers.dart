@@ -212,6 +212,9 @@ class FakeServer {
       'service_from': '2026-12-09',
       'service_until': null,
       'vat_treatment': 'standard',
+      'partial': false,
+      'prepayments': <Object>[],
+      'prepaid': 0,
       'credit_note_for': null,
       'cancelled_by': null,
       'seller': {
@@ -272,6 +275,8 @@ class FakeServer {
     invoice['net'] = net;
     invoice['vat'] = (vat * 100).round() / 100;
     invoice['gross'] = ((net + vat) * 100).round() / 100;
+    invoice['amount_due'] =
+        (((invoice['gross']! as num) - ((invoice['prepaid'] as num?) ?? 0)) * 100).round() / 100;
   }
 
   static const _tokens = {'token-1': mara, 'token-2': leo};
@@ -406,7 +411,10 @@ class FakeServer {
         headers: {'content-type': 'application/pdf'},
       ),
       ('GET', ['sync']) => _sync(user),
-      ('POST', ['jobs', final id, 'invoice']) when user['role'] != 'worker' => _jobInvoice(id),
+      ('POST', ['jobs', final id, 'invoice']) when user['role'] != 'worker' => _jobInvoice(
+        id,
+        partial: body['partial'] == true,
+      ),
       ('GET', ['invoices', final id, 'e-invoice']) => http.Response.bytes(
         utf8.encode('<Invoice format="${request.url.queryParameters['format']}">$id</Invoice>'),
         200,
@@ -647,8 +655,19 @@ class FakeServer {
   }
 
   /// The job's invoice: the one it has, or a new draft from its time and materials.
-  http.Response _jobInvoice(String jobId) {
-    if (invoices.where((each) => (each['job']! as Map)['id'] == jobId).firstOrNull
+  http.Response _jobInvoice(String jobId, {bool partial = false}) {
+    if (partial) {
+      final job = jobs.firstWhere((each) => each['id'] == jobId);
+      final invoice = addInvoice(
+        'invoice-${invoices.length + 1}',
+        jobId: jobId,
+        lines: [('Down payment: ${job['title']}', 1, 'piece', 0)],
+      )..['partial'] = true;
+      return _json({'data': invoice}, 201);
+    }
+    if (invoices
+            .where((each) => (each['job'] as Map?)?['id'] == jobId && each['partial'] != true)
+            .firstOrNull
         case final existing?) {
       return _json({'data': existing});
     }
