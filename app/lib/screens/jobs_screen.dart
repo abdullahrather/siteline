@@ -37,11 +37,16 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
     final jobs = managesWork
         ? ref.watch(weekJobsProvider(_monday))
         : ref.watch(localWeekJobsProvider(_monday));
+    // Jobs without a date belong to no week, so the office sees them above every week.
+    final unscheduled = managesWork ? ref.watch(unscheduledJobsProvider).value ?? [] : <Job>[];
     final sync = managesWork ? null : ref.watch(syncProvider);
     final pending = managesWork ? const <String>[] : ref.watch(pendingJobIdsProvider).value ?? [];
-    Future<void> refresh() => managesWork
-        ? ref.refresh(weekJobsProvider(_monday).future)
-        : ref.read(syncProvider.notifier).sync();
+    Future<void> refresh() {
+      if (!managesWork) return ref.read(syncProvider.notifier).sync();
+      ref.invalidate(unscheduledJobsProvider);
+      return ref.refresh(weekJobsProvider(_monday).future);
+    }
+
     if (!managesWork) {
       ref.listen(syncProvider.select((state) => state.rejected), (before, after) {
         if (after > (before ?? 0)) showMessage(context, t.changeRejected);
@@ -115,10 +120,15 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                   // A worker's first sync on this device is still on its way.
                   [] when sync?.lastSynced == null && sync?.status == SyncStatus.syncing =>
                     const Center(child: CircularProgressIndicator()),
-                  [] => Center(child: Text(t.noJobsThisWeek)),
+                  [] when unscheduled.isEmpty => Center(child: Text(t.noJobsThisWeek)),
                   _ => RefreshIndicator(
                     onRefresh: refresh,
-                    child: _JobList(jobs: jobs, showAssignees: managesWork, pending: pending),
+                    child: _JobList(
+                      jobs: jobs,
+                      unscheduled: unscheduled,
+                      showAssignees: managesWork,
+                      pending: pending,
+                    ),
                   ),
                 },
               ),
@@ -131,15 +141,24 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
 }
 
 class _JobList extends StatelessWidget {
-  const _JobList({required this.jobs, required this.showAssignees, required this.pending});
+  const _JobList({
+    required this.jobs,
+    required this.unscheduled,
+    required this.showAssignees,
+    required this.pending,
+  });
 
   final List<Job> jobs;
+  final List<Job> unscheduled;
   final bool showAssignees;
   final List<String> pending;
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toString();
+    final heading = Theme.of(context).textTheme.titleSmall
+        ?.copyWith(color: Theme.of(context).colorScheme.primary);
     final byDay = <DateTime, List<Job>>{};
     for (final job in jobs) {
       final start = job.startsAt!.toLocal();
@@ -149,14 +168,19 @@ class _JobList extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.only(bottom: 88),
       children: [
+        if (unscheduled.isNotEmpty) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+            child: Text(t.notScheduledYet, style: heading),
+          ),
+          for (final job in unscheduled) JobTile(job: job, showAssignees: showAssignees),
+          if (jobs.isEmpty)
+            Padding(padding: const EdgeInsets.all(16), child: Text(t.noJobsThisWeek)),
+        ],
         for (final MapEntry(key: day, value: jobs) in byDay.entries) ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-            child: Text(
-              DateFormat.MMMMEEEEd(locale).format(day),
-              style: Theme.of(context).textTheme.titleSmall
-                  ?.copyWith(color: Theme.of(context).colorScheme.primary),
-            ),
+            child: Text(DateFormat.MMMMEEEEd(locale).format(day), style: heading),
           ),
           for (final job in jobs)
             JobTile(job: job, showAssignees: showAssignees, waiting: pending.contains(job.id)),

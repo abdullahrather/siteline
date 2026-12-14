@@ -80,8 +80,11 @@ class WorkOrderApi {
   ///
   /// * [int] assigneeId:
   ///
+  /// * [String] unscheduled:
+  ///   Only jobs without a start time, such as those made from accepted quotes.
+  ///
   /// * [int] page:
-  Future<Response> jobsIndexWithHttpInfo({ DateTime? from, DateTime? to, JobStatus? status, String? customerId, int? assigneeId, int? page, Future<void>? abortTrigger, }) async {
+  Future<Response> jobsIndexWithHttpInfo({ DateTime? from, DateTime? to, JobStatus? status, String? customerId, int? assigneeId, String? unscheduled, int? page, Future<void>? abortTrigger, }) async {
     // ignore: prefer_const_declarations
     final path = r'/jobs';
 
@@ -106,6 +109,9 @@ class WorkOrderApi {
     }
     if (assigneeId != null) {
       queryParams.addAll(_queryParams('', 'assignee_id', assigneeId));
+    }
+    if (unscheduled != null) {
+      queryParams.addAll(_queryParams('', 'unscheduled', unscheduled));
     }
     if (page != null) {
       queryParams.addAll(_queryParams('', 'page', page));
@@ -140,9 +146,12 @@ class WorkOrderApi {
   ///
   /// * [int] assigneeId:
   ///
+  /// * [String] unscheduled:
+  ///   Only jobs without a start time, such as those made from accepted quotes.
+  ///
   /// * [int] page:
-  Future<JobsIndex200Response?> jobsIndex({ DateTime? from, DateTime? to, JobStatus? status, String? customerId, int? assigneeId, int? page, Future<void>? abortTrigger, }) async {
-    final response = await jobsIndexWithHttpInfo(from: from, to: to, status: status, customerId: customerId, assigneeId: assigneeId, page: page, abortTrigger: abortTrigger,);
+  Future<JobsIndex200Response?> jobsIndex({ DateTime? from, DateTime? to, JobStatus? status, String? customerId, int? assigneeId, String? unscheduled, int? page, Future<void>? abortTrigger, }) async {
+    final response = await jobsIndexWithHttpInfo(from: from, to: to, status: status, customerId: customerId, assigneeId: assigneeId, unscheduled: unscheduled, page: page, abortTrigger: abortTrigger,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }

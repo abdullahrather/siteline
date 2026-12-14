@@ -41,6 +41,7 @@
   "previousWeek": "Previous week",
   "nextWeek": "Next week",
   "noJobsThisWeek": "No jobs this week.",
+  "notScheduledYet": "Not scheduled yet",
   "newJob": "New job",
   "editJob": "Edit job",
   "deleteJob": "Delete job",

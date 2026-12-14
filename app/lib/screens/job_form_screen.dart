@@ -160,6 +160,7 @@ class _JobFormState extends ConsumerState<_JobForm> {
         () => widget.job == null ? jobs.jobsStore(input) : jobs.jobsUpdate(widget.job!.id, input),
       );
       ref.invalidate(weekJobsProvider);
+      ref.invalidate(unscheduledJobsProvider);
       ref.invalidate(jobProvider(saved.data.id));
       if (mounted) context.pop();
     } on ApiException catch (error) {

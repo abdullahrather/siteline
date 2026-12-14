@@ -32,6 +32,22 @@ final weekJobsProvider = FutureProvider.autoDispose.family<List<Job>, DateTime>(
   }
 });
 
+/// The jobs nobody has given a date yet, such as those made from accepted quotes, that are
+/// still to do.
+final unscheduledJobsProvider = FutureProvider.autoDispose<List<Job>>((ref) async {
+  final api = ref.watch(apiProvider);
+  final jobs = <Job>[];
+  for (var page = 1; ; page++) {
+    final result = await Api.call(() => api.jobs.jobsIndex(unscheduled: '1', page: page));
+    jobs.addAll(result.data);
+    if (result.meta.currentPage >= result.meta.lastPage) break;
+  }
+  return [
+    for (final job in jobs)
+      if (job.status == JobStatus.planned || job.status == JobStatus.inProgress) job,
+  ];
+});
+
 final jobProvider = FutureProvider.autoDispose.family<Job, String>((ref, id) async {
   final response = await Api.call(() => ref.watch(apiProvider).jobs.jobsShow(id));
   return response.data;

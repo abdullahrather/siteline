@@ -114,6 +114,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noJobsThisWeek => 'No jobs this week.';
 
   @override
+  String get notScheduledYet => 'Not scheduled yet';
+
+  @override
   String get newJob => 'New job';
 
   @override

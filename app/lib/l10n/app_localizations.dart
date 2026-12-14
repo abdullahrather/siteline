@@ -291,6 +291,12 @@ abstract class AppLocalizations {
   /// **'No jobs this week.'**
   String get noJobsThisWeek;
 
+  /// No description provided for @notScheduledYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not scheduled yet'**
+  String get notScheduledYet;
+
   /// No description provided for @newJob.
   ///
   /// In en, this message translates to:

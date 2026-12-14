@@ -4616,6 +4616,21 @@
                         }
                     },
                     {
+                        "name": "unscheduled",
+                        "in": "query",
+                        "description": "Only jobs without a start time, such as those made from accepted quotes.",
+                        "schema": {
+                            "enum": [
+                                "yes",
+                                "on",
+                                "1",
+                                1,
+                                "true",
+                                true
+                            ]
+                        }
+                    },
+                    {
                         "name": "page",
                         "in": "query",
                         "schema": {

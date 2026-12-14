@@ -59,6 +59,14 @@ it('filters jobs by dates, status, customer and assignee', function () {
         ->assertJsonValidationErrors(['status', 'to']);
 });
 
+it('lists the jobs that have no date yet', function () {
+    $office = member(Role::Office);
+    job($office->company, ['title' => 'From a quote', 'starts_at' => null, 'ends_at' => null]);
+    job($office->company, ['title' => 'Monday', 'starts_at' => '2026-12-14 09:00']);
+
+    $this->getJson('/api/jobs?unscheduled=true')->assertOk()->assertJsonPath('data.*.title', ['From a quote']);
+});
+
 it('shows workers only the jobs they are assigned to', function () {
     $worker = member(Role::Worker);
     $mine = job($worker->company, ['title' => 'Mine']);
