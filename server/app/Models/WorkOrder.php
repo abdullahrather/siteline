@@ -134,6 +134,16 @@ class WorkOrder extends Model
         return $this->hasOne(Invoice::class)->where('status', '!=', InvoiceStatus::Cancelled);
     }
 
+    /**
+     * Every invoice of the job, cancelled ones included: they keep the job and its customer.
+     *
+     * @return HasMany<Invoice, $this>
+     */
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class);
+    }
+
     /** @return HasOne<Quote, $this> */
     public function quote(): HasOne
     {

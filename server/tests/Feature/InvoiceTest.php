@@ -302,6 +302,19 @@ it('cancels an issued invoice with a credit note, after which the job can be inv
     $this->postJson("/api/jobs/{$invoice->work_order_id}/invoice")->assertOk()->assertJsonPath('data.id', $new);
 });
 
+it('keeps a job and its customer while it has a cancelled invoice', function () {
+    $office = member(Role::Office);
+    $invoice = issuedInvoice($office);
+    $this->postJson("/api/invoices/{$invoice->id}/cancel")->assertCreated();
+    $job = $invoice->workOrder;
+    $other = Site::factory()->for(Customer::factory()->for($office->company))->create();
+
+    $this->deleteJson("/api/jobs/{$job->id}")->assertConflict();
+    $this->putJson("/api/jobs/{$job->id}", ['title' => $job->title, 'status' => 'done', 'assignee_ids' => [], 'customer_id' => $other->customer_id, 'site_id' => $other->id])
+        ->assertConflict();
+    expect($job->fresh()->customer_id)->toBe($invoice->customer_id);
+});
+
 it('cancels a paid invoice too, but not a draft, and not for workers', function () {
     $office = member(Role::Office);
     $paid = issuedInvoice($office);
