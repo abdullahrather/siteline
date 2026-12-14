@@ -1377,6 +1377,54 @@ abstract class AppLocalizations {
   /// **'VAT %'**
   String get vatPercent;
 
+  /// No description provided for @vatTreatment.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT'**
+  String get vatTreatment;
+
+  /// No description provided for @vatStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard rates'**
+  String get vatStandard;
+
+  /// No description provided for @vatReverseCharge.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse charge (§ 13b UStG)'**
+  String get vatReverseCharge;
+
+  /// No description provided for @vatSmallBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Small business (§ 19 UStG)'**
+  String get vatSmallBusiness;
+
+  /// No description provided for @reverseChargeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse charge: the customer owes the VAT (§ 13b UStG).'**
+  String get reverseChargeNote;
+
+  /// No description provided for @smallBusinessNote.
+  ///
+  /// In en, this message translates to:
+  /// **'No VAT: small business (§ 19 UStG).'**
+  String get smallBusinessNote;
+
+  /// No description provided for @issueNeedsVatIds.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse charge needs the VAT ID of the company and of the customer.'**
+  String get issueNeedsVatIds;
+
+  /// No description provided for @smallBusinessHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New invoices charge no VAT.'**
+  String get smallBusinessHint;
+
   /// No description provided for @vat.
   ///
   /// In en, this message translates to:

@@ -24,8 +24,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $hourly_rate
  * @property string|null $vat_rate
  * @property int|null $payment_days
+ * @property bool $small_business
  */
-#[Fillable(['name', 'country', 'currency', 'timezone', 'street', 'postal_code', 'city', 'email', 'phone', 'vat_id', 'tax_number', 'iban', 'bic', 'hourly_rate', 'vat_rate', 'payment_days', 'peppol_id'])]
+#[Fillable(['name', 'country', 'currency', 'timezone', 'street', 'postal_code', 'city', 'email', 'phone', 'vat_id', 'tax_number', 'iban', 'bic', 'hourly_rate', 'vat_rate', 'payment_days', 'peppol_id', 'small_business'])]
 class Company extends Model
 {
     /** @use HasFactory<CompanyFactory> */
@@ -36,6 +37,7 @@ class Company extends Model
         return [
             'hourly_rate' => 'decimal:2',
             'vat_rate' => 'decimal:2',
+            'small_business' => 'boolean',
         ];
     }
 

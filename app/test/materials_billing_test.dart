@@ -246,6 +246,8 @@ void main() {
     );
 
     await tester.enterText(find.widgetWithText(TextFormField, 'Peppol ID'), '9930:DE999999999');
+    await tester.tap(find.text('Small business (§ 19 UStG)'));
+    await tester.pumpAndSettle();
     await tapSave(tester);
     expect(find.text('The iban field format is invalid.'), findsOneWidget);
 
@@ -263,6 +265,7 @@ void main() {
     expect(body['country'], 'DE');
     expect(body['currency'], 'EUR');
     expect(body['peppol_id'], '9930:DE999999999');
+    expect(body['small_business'], isTrue);
     expect(find.text('Saved.'), findsOneWidget);
     expect(find.widgetWithText(TextFormField, 'DE89370400440532013000'), findsOneWidget);
 

@@ -313,6 +313,8 @@ class ApiClient {
           return UnitTypeTransformer().decode(value);
         case 'UserResource':
           return UserResource.fromJson(value);
+        case 'VatTreatment':
+          return VatTreatmentTypeTransformer().decode(value);
         case 'WorkOrderRequest':
           return WorkOrderRequest.fromJson(value);
         case 'WorkOrderRequestChecklistInner':

@@ -57,6 +57,7 @@ class _CompanyFormState extends ConsumerState<_CompanyForm> {
   late final _hourlyRate = TextEditingController();
   late final _vatRate = TextEditingController();
   late final _paymentDays = TextEditingController(text: widget.company.paymentDays?.toString());
+  late bool _smallBusiness = widget.company.smallBusiness;
   final _errors = <String, String>{}; // Updated in place: the validators read it.
   bool _busy = false;
 
@@ -131,6 +132,7 @@ class _CompanyFormState extends ConsumerState<_CompanyForm> {
       hourlyRate: parseNumber(_hourlyRate.text),
       vatRate: parseNumber(_vatRate.text),
       paymentDays: int.tryParse(_paymentDays.text.trim()),
+      smallBusiness: _smallBusiness,
     );
     setState(() => _busy = true);
     try {
@@ -252,6 +254,13 @@ class _CompanyFormState extends ConsumerState<_CompanyForm> {
                     ? null
                     : t.numberInvalid,
                 keyboardType: TextInputType.number,
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(t.vatSmallBusiness),
+                subtitle: Text(t.smallBusinessHint),
+                value: _smallBusiness,
+                onChanged: (value) => setState(() => _smallBusiness = value),
               ),
               const SizedBox(height: 8),
               FilledButton(onPressed: _busy ? null : _save, child: Text(t.save)),

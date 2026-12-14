@@ -31,6 +31,8 @@ class CompanyRequest extends FormRequest
             'hourly_rate' => ['nullable', 'numeric', 'min:0', 'max:99999999', 'decimal:0,2'],
             'vat_rate' => ['nullable', 'numeric', 'min:0', 'max:100', 'decimal:0,2'],
             'payment_days' => ['nullable', 'integer', 'min:0', 'max:365'],
+            // Charges no VAT under § 19 UStG.
+            'small_business' => ['sometimes', 'boolean'],
         ];
     }
 

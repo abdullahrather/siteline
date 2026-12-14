@@ -26,6 +26,7 @@ class InvoiceResource {
     required this.paidOn,
     required this.serviceFrom,
     required this.serviceUntil,
+    required this.vatTreatment,
     required this.creditNoteFor,
     required this.cancelledBy,
     required this.seller,
@@ -64,6 +65,8 @@ class InvoiceResource {
 
   String? serviceUntil;
 
+  VatTreatment vatTreatment;
+
   InvoiceResourceCreditNoteFor? creditNoteFor;
 
   InvoiceResourceCancelledBy? cancelledBy;
@@ -97,6 +100,7 @@ class InvoiceResource {
     other.paidOn == paidOn &&
     other.serviceFrom == serviceFrom &&
     other.serviceUntil == serviceUntil &&
+    other.vatTreatment == vatTreatment &&
     other.creditNoteFor == creditNoteFor &&
     other.cancelledBy == cancelledBy &&
     other.seller == seller &&
@@ -123,6 +127,7 @@ class InvoiceResource {
     (paidOn == null ? 0 : paidOn!.hashCode) +
     (serviceFrom == null ? 0 : serviceFrom!.hashCode) +
     (serviceUntil == null ? 0 : serviceUntil!.hashCode) +
+    (vatTreatment.hashCode) +
     (creditNoteFor == null ? 0 : creditNoteFor!.hashCode) +
     (cancelledBy == null ? 0 : cancelledBy!.hashCode) +
     (seller.hashCode) +
@@ -134,7 +139,7 @@ class InvoiceResource {
     (vatRates.hashCode);
 
   @override
-  String toString() => 'InvoiceResource[id=$id, status=$status, overdue=$overdue, number=$number, title=$title, currency=$currency, customer=$customer, job=$job, issuedOn=$issuedOn, dueOn=$dueOn, paidOn=$paidOn, serviceFrom=$serviceFrom, serviceUntil=$serviceUntil, creditNoteFor=$creditNoteFor, cancelledBy=$cancelledBy, seller=$seller, buyer=$buyer, lines=$lines, net=$net, vat=$vat, gross=$gross, vatRates=$vatRates]';
+  String toString() => 'InvoiceResource[id=$id, status=$status, overdue=$overdue, number=$number, title=$title, currency=$currency, customer=$customer, job=$job, issuedOn=$issuedOn, dueOn=$dueOn, paidOn=$paidOn, serviceFrom=$serviceFrom, serviceUntil=$serviceUntil, vatTreatment=$vatTreatment, creditNoteFor=$creditNoteFor, cancelledBy=$cancelledBy, seller=$seller, buyer=$buyer, lines=$lines, net=$net, vat=$vat, gross=$gross, vatRates=$vatRates]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -179,6 +184,7 @@ class InvoiceResource {
     } else {
       json[r'service_until'] = null;
     }
+      json[r'vat_treatment'] = this.vatTreatment;
     if (this.creditNoteFor != null) {
       json[r'credit_note_for'] = this.creditNoteFor;
     } else {
@@ -229,6 +235,8 @@ class InvoiceResource {
         assert(json.containsKey(r'paid_on'), 'Required key "InvoiceResource[paid_on]" is missing from JSON.');
         assert(json.containsKey(r'service_from'), 'Required key "InvoiceResource[service_from]" is missing from JSON.');
         assert(json.containsKey(r'service_until'), 'Required key "InvoiceResource[service_until]" is missing from JSON.');
+        assert(json.containsKey(r'vat_treatment'), 'Required key "InvoiceResource[vat_treatment]" is missing from JSON.');
+        assert(json[r'vat_treatment'] != null, 'Required key "InvoiceResource[vat_treatment]" has a null value in JSON.');
         assert(json.containsKey(r'credit_note_for'), 'Required key "InvoiceResource[credit_note_for]" is missing from JSON.');
         assert(json.containsKey(r'cancelled_by'), 'Required key "InvoiceResource[cancelled_by]" is missing from JSON.');
         assert(json.containsKey(r'seller'), 'Required key "InvoiceResource[seller]" is missing from JSON.');
@@ -262,6 +270,7 @@ class InvoiceResource {
         paidOn: mapValueOfType<String>(json, r'paid_on'),
         serviceFrom: mapValueOfType<String>(json, r'service_from'),
         serviceUntil: mapValueOfType<String>(json, r'service_until'),
+        vatTreatment: VatTreatment.fromJson(json[r'vat_treatment'])!,
         creditNoteFor: InvoiceResourceCreditNoteFor.fromJson(json[r'credit_note_for']),
         cancelledBy: InvoiceResourceCancelledBy.fromJson(json[r'cancelled_by']),
         seller: InvoiceResourceSeller.fromJson(json[r'seller'])!,
@@ -331,6 +340,7 @@ class InvoiceResource {
     'paid_on',
     'service_from',
     'service_until',
+    'vat_treatment',
     'credit_note_for',
     'cancelled_by',
     'seller',

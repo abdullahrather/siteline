@@ -73,7 +73,7 @@ final class CiiInvoice
                 ->setDocumentPositionLineSummation((float) $line['net']);
         }
         foreach ($invoice->rates as $rate) {
-            $document->addDocumentTax($rate['category'], 'VAT', (float) $rate['net'], (float) $rate['vat'], (float) $rate['rate']);
+            $document->addDocumentTax($rate['category'], 'VAT', (float) $rate['net'], (float) $rate['vat'], (float) $rate['rate'], $rate['reason'], $rate['reason_code']);
         }
         $document->setDocumentSummation(
             grandTotalAmount: (float) $invoice->gross,

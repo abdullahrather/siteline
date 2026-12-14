@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:siteline_api/api.dart' as sl;
+
 import '../api/api.dart';
 import '../auth/auth_controller.dart';
 import '../data/providers.dart';
@@ -47,6 +49,7 @@ class _InvoiceFormState extends ConsumerState<_InvoiceForm> {
   late final _currency = TextEditingController(text: widget.invoice.currency);
   late DateTime? _serviceFrom = _day(widget.invoice.serviceFrom);
   late DateTime? _serviceUntil = _day(widget.invoice.serviceUntil);
+  late sl.VatTreatment _vatTreatment = widget.invoice.vatTreatment;
   final _lines = <DocumentLine>[];
   final _errors = <String, String>{}; // Updated in place: the validators read it.
   bool _busy = false;
@@ -105,6 +108,7 @@ class _InvoiceFormState extends ConsumerState<_InvoiceForm> {
       currency: _currency.text.trim().toUpperCase(),
       serviceFrom: _serviceFrom,
       serviceUntil: _serviceUntil,
+      vatTreatment: _vatTreatment,
       lines: [for (final line in _lines) line.toInput()],
     );
     setState(() => _busy = true);
@@ -203,8 +207,38 @@ class _InvoiceFormState extends ConsumerState<_InvoiceForm> {
                     if (picked != null) setState(() => _serviceUntil = picked);
                   },
                 ),
+              const SizedBox(height: 8),
+              DropdownButtonFormField<sl.VatTreatment>(
+                initialValue: _vatTreatment,
+                isExpanded: true,
+                decoration: InputDecoration(labelText: t.vatTreatment),
+                items: [
+                  for (final (value, label) in [
+                    (sl.VatTreatment.standard, t.vatStandard),
+                    (sl.VatTreatment.reverseCharge, t.vatReverseCharge),
+                    (sl.VatTreatment.smallBusiness, t.vatSmallBusiness),
+                  ])
+                    DropdownMenuItem(
+                      value: value,
+                      child: Text(label, overflow: TextOverflow.ellipsis),
+                    ),
+                ],
+                onChanged: (value) => setState(() {
+                  _vatTreatment = value!;
+                  // Without VAT, every line's rate is 0.
+                  if (value != sl.VatTreatment.standard) {
+                    for (final line in _lines) {
+                      line.vat.text = '0';
+                    }
+                  }
+                }),
+              ),
               const SizedBox(height: 24),
-              DocumentLinesEditor(lines: _lines, errors: _errors),
+              DocumentLinesEditor(
+                lines: _lines,
+                errors: _errors,
+                vatLocked: _vatTreatment != sl.VatTreatment.standard,
+              ),
               const SizedBox(height: 24),
               FilledButton(onPressed: _busy ? null : _save, child: Text(t.save)),
             ],

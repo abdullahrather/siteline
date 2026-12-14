@@ -5444,6 +5444,9 @@
                             "integer",
                             "null"
                         ]
+                    },
+                    "small_business": {
+                        "type": "boolean"
                     }
                 },
                 "required": [
@@ -5464,7 +5467,8 @@
                     "bic",
                     "hourly_rate",
                     "vat_rate",
-                    "payment_days"
+                    "payment_days",
+                    "small_business"
                 ],
                 "title": "CompanyDetailsResource"
             },
@@ -5579,6 +5583,10 @@
                         ],
                         "minimum": 0,
                         "maximum": 365
+                    },
+                    "small_business": {
+                        "type": "boolean",
+                        "description": "Charges no VAT under \u00a7 19 UStG."
                     }
                 },
                 "required": [
@@ -5828,6 +5836,10 @@
                         ],
                         "format": "date"
                     },
+                    "vat_treatment": {
+                        "description": "Without it, the invoice keeps what it has.",
+                        "$ref": "#/components/schemas/VatTreatment"
+                    },
                     "lines": {
                         "type": "array",
                         "items": {
@@ -5957,6 +5969,9 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "vat_treatment": {
+                        "$ref": "#/components/schemas/VatTreatment"
                     },
                     "credit_note_for": {
                         "type": [
@@ -6099,6 +6114,12 @@
                                     "string",
                                     "null"
                                 ]
+                            },
+                            "vat_id": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
                             }
                         },
                         "required": [
@@ -6106,7 +6127,8 @@
                             "street",
                             "postal_code",
                             "city",
-                            "country"
+                            "country",
+                            "vat_id"
                         ]
                     },
                     "lines": {
@@ -6189,6 +6211,7 @@
                     "paid_on",
                     "service_from",
                     "service_until",
+                    "vat_treatment",
                     "credit_note_for",
                     "cancelled_by",
                     "seller",
@@ -6681,6 +6704,16 @@
                     "role"
                 ],
                 "title": "UserResource"
+            },
+            "VatTreatment": {
+                "type": "string",
+                "description": "How an invoice deals with VAT. Standard: the line rates apply. Reverse charge (\u00a7 13b UStG): the customer, a business, owes the VAT, so the invoice has none, says so and names both VAT IDs; common for building work for other building firms. Small business (\u00a7 19 UStG): the company charges no VAT at all.\n",
+                "enum": [
+                    "standard",
+                    "reverse_charge",
+                    "small_business"
+                ],
+                "title": "VatTreatment"
             },
             "WorkOrderRequest": {
                 "type": "object",

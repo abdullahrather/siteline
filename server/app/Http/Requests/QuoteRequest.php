@@ -12,9 +12,9 @@ class QuoteRequest extends InvoiceRequest
     /** @return array<string, mixed> */
     public function rules(): array
     {
-        // Quotes have no service date; that comes with the invoice.
+        // Quotes have no service date or VAT treatment; those come with the invoice.
         $lines = parent::rules();
-        unset($lines['service_from'], $lines['service_until']);
+        unset($lines['service_from'], $lines['service_until'], $lines['vat_treatment']);
         $user = $this->user();
         $companyId = $user instanceof User ? $user->company_id : null;
 

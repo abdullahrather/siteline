@@ -18,4 +18,7 @@ return [
     'credit_note' => 'Credit note',
     'cancels' => 'Cancels invoice :number of :date.',
     'credit_total' => 'Total credited',
+    // Why an invoice has no VAT, which it has to say.
+    'reverse_charge' => 'Reverse charge: the recipient owes the VAT (section 13b UStG). Recipient\'s VAT ID: :vat_id',
+    'small_business' => 'No VAT is charged: small business under section 19 UStG.',
 ];

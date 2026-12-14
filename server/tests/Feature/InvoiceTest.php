@@ -347,6 +347,48 @@ it('makes the credit note\'s PDF, with negative amounts and the invoice it cance
         ->toContain('Credit note 2026-0002', 'Cancels invoice 2026-0001 of 12/14/2026', 'Total credited');
 });
 
+it('makes reverse charge invoices without VAT, naming both VAT IDs', function () {
+    $office = member(Role::Office);
+    $job = invoiceJob($office);
+    $id = $this->postJson("/api/jobs/{$job->id}/invoice")->assertJsonPath('data.vat_treatment', 'standard')->json('data.id');
+
+    $this->putJson("/api/invoices/{$id}", ['title' => 'Kitchen', 'currency' => 'EUR', 'service_from' => '2026-12-14', 'vat_treatment' => 'reverse_charge', 'lines' => invoiceLines()])
+        ->assertOk()
+        ->assertJsonPath('data.vat_treatment', 'reverse_charge')
+        ->assertJsonPath('data.lines.*.vat_rate', [0, 0, 0])
+        ->assertJsonPath('data.vat', 0)
+        ->assertJsonPath('data.gross', 167.24);
+    // Without vat_treatment, a change keeps it.
+    $this->putJson("/api/invoices/{$id}", ['title' => 'Kitchen', 'currency' => 'EUR', 'service_from' => '2026-12-14', 'lines' => invoiceLines()])
+        ->assertJsonPath('data.vat_treatment', 'reverse_charge');
+
+    $this->postJson("/api/invoices/{$id}/issue")->assertUnprocessable()->assertJsonValidationErrors(['vat_treatment']);
+    $job->customer->update(['vat_id' => 'DE123456789']);
+    $this->postJson("/api/invoices/{$id}/issue")->assertOk()->assertJsonPath('data.buyer.vat_id', 'DE123456789');
+
+    $text = (new Parser)->parseContent((string) $this->get("/api/invoices/{$id}/pdf?locale=de")->getContent())->getText();
+    expect($text)->toContain('Steuerschuldnerschaft des Leistungsempfängers (§ 13b UStG)', 'DE123456789');
+});
+
+it('starts a small business\'s invoices without VAT, and says why', function () {
+    $owner = member(Role::Owner);
+    $job = invoiceJob($owner);
+    $this->putJson('/api/company', [...$owner->company->only(['name', 'country', 'currency', 'vat_rate']), 'small_business' => true])
+        ->assertOk()
+        ->assertJsonPath('data.small_business', true);
+
+    $id = $this->postJson("/api/jobs/{$job->id}/invoice")
+        ->assertJsonPath('data.vat_treatment', 'small_business')
+        ->json('data.id');
+    $this->putJson("/api/invoices/{$id}", ['title' => 'Kitchen', 'currency' => 'EUR', 'service_from' => '2026-12-14', 'lines' => invoiceLines()])
+        ->assertJsonPath('data.lines.*.vat_rate', [0, 0, 0])
+        ->assertJsonPath('data.vat', 0);
+    $this->postJson("/api/invoices/{$id}/issue")->assertOk();
+
+    $text = (new Parser)->parseContent((string) $this->get("/api/invoices/{$id}/pdf?locale=en")->getContent())->getText();
+    expect($text)->toContain('No VAT is charged: small business under section 19 UStG.');
+});
+
 it('lists the company\'s invoices, newest first, by status', function () {
     $office = member(Role::Office);
     $issued = issuedInvoice($office);

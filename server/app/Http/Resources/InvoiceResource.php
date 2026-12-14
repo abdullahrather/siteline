@@ -33,6 +33,7 @@ class InvoiceResource extends JsonResource
             'paid_on' => $this->paid_on?->toDateString(),
             'service_from' => $this->service_from?->toDateString(),
             'service_until' => $this->service_until?->toDateString(),
+            'vat_treatment' => $this->vat_treatment,
             // A credit note: the invoice it cancels.
             'credit_note_for' => $this->credits === null ? null : [
                 'id' => $this->credits->id,
@@ -58,6 +59,7 @@ class InvoiceResource extends JsonResource
                 'postal_code' => $buyer['postal_code'] ?? null,
                 'city' => $buyer['city'] ?? null,
                 'country' => $buyer['country'] ?? null,
+                'vat_id' => $buyer['vat_id'] ?? null,
             ],
             'lines' => $this->lines->map(fn (InvoiceLine $line) => [
                 'description' => $line->description,

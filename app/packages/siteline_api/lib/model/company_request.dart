@@ -29,6 +29,7 @@ class CompanyRequest {
     this.hourlyRate,
     this.vatRate,
     this.paymentDays,
+    this.smallBusiness,
   });
 
   String name;
@@ -69,6 +70,15 @@ class CompanyRequest {
   /// Maximum value: 365
   int? paymentDays;
 
+  /// Charges no VAT under § 19 UStG.
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  bool? smallBusiness;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is CompanyRequest &&
     other.name == name &&
@@ -86,7 +96,8 @@ class CompanyRequest {
     other.bic == bic &&
     other.hourlyRate == hourlyRate &&
     other.vatRate == vatRate &&
-    other.paymentDays == paymentDays;
+    other.paymentDays == paymentDays &&
+    other.smallBusiness == smallBusiness;
 
   @override
   int get hashCode =>
@@ -106,10 +117,11 @@ class CompanyRequest {
     (bic == null ? 0 : bic!.hashCode) +
     (hourlyRate == null ? 0 : hourlyRate!.hashCode) +
     (vatRate == null ? 0 : vatRate!.hashCode) +
-    (paymentDays == null ? 0 : paymentDays!.hashCode);
+    (paymentDays == null ? 0 : paymentDays!.hashCode) +
+    (smallBusiness == null ? 0 : smallBusiness!.hashCode);
 
   @override
-  String toString() => 'CompanyRequest[name=$name, street=$street, postalCode=$postalCode, city=$city, country=$country, currency=$currency, email=$email, phone=$phone, vatId=$vatId, taxNumber=$taxNumber, peppolId=$peppolId, iban=$iban, bic=$bic, hourlyRate=$hourlyRate, vatRate=$vatRate, paymentDays=$paymentDays]';
+  String toString() => 'CompanyRequest[name=$name, street=$street, postalCode=$postalCode, city=$city, country=$country, currency=$currency, email=$email, phone=$phone, vatId=$vatId, taxNumber=$taxNumber, peppolId=$peppolId, iban=$iban, bic=$bic, hourlyRate=$hourlyRate, vatRate=$vatRate, paymentDays=$paymentDays, smallBusiness=$smallBusiness]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -181,6 +193,11 @@ class CompanyRequest {
     } else {
       json[r'payment_days'] = null;
     }
+    if (this.smallBusiness != null) {
+      json[r'small_business'] = this.smallBusiness;
+    } else {
+      json[r'small_business'] = null;
+    }
     return json;
   }
 
@@ -225,6 +242,7 @@ class CompanyRequest {
             ? null
             : num.parse('${json[r'vat_rate']}'),
         paymentDays: mapValueOfType<int>(json, r'payment_days'),
+        smallBusiness: mapValueOfType<bool>(json, r'small_business'),
       );
     }
     return null;

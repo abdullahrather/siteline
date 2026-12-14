@@ -66,10 +66,18 @@ List<DocumentLine> documentLines(BuildContext context, List<InvoiceLine> lines) 
 /// Edits [lines] in place: add, change and remove them. The form that owns the lines disposes
 /// them; [errors] holds the server's answers by field, such as "lines.0.quantity".
 class DocumentLinesEditor extends StatefulWidget {
-  const DocumentLinesEditor({super.key, required this.lines, required this.errors});
+  const DocumentLinesEditor({
+    super.key,
+    required this.lines,
+    required this.errors,
+    this.vatLocked = false,
+  });
 
   final List<DocumentLine> lines;
   final Map<String, String> errors;
+
+  /// The invoice has no VAT (reverse charge or small business), so every rate stays 0.
+  final bool vatLocked;
 
   @override
   State<DocumentLinesEditor> createState() => _DocumentLinesEditorState();
@@ -196,6 +204,7 @@ class _DocumentLinesEditorState extends State<DocumentLinesEditor> {
                           width: 90,
                           child: TextFormField(
                             controller: line.vat,
+                            enabled: !widget.vatLocked,
                             decoration: InputDecoration(labelText: t.vatPercent),
                             keyboardType: decimal,
                             validator: serverChecked(

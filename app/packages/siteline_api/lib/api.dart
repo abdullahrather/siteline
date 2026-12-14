@@ -120,6 +120,7 @@ part 'model/team_index200_response.dart';
 part 'model/time_entries_update_request.dart';
 part 'model/unit.dart';
 part 'model/user_resource.dart';
+part 'model/vat_treatment.dart';
 part 'model/work_order_request.dart';
 part 'model/work_order_request_checklist_inner.dart';
 part 'model/work_order_resource.dart';

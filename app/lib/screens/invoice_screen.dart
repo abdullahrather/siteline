@@ -37,6 +37,7 @@ class InvoiceScreen extends ConsumerWidget {
         if (error.fieldErrors.containsKey('customer')) t.issueNeedsCustomer,
         if (error.fieldErrors.containsKey('lines')) t.issueNeedsLines,
         if (error.fieldErrors.containsKey('service_from')) t.issueNeedsServiceDate,
+        if (error.fieldErrors.containsKey('vat_treatment')) t.issueNeedsVatIds,
       ];
       showMessage(context, missing.isEmpty ? failureMessage(t, error) : missing.join('\n'));
       return;
@@ -376,6 +377,13 @@ class _Details extends StatelessWidget {
         for (final vat in invoice.vatRates)
           TotalRow(label: t.vatAt(rate.format(vat.rate)), amount: money(vat.vat)),
         TotalRow(label: t.grossTotal, amount: money(invoice.gross), style: total),
+        if (switch (invoice.vatTreatment) {
+              sl.VatTreatment.reverseCharge => t.reverseChargeNote,
+              sl.VatTreatment.smallBusiness => t.smallBusinessNote,
+              _ => null,
+            }
+            case final note?)
+          Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 0), child: Text(note)),
         const SizedBox(height: 16),
       ],
     );

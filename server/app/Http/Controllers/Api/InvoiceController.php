@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Enums\InvoiceStatus;
+use App\Enums\VatTreatment;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\InvoiceRequest;
 use App\Http\Resources\InvoiceResource;
@@ -67,9 +68,10 @@ class InvoiceController extends Controller
                 'currency' => $request->string('currency')->toString(),
                 'service_from' => $request->input('service_from'),
                 'service_until' => $request->input('service_until'),
+                'vat_treatment' => $request->enum('vat_treatment', VatTreatment::class) ?? $invoice->vat_treatment,
             ]);
             $invoice->lines()->delete();
-            foreach ($request->lines() as $position => $line) {
+            foreach ($request->lines($invoice->vat_treatment) as $position => $line) {
                 $invoice->lines()->create([...$line, 'position' => $position]);
             }
         });

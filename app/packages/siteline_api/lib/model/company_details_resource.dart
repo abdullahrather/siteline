@@ -31,6 +31,7 @@ class CompanyDetailsResource {
     required this.hourlyRate,
     required this.vatRate,
     required this.paymentDays,
+    required this.smallBusiness,
   });
 
   String id;
@@ -69,6 +70,8 @@ class CompanyDetailsResource {
 
   int? paymentDays;
 
+  bool smallBusiness;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is CompanyDetailsResource &&
     other.id == id &&
@@ -88,7 +91,8 @@ class CompanyDetailsResource {
     other.bic == bic &&
     other.hourlyRate == hourlyRate &&
     other.vatRate == vatRate &&
-    other.paymentDays == paymentDays;
+    other.paymentDays == paymentDays &&
+    other.smallBusiness == smallBusiness;
 
   @override
   int get hashCode =>
@@ -110,10 +114,11 @@ class CompanyDetailsResource {
     (bic == null ? 0 : bic!.hashCode) +
     (hourlyRate == null ? 0 : hourlyRate!.hashCode) +
     (vatRate == null ? 0 : vatRate!.hashCode) +
-    (paymentDays == null ? 0 : paymentDays!.hashCode);
+    (paymentDays == null ? 0 : paymentDays!.hashCode) +
+    (smallBusiness.hashCode);
 
   @override
-  String toString() => 'CompanyDetailsResource[id=$id, name=$name, country=$country, currency=$currency, timezone=$timezone, street=$street, postalCode=$postalCode, city=$city, email=$email, phone=$phone, vatId=$vatId, taxNumber=$taxNumber, peppolId=$peppolId, iban=$iban, bic=$bic, hourlyRate=$hourlyRate, vatRate=$vatRate, paymentDays=$paymentDays]';
+  String toString() => 'CompanyDetailsResource[id=$id, name=$name, country=$country, currency=$currency, timezone=$timezone, street=$street, postalCode=$postalCode, city=$city, email=$email, phone=$phone, vatId=$vatId, taxNumber=$taxNumber, peppolId=$peppolId, iban=$iban, bic=$bic, hourlyRate=$hourlyRate, vatRate=$vatRate, paymentDays=$paymentDays, smallBusiness=$smallBusiness]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -187,6 +192,7 @@ class CompanyDetailsResource {
     } else {
       json[r'payment_days'] = null;
     }
+      json[r'small_business'] = this.smallBusiness;
     return json;
   }
 
@@ -224,6 +230,8 @@ class CompanyDetailsResource {
         assert(json.containsKey(r'hourly_rate'), 'Required key "CompanyDetailsResource[hourly_rate]" is missing from JSON.');
         assert(json.containsKey(r'vat_rate'), 'Required key "CompanyDetailsResource[vat_rate]" is missing from JSON.');
         assert(json.containsKey(r'payment_days'), 'Required key "CompanyDetailsResource[payment_days]" is missing from JSON.');
+        assert(json.containsKey(r'small_business'), 'Required key "CompanyDetailsResource[small_business]" is missing from JSON.');
+        assert(json[r'small_business'] != null, 'Required key "CompanyDetailsResource[small_business]" has a null value in JSON.');
         return true;
       }());
 
@@ -250,6 +258,7 @@ class CompanyDetailsResource {
             ? null
             : num.parse('${json[r'vat_rate']}'),
         paymentDays: mapValueOfType<int>(json, r'payment_days'),
+        smallBusiness: mapValueOfType<bool>(json, r'small_business')!,
       );
     }
     return null;
@@ -315,6 +324,7 @@ class CompanyDetailsResource {
     'hourly_rate',
     'vat_rate',
     'payment_days',
+    'small_business',
   };
 }
 
