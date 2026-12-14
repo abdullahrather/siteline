@@ -55,6 +55,8 @@ jobs:
       SIGNED: ${{ secrets.SIGNING_PASSWORD != '' }}
     steps:
       - if: inputs.skip
+        # Nothing is checked out, so there's no app folder to run in.
+        working-directory: .
         run: echo "Only the server or the docs changed, so there's nothing to build."
       - if: (!inputs.skip)
         uses: actions/checkout@v7
