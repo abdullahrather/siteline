@@ -2055,6 +2055,10 @@
                                             "de",
                                             null
                                         ]
+                                    },
+                                    "partial": {
+                                        "type": "boolean",
+                                        "description": "A new down payment invoice, instead of the job's final invoice."
                                     }
                                 }
                             }
@@ -5973,6 +5977,47 @@
                     "vat_treatment": {
                         "$ref": "#/components/schemas/VatTreatment"
                     },
+                    "partial": {
+                        "type": "boolean",
+                        "description": "A down payment invoice (Abschlagsrechnung)."
+                    },
+                    "prepayments": {
+                        "type": "array",
+                        "description": "On a final invoice: the down payments it deducts, and what's left to pay.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "number": {
+                                    "type": "string"
+                                },
+                                "issued_on": {
+                                    "type": "string"
+                                },
+                                "net": {
+                                    "type": "number"
+                                },
+                                "vat": {
+                                    "type": "number"
+                                },
+                                "gross": {
+                                    "type": "number"
+                                }
+                            },
+                            "required": [
+                                "number",
+                                "issued_on",
+                                "net",
+                                "vat",
+                                "gross"
+                            ]
+                        }
+                    },
+                    "prepaid": {
+                        "type": "number"
+                    },
+                    "amount_due": {
+                        "type": "number"
+                    },
                     "credit_note_for": {
                         "type": [
                             "object",
@@ -6212,6 +6257,10 @@
                     "service_from",
                     "service_until",
                     "vat_treatment",
+                    "partial",
+                    "prepayments",
+                    "prepaid",
+                    "amount_due",
                     "credit_note_for",
                     "cancelled_by",
                     "seller",

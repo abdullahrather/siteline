@@ -46,13 +46,22 @@
     </tr>
 </table>
 
-<h1>{{ $invoice->credits ? $name : __('invoices.title').' '.$invoice->number }}</h1>
+<h1>{{ $invoice->credits || $invoice->partial ? $name : __('invoices.title').' '.$invoice->number }}</h1>
 <p>{{ $invoice->title }}</p>
 @if ($invoice->credits)
     <p>{{ __('invoices.cancels', ['number' => $invoice->credits->number, 'date' => $date($invoice->credits->issued_on)]) }}</p>
 @endif
 
 @include('documents.lines', ['document' => $invoice, 'grossLabel' => __($invoice->credits ? 'invoices.credit_total' : 'invoices.gross_total')])
+
+@if ($prepayments = $invoice->prepayments())
+    <table class="totals">
+        @foreach ($prepayments as $payment)
+            <tr><td>{{ __('invoices.less_down_payment', ['number' => $payment['number'], 'date' => $date(\Carbon\CarbonImmutable::parse($payment['issued_on'])), 'net' => $money($payment['net']), 'vat' => $money($payment['vat'])]) }}</td><td class="num">{{ $money('-'.$payment['gross']) }}</td></tr>
+        @endforeach
+        <tr class="gross"><td>{{ __('invoices.still_to_pay') }}</td><td class="num">{{ $money($due) }}</td></tr>
+    </table>
+@endif
 
 @if ($invoice->vat_treatment === \App\Enums\VatTreatment::ReverseCharge)
     <p>{{ __('invoices.reverse_charge', ['vat_id' => $buyer['vat_id'] ?? '']) }}</p>
@@ -61,7 +70,7 @@
 @endif
 
 @if ($invoice->number && ! $invoice->credits && ! $invoice->paid_on && $seller['iban'])
-    <p class="pay">{{ __('invoices.pay_by', ['amount' => $money($totals['gross']), 'date' => $date($invoice->due_on), 'number' => $invoice->number]) }}</p>
+    <p class="pay">{{ __('invoices.pay_by', ['amount' => $money($due), 'date' => $date($invoice->due_on), 'number' => $invoice->number]) }}</p>
 @endif
 </body>
 </html>

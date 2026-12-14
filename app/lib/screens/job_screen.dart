@@ -51,8 +51,9 @@ class JobScreen extends ConsumerWidget {
     }
   }
 
-  /// Opens the job's invoice, starting a draft from its time and materials the first time.
-  Future<void> _invoice(BuildContext context, WidgetRef ref) async {
+  /// Opens the job's final invoice, starting a draft from its time and materials the first
+  /// time; or, with [partial], starts a new down payment invoice.
+  Future<void> _invoice(BuildContext context, WidgetRef ref, {bool partial = false}) async {
     final t = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     try {
@@ -64,6 +65,7 @@ class JobScreen extends ConsumerWidget {
               id,
               jobInvoiceRequest: sl.JobInvoiceRequest(
                 locale: sl.JobInvoiceRequestLocaleEnum.fromJson(locale),
+                partial: partial,
               ),
             ),
       );
@@ -102,10 +104,22 @@ class JobScreen extends ConsumerWidget {
               onPressed: () => _report(context, ref, job.value!),
             ),
           if (managesWork && job.value != null) ...[
-            IconButton(
-              tooltip: t.invoice,
-              icon: const Icon(Icons.receipt_long_outlined),
-              onPressed: () => _invoice(context, ref),
+            MenuAnchor(
+              builder: (context, controller, _) => IconButton(
+                tooltip: t.invoice,
+                icon: const Icon(Icons.receipt_long_outlined),
+                onPressed: () => controller.isOpen ? controller.close() : controller.open(),
+              ),
+              menuChildren: [
+                MenuItemButton(
+                  onPressed: () => _invoice(context, ref),
+                  child: Text(t.finalInvoice),
+                ),
+                MenuItemButton(
+                  onPressed: () => _invoice(context, ref, partial: true),
+                  child: Text(t.downPaymentInvoice),
+                ),
+              ],
             ),
             IconButton(
               tooltip: t.edit,

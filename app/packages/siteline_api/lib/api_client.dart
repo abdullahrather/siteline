@@ -245,6 +245,8 @@ class ApiClient {
           return InvoiceResourceJob.fromJson(value);
         case 'InvoiceResourceLinesInner':
           return InvoiceResourceLinesInner.fromJson(value);
+        case 'InvoiceResourcePrepaymentsInner':
+          return InvoiceResourcePrepaymentsInner.fromJson(value);
         case 'InvoiceResourceSeller':
           return InvoiceResourceSeller.fromJson(value);
         case 'InvoiceResourceVatRatesInner':

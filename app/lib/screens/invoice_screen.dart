@@ -179,7 +179,11 @@ class InvoiceScreen extends ConsumerWidget {
         title: Text(
           loaded == null
               ? ''
-              : '${creditNote ? t.creditNote : t.invoice} ${loaded.number ?? t.invoiceDraft}',
+              : '${switch (loaded) {
+                  _ when creditNote => t.creditNote,
+                  Invoice(partial: true) => t.downPaymentInvoice,
+                  _ => t.invoice,
+                }} ${loaded.number ?? t.invoiceDraft}',
         ),
         actions: [
           if (loaded != null)
@@ -377,6 +381,12 @@ class _Details extends StatelessWidget {
         for (final vat in invoice.vatRates)
           TotalRow(label: t.vatAt(rate.format(vat.rate)), amount: money(vat.vat)),
         TotalRow(label: t.grossTotal, amount: money(invoice.gross), style: total),
+        // A final invoice deducts the down payments invoiced before.
+        if (invoice.prepayments.isNotEmpty) ...[
+          for (final payment in invoice.prepayments)
+            TotalRow(label: t.lessDownPayment(payment.number), amount: money(-payment.gross)),
+          TotalRow(label: t.stillToPay, amount: money(invoice.amountDue), style: total),
+        ],
         if (switch (invoice.vatTreatment) {
               sl.VatTreatment.reverseCharge => t.reverseChargeNote,
               sl.VatTreatment.smallBusiness => t.smallBusinessNote,

@@ -15,7 +15,8 @@ use Illuminate\Support\Facades\Gate;
 /**
  * A job's invoice. Asked for the first time, it starts as a draft with a line for the time
  * worked, at the company's hourly rate, and a line for each material, priced at 0 for the office
- * to fill in. Asked again, it's the same invoice.
+ * to fill in. Asked again, it's the same invoice. With `partial`, it's a new down payment
+ * invoice instead, each time.
  */
 class JobInvoiceController extends Controller
 {
@@ -25,7 +26,15 @@ class JobInvoiceController extends Controller
         $request->validate([
             // The language of the line texts; the app sends its own.
             'locale' => ['nullable', 'in:en,de'],
+            // A new down payment invoice, instead of the job's final invoice.
+            'partial' => ['sometimes', 'boolean'],
         ]);
+
+        if ($request->boolean('partial')) {
+            App::setLocale($request->string('locale', config()->string('app.locale'))->toString());
+
+            return (new InvoiceResource(Invoice::startPartialFor($job)->load(InvoiceController::DETAILS)))->response()->setStatusCode(201);
+        }
 
         if ($existing = $job->invoice) {
             return (new InvoiceResource($existing->load(InvoiceController::DETAILS)))->response();

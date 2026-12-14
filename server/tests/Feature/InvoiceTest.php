@@ -389,6 +389,52 @@ it('starts a small business\'s invoices without VAT, and says why', function () 
     expect($text)->toContain('No VAT is charged: small business under section 19 UStG.');
 });
 
+it('makes down payment invoices, which the final invoice deducts with their VAT', function () {
+    $office = member(Role::Office);
+    $job = invoiceJob($office);
+    $fields = ['title' => 'Kitchen', 'currency' => 'EUR', 'service_from' => '2026-12-14'];
+
+    $first = $this->postJson("/api/jobs/{$job->id}/invoice", ['partial' => true, 'locale' => 'en'])->assertCreated()
+        ->assertJsonPath('data.partial', true)
+        ->assertJsonPath('data.lines.0.description', "Down payment: {$job->title}")
+        ->json('data.id');
+    $this->putJson("/api/invoices/{$first}", [...$fields, 'lines' => [
+        ['description' => 'Down payment', 'quantity' => 1, 'unit' => 'piece', 'unit_price' => 500, 'vat_rate' => 19],
+    ]])->assertOk();
+    $this->postJson("/api/invoices/{$first}/issue")->assertOk()->assertJsonPath('data.number', '2026-0001');
+    // Another one, still a draft, so not deducted.
+    $second = $this->postJson("/api/jobs/{$job->id}/invoice", ['partial' => true])->assertCreated()->json('data.id');
+    expect($second)->not->toBe($first);
+
+    // The final invoice is the job's one invoice, as before.
+    $final = $this->postJson("/api/jobs/{$job->id}/invoice")->assertCreated()->assertJsonPath('data.partial', false)->json('data.id');
+    $this->postJson("/api/jobs/{$job->id}/invoice")->assertOk()->assertJsonPath('data.id', $final);
+    $this->putJson("/api/invoices/{$final}", [...$fields, 'lines' => [
+        ['description' => 'Labour', 'quantity' => 20, 'unit' => 'hour', 'unit_price' => 68, 'vat_rate' => 19],
+    ]])->assertOk()
+        ->assertJsonPath('data.prepayments', [['number' => '2026-0001', 'issued_on' => '2026-12-14', 'net' => 500, 'vat' => 95, 'gross' => 595]])
+        ->assertJsonPath('data.prepaid', 595)
+        ->assertJsonPath('data.amount_due', 1023.4);
+    $this->postJson("/api/invoices/{$final}/issue")->assertOk()->assertJsonPath('data.number', '2026-0002');
+
+    // Issued later, the second one isn't in the final invoice, which stays as it was issued.
+    $this->putJson("/api/invoices/{$second}", [...$fields, 'lines' => [
+        ['description' => 'Down payment', 'quantity' => 1, 'unit' => 'piece', 'unit_price' => 100, 'vat_rate' => 19],
+    ]])->assertOk();
+    $this->postJson("/api/invoices/{$second}/issue")->assertOk();
+    $this->getJson("/api/invoices/{$final}")->assertJsonPath('data.prepaid', 595)->assertJsonCount(1, 'data.prepayments');
+
+    // A down payment the final invoice deducts can't be cancelled; the other one can.
+    $this->postJson("/api/invoices/{$first}/cancel")->assertConflict();
+    $this->postJson("/api/invoices/{$second}/cancel")->assertCreated();
+
+    $parse = fn (string $id, string $locale) => (new Parser)->parseContent((string) $this->get("/api/invoices/{$id}/pdf?locale={$locale}")->getContent())->getText();
+    expect($parse($first, 'de'))->toContain('Abschlagsrechnung 2026-0001');
+    // Number::currency puts a non-breaking space before the euro sign, so the amounts go without it.
+    expect($parse($final, 'de'))->toContain('Abzüglich Abschlagsrechnung 2026-0001 vom 14.12.2026 (netto 500,00', '95,00', '-595,00', 'Noch zu zahlen', '1.023,40')
+        ->toContain('Bitte überweisen Sie 1.023,40');
+});
+
 it('lists the company\'s invoices, newest first, by status', function () {
     $office = member(Role::Office);
     $issued = issuedInvoice($office);

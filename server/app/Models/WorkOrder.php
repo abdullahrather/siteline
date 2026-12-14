@@ -125,13 +125,14 @@ class WorkOrder extends Model
     }
 
     /**
-     * The job's invoice; once one is cancelled, the job can have a new one.
+     * The job's final invoice; once one is cancelled, the job can have a new one. Down payment
+     * invoices come on top.
      *
      * @return HasOne<Invoice, $this>
      */
     public function invoice(): HasOne
     {
-        return $this->hasOne(Invoice::class)->where('status', '!=', InvoiceStatus::Cancelled);
+        return $this->hasOne(Invoice::class)->where('status', '!=', InvoiceStatus::Cancelled)->where('partial', false);
     }
 
     /**

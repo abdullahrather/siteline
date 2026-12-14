@@ -687,6 +687,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get finalInvoice => 'Final invoice';
+
+  @override
+  String get downPaymentInvoice => 'Down payment invoice';
+
+  @override
+  String lessDownPayment(String number) {
+    return 'Less down payment $number';
+  }
+
+  @override
+  String get stillToPay => 'Still to pay';
+
+  @override
   String get issue => 'Issue';
 
   @override

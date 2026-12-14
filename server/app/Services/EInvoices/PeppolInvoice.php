@@ -58,11 +58,11 @@ final class PeppolInvoice
             $this->basic($period, 'StartDate', $invoice->serviceFrom->toDateString());
             $this->basic($period, 'EndDate', $invoice->serviceUntil->toDateString());
         }
-        if ($invoice->precedingNumber !== null) {
+        foreach ($invoice->references as $earlier) {
             $reference = $this->aggregate($this->aggregate($root, 'BillingReference'), 'InvoiceDocumentReference');
-            $this->basic($reference, 'ID', $invoice->precedingNumber);
-            if ($invoice->precedingIssuedOn !== null) {
-                $this->basic($reference, 'IssueDate', $invoice->precedingIssuedOn->toDateString());
+            $this->basic($reference, 'ID', $earlier['number']);
+            if ($earlier['issued_on'] !== null) {
+                $this->basic($reference, 'IssueDate', $earlier['issued_on']->toDateString());
             }
         }
 
@@ -99,7 +99,10 @@ final class PeppolInvoice
         $this->amount($totals, 'LineExtensionAmount', $invoice->net);
         $this->amount($totals, 'TaxExclusiveAmount', $invoice->net);
         $this->amount($totals, 'TaxInclusiveAmount', $invoice->gross);
-        $this->amount($totals, 'PayableAmount', $invoice->gross);
+        if (bccomp($invoice->prepaid, '0', 2) !== 0) {
+            $this->amount($totals, 'PrepaidAmount', $invoice->prepaid);
+        }
+        $this->amount($totals, 'PayableAmount', $invoice->due);
 
         foreach ($invoice->lines as $index => $line) {
             $element = $this->aggregate($root, $credit ? 'CreditNoteLine' : 'InvoiceLine');

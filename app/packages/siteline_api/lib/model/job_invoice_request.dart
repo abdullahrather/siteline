@@ -14,22 +14,34 @@ class JobInvoiceRequest {
   /// Returns a new [JobInvoiceRequest] instance.
   JobInvoiceRequest({
     this.locale,
+    this.partial,
   });
 
   /// The language of the line texts; the app sends its own.
   JobInvoiceRequestLocaleEnum? locale;
 
+  /// A new down payment invoice, instead of the job's final invoice.
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  bool? partial;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is JobInvoiceRequest &&
-    other.locale == locale;
+    other.locale == locale &&
+    other.partial == partial;
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
-    (locale == null ? 0 : locale!.hashCode);
+    (locale == null ? 0 : locale!.hashCode) +
+    (partial == null ? 0 : partial!.hashCode);
 
   @override
-  String toString() => 'JobInvoiceRequest[locale=$locale]';
+  String toString() => 'JobInvoiceRequest[locale=$locale, partial=$partial]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -37,6 +49,11 @@ class JobInvoiceRequest {
       json[r'locale'] = this.locale;
     } else {
       json[r'locale'] = null;
+    }
+    if (this.partial != null) {
+      json[r'partial'] = this.partial;
+    } else {
+      json[r'partial'] = null;
     }
     return json;
   }
@@ -57,6 +74,7 @@ class JobInvoiceRequest {
 
       return JobInvoiceRequest(
         locale: JobInvoiceRequestLocaleEnum.fromJson(json[r'locale']),
+        partial: mapValueOfType<bool>(json, r'partial'),
       );
     }
     return null;
