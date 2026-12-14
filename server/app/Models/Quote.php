@@ -146,4 +146,18 @@ class Quote extends Model
             return true;
         });
     }
+
+    /** The customer changed their mind after declining: back to waiting for an answer. False if it wasn't declined. */
+    public function reopen(): bool
+    {
+        return DB::transaction(function () {
+            if (! $this->lockStatus(QuoteStatus::Declined)) {
+                return false;
+            }
+            $this->status = QuoteStatus::Sent;
+            $this->save();
+
+            return true;
+        });
+    }
 }

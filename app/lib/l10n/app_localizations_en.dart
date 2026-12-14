@@ -754,6 +754,34 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get quoteExpired => 'Expired';
+
+  @override
+  String expiredOn(String date) {
+    return 'Expired $date';
+  }
+
+  @override
+  String acceptExpiredQuote(String date) {
+    return 'This quote expired on $date. Accept it anyway?';
+  }
+
+  @override
+  String get acceptAnyway => 'Accept anyway';
+
+  @override
+  String get declineQuoteConfirmTitle => 'Mark this quote as declined?';
+
+  @override
+  String get declineQuoteConfirmBody => 'If the customer changes their mind, you can reopen it.';
+
+  @override
+  String get markDeclined => 'Mark declined';
+
+  @override
+  String get reopenQuote => 'Reopen';
+
+  @override
   String sentOn(String date) {
     return 'Sent $date';
   }

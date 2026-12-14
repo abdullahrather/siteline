@@ -137,16 +137,69 @@ void main() {
     expect(find.byTooltip('Invoice'), findsOneWidget);
   });
 
-  appTest('declines a sent quote', (tester) async {
+  appTest('declines a sent quote after asking, and reopens it', (tester) async {
     server.addQuote('quote-1', site: 'site-flat', status: 'sent', number: '2026-0001');
     await pumpSignedIn(tester, server);
     await openQuote(tester, 'quote-1');
 
     await tester.tap(find.widgetWithText(FilledButton, 'Declined'));
     await tester.pumpAndSettle();
+    expect(find.text('Mark this quote as declined?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(server.quotes.single['status'], 'sent');
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Declined'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Mark declined'));
+    await tester.pumpAndSettle();
     expect(server.quotes.single['status'], 'declined');
     expect(server.jobs.where((job) => job['title'] == 'Garden lighting'), isEmpty);
-    expect(find.byType(FilledButton), findsNothing);
+    expect(find.widgetWithText(FilledButton, 'Accepted'), findsNothing);
+
+    // The customer changed their mind.
+    await tester.tap(find.widgetWithText(FilledButton, 'Reopen'));
+    await tester.pumpAndSettle();
+    expect(server.quotes.single['status'], 'sent');
+    expect(find.widgetWithText(FilledButton, 'Accepted'), findsOneWidget);
+  });
+
+  appTest('shows when a sent quote has expired, and asks before accepting it', (tester) async {
+    server.addQuote(
+      'quote-1',
+      site: 'site-flat',
+      status: 'sent',
+      number: '2026-0001',
+      validUntil: '2026-12-13',
+    );
+    await pumpSignedIn(tester, server);
+    await openQuote(tester, 'quote-1');
+    expect(find.text('Expired'), findsOneWidget);
+    expect(find.text('Sent 12/10/2026 · Expired 12/13/2026'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Accepted'));
+    await tester.pumpAndSettle();
+    expect(find.text('This quote expired on 12/13/2026. Accept it anyway?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Accept anyway'));
+    await tester.pumpAndSettle();
+    expect(server.quotes.single['status'], 'accepted');
+  });
+
+  appTest('keeps a quote valid through its last day', (tester) async {
+    server.addQuote(
+      'quote-1',
+      site: 'site-flat',
+      status: 'sent',
+      number: '2026-0001',
+      validUntil: '2026-12-14',
+    );
+    await pumpSignedIn(tester, server);
+    await openQuote(tester, 'quote-1');
+    expect(find.text('Expired'), findsNothing);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Accepted'));
+    await tester.pumpAndSettle();
+    expect(server.quotes.single['status'], 'accepted');
   });
 
   appTest('lists quotes by status', (tester) async {

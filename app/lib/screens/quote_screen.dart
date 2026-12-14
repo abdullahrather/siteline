@@ -43,26 +43,66 @@ class QuoteScreen extends ConsumerWidget {
     return quote;
   }
 
-  Future<void> _send(BuildContext context, WidgetRef ref) async {
+  /// Asks before a change that can't simply be taken back. True if confirmed.
+  Future<bool> _confirm(
+    BuildContext context, {
+    required String title,
+    String? body,
+    required String action,
+  }) async {
     final t = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(t.sendQuoteConfirmTitle),
-        content: Text(t.sendQuoteConfirmBody),
+        title: Text(title),
+        content: body == null ? null : Text(body),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(t.sendQuote)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(action)),
         ],
       ),
     );
-    if ((confirmed ?? false) && context.mounted) {
+    return (confirmed ?? false) && context.mounted;
+  }
+
+  Future<void> _send(BuildContext context, WidgetRef ref) async {
+    final t = AppLocalizations.of(context);
+    if (await _confirm(
+      context,
+      title: t.sendQuoteConfirmTitle,
+      body: t.sendQuoteConfirmBody,
+      action: t.sendQuote,
+    )) {
+      if (!context.mounted) return;
       await _change(context, ref, (api) => api.quotes.quoteSend(id));
     }
   }
 
-  /// Marks the quote accepted, then opens the job it made.
-  Future<void> _accept(BuildContext context, WidgetRef ref) async {
+  Future<void> _decline(BuildContext context, WidgetRef ref) async {
+    final t = AppLocalizations.of(context);
+    if (await _confirm(
+      context,
+      title: t.declineQuoteConfirmTitle,
+      body: t.declineQuoteConfirmBody,
+      action: t.markDeclined,
+    )) {
+      if (!context.mounted) return;
+      await _change(context, ref, (api) => api.quotes.quoteDecline(id));
+    }
+  }
+
+  /// Marks the quote accepted, then opens the job it made. Asks first if it has expired.
+  Future<void> _accept(BuildContext context, WidgetRef ref, Quote loaded) async {
+    final t = AppLocalizations.of(context);
+    if (quoteExpired(loaded, ref.read(clockProvider)()) &&
+        !await _confirm(
+          context,
+          title: t.acceptExpiredQuote(formatDay(context, loaded.validUntil!)),
+          action: t.acceptAnyway,
+        )) {
+      return;
+    }
+    if (!context.mounted) return;
     final quote = await _change(context, ref, (api) => api.quotes.quoteAccept(id));
     if (quote?.job == null) return;
     ref.invalidate(weekJobsProvider);
@@ -130,7 +170,9 @@ class QuoteScreen extends ConsumerWidget {
       body: AsyncView(
         value: quote,
         onRetry: () => ref.invalidate(quoteProvider(id)),
-        builder: (quote) => Readable(child: _Details(quote: quote)),
+        builder: (quote) => Readable(
+          child: _Details(quote: quote, today: ref.read(clockProvider)()),
+        ),
       ),
       bottomNavigationBar: switch (loaded?.status) {
         QuoteStatus.draft => BottomAction(
@@ -145,7 +187,7 @@ class QuoteScreen extends ConsumerWidget {
               children: [
                 Expanded(
                   child: FilledButton.tonalIcon(
-                    onPressed: () => _change(context, ref, (api) => api.quotes.quoteDecline(id)),
+                    onPressed: () => _decline(context, ref),
                     icon: const Icon(Icons.close),
                     label: Text(t.declineQuote),
                   ),
@@ -153,7 +195,7 @@ class QuoteScreen extends ConsumerWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: FilledButton.icon(
-                    onPressed: () => _accept(context, ref),
+                    onPressed: () => _accept(context, ref, loaded!),
                     icon: const Icon(Icons.check),
                     label: Text(t.acceptQuote),
                   ),
@@ -162,6 +204,11 @@ class QuoteScreen extends ConsumerWidget {
             ),
           ),
         ),
+        QuoteStatus.declined => BottomAction(
+          label: t.reopenQuote,
+          icon: Icons.undo,
+          onPressed: () => _change(context, ref, (api) => api.quotes.quoteReopen(id)),
+        ),
         _ => null,
       },
     );
@@ -169,9 +216,10 @@ class QuoteScreen extends ConsumerWidget {
 }
 
 class _Details extends StatelessWidget {
-  const _Details({required this.quote});
+  const _Details({required this.quote, required this.today});
 
   final Quote quote;
+  final DateTime today;
 
   @override
   Widget build(BuildContext context) {
@@ -189,9 +237,9 @@ class _Details extends StatelessWidget {
         const SizedBox(height: 8),
         Row(
           children: [
-            QuoteStatusChip(status: quote.status),
+            QuoteStatusChip(status: quote.status, expired: quoteExpired(quote, today)),
             const SizedBox(width: 12),
-            Expanded(child: Text(quoteState(context, quote))),
+            Expanded(child: Text(quoteState(context, quote, today))),
           ],
         ),
         if (quote.status == QuoteStatus.draft && quote.validUntil != null)

@@ -61,6 +61,7 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::post('/quotes/{quote}/send', [QuoteController::class, 'send']);
     Route::post('/quotes/{quote}/accept', [QuoteController::class, 'accept']);
     Route::post('/quotes/{quote}/decline', [QuoteController::class, 'decline']);
+    Route::post('/quotes/{quote}/reopen', [QuoteController::class, 'reopen']);
     Route::get('/quotes/{quote}/pdf', QuotePdfController::class);
 
     Route::post('/jobs/{job}/invoice', JobInvoiceController::class);

@@ -153,6 +153,22 @@ it('records a declined quote, and accepts only sent ones', function () {
     expect(WorkOrder::count())->toBe(0);
 });
 
+it('reopens a declined quote when the customer changes their mind', function () {
+    $office = member(Role::Office);
+    $quote = sentQuote($office);
+
+    $this->postJson("/api/quotes/{$quote->id}/reopen")->assertConflict();
+    $this->postJson("/api/quotes/{$quote->id}/decline")->assertOk();
+    $this->postJson("/api/quotes/{$quote->id}/reopen")->assertOk()
+        ->assertJsonPath('data.status', 'sent')
+        ->assertJsonPath('data.number', $quote->number);
+    $this->postJson("/api/quotes/{$quote->id}/accept")->assertOk()->assertJsonPath('data.status', 'accepted');
+    $this->postJson("/api/quotes/{$quote->id}/reopen")->assertConflict();
+
+    member(Role::Worker, $office->company);
+    $this->postJson("/api/quotes/{$quote->id}/reopen")->assertForbidden();
+});
+
 it('starts the job\'s invoice from the quote\'s lines and currency', function () {
     $office = member(Role::Office);
     $quote = sentQuote($office);

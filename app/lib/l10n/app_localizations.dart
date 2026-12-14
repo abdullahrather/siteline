@@ -1449,6 +1449,54 @@ abstract class AppLocalizations {
   /// **'Valid until {date}'**
   String validUntil(String date);
 
+  /// No description provided for @quoteExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get quoteExpired;
+
+  /// No description provided for @expiredOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired {date}'**
+  String expiredOn(String date);
+
+  /// No description provided for @acceptExpiredQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'This quote expired on {date}. Accept it anyway?'**
+  String acceptExpiredQuote(String date);
+
+  /// No description provided for @acceptAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept anyway'**
+  String get acceptAnyway;
+
+  /// No description provided for @declineQuoteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark this quote as declined?'**
+  String get declineQuoteConfirmTitle;
+
+  /// No description provided for @declineQuoteConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If the customer changes their mind, you can reopen it.'**
+  String get declineQuoteConfirmBody;
+
+  /// No description provided for @markDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark declined'**
+  String get markDeclined;
+
+  /// No description provided for @reopenQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen'**
+  String get reopenQuote;
+
   /// No description provided for @sentOn.
   ///
   /// In en, this message translates to:
