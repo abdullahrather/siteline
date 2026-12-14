@@ -2,7 +2,7 @@
 <html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
-    <title>{{ $invoice->number ? __('invoices.title').' '.$invoice->number : __('invoices.draft') }}</title>
+    <title>{{ $name }}</title>
     @include('documents.style')
 </head>
 <body>
@@ -26,7 +26,9 @@
                 @if ($invoice->number)
                     <tr><td>{{ __('invoices.number') }}</td><td>{{ $invoice->number }}</td></tr>
                     <tr><td>{{ __('invoices.issued_on') }}</td><td>{{ $date($invoice->issued_on) }}</td></tr>
-                    <tr><td>{{ __('invoices.due_on') }}</td><td>{{ $date($invoice->due_on) }}</td></tr>
+                    @unless ($invoice->credits)
+                        <tr><td>{{ __('invoices.due_on') }}</td><td>{{ $date($invoice->due_on) }}</td></tr>
+                    @endunless
                 @endif
                 @if ($invoice->service_until)
                     <tr><td>{{ __('invoices.service_period') }}</td><td>{{ $date($invoice->service_from) }} – {{ $date($invoice->service_until) }}</td></tr>
@@ -44,12 +46,15 @@
     </tr>
 </table>
 
-<h1>{{ __('invoices.title') }} {{ $invoice->number }}</h1>
+<h1>{{ $invoice->credits ? $name : __('invoices.title').' '.$invoice->number }}</h1>
 <p>{{ $invoice->title }}</p>
+@if ($invoice->credits)
+    <p>{{ __('invoices.cancels', ['number' => $invoice->credits->number, 'date' => $date($invoice->credits->issued_on)]) }}</p>
+@endif
 
-@include('documents.lines', ['document' => $invoice, 'grossLabel' => __('invoices.gross_total')])
+@include('documents.lines', ['document' => $invoice, 'grossLabel' => __($invoice->credits ? 'invoices.credit_total' : 'invoices.gross_total')])
 
-@if ($invoice->number && ! $invoice->paid_on && $seller['iban'])
+@if ($invoice->number && ! $invoice->credits && ! $invoice->paid_on && $seller['iban'])
     <p class="pay">{{ __('invoices.pay_by', ['amount' => $money($totals['gross']), 'date' => $date($invoice->due_on), 'number' => $invoice->number]) }}</p>
 @endif
 </body>

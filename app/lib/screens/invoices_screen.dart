@@ -21,11 +21,16 @@ String formatMoney(BuildContext context, num amount, String currency) =>
 String formatDay(BuildContext context, String day) =>
     DateFormat.yMd(Localizations.localeOf(context).toString()).format(DateTime.parse(day));
 
-/// Draft, unpaid, overdue or paid, with the date that matters.
+/// A credit note takes back the invoice it cancels, so its amounts count negative.
+num invoiceSign(Invoice invoice) => invoice.creditNoteFor == null ? 1 : -1;
+
+/// Draft, unpaid, overdue, paid or cancelled, with the date or document that matters.
 String invoiceState(BuildContext context, Invoice invoice) {
   final t = AppLocalizations.of(context);
   return switch (invoice.status) {
     InvoiceStatus.draft => t.invoiceDraft,
+    InvoiceStatus.cancelled => t.cancelledBy(invoice.cancelledBy?.number ?? ''),
+    _ when invoice.creditNoteFor != null => t.cancelsInvoice(invoice.creditNoteFor!.number),
     InvoiceStatus.paid => t.paidOn(formatDay(context, invoice.paidOn!)),
     _ when invoice.overdue =>
       '${t.invoiceOverdue} · ${t.dueOn(formatDay(context, invoice.dueOn!))}',
@@ -49,6 +54,16 @@ class InvoiceStatusChip extends StatelessWidget {
         colors.onSurfaceVariant,
       ),
       InvoiceStatus.paid => (t.invoicePaid, colors.tertiaryContainer, colors.onTertiaryContainer),
+      InvoiceStatus.cancelled => (
+        t.invoiceCancelled,
+        colors.surfaceContainerHighest,
+        colors.onSurfaceVariant,
+      ),
+      _ when invoice.creditNoteFor != null => (
+        t.creditNote,
+        colors.surfaceContainerHighest,
+        colors.onSurfaceVariant,
+      ),
       _ when invoice.overdue => (t.invoiceOverdue, colors.errorContainer, colors.onErrorContainer),
       _ => (t.invoiceUnpaid, colors.secondaryContainer, colors.onSecondaryContainer),
     };
@@ -120,7 +135,11 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
                                 ),
                                 isThreeLine: true,
                                 trailing: Text(
-                                  formatMoney(context, invoice.gross, invoice.currency),
+                                  formatMoney(
+                                    context,
+                                    invoiceSign(invoice) * invoice.gross,
+                                    invoice.currency,
+                                  ),
                                   style: Theme.of(context).textTheme.titleSmall,
                                 ),
                                 selected: OpenItem.idOf(context) == invoice.id,

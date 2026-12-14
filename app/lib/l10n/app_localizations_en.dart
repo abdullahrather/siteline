@@ -656,6 +656,37 @@ class AppLocalizationsEn extends AppLocalizations {
       'It gets the next number and today\'s date. After that, it can\'t be changed or deleted.';
 
   @override
+  String get cancelInvoice => 'Cancel invoice';
+
+  @override
+  String cancelInvoiceTitle(String number) {
+    return 'Cancel invoice $number?';
+  }
+
+  @override
+  String get cancelInvoiceBody =>
+      'This makes a credit note with the next number that cancels the whole invoice. It can\'t be undone. The job can then get a new invoice.';
+
+  @override
+  String get keepInvoice => 'Keep it';
+
+  @override
+  String get creditNote => 'Credit note';
+
+  @override
+  String get invoiceCancelled => 'Cancelled';
+
+  @override
+  String cancelsInvoice(String number) {
+    return 'Cancels invoice $number';
+  }
+
+  @override
+  String cancelledBy(String number) {
+    return 'Cancelled by credit note $number';
+  }
+
+  @override
   String get issue => 'Issue';
 
   @override

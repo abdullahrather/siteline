@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\InvoiceStatus;
 use App\Enums\JobStatus;
 use App\Events\JobsChanged;
 use Carbon\CarbonImmutable;
@@ -123,10 +124,24 @@ class WorkOrder extends Model
         return $this->hasMany(TimeEntry::class)->chaperone('workOrder')->orderBy('started_at');
     }
 
-    /** @return HasOne<Invoice, $this> */
+    /**
+     * The job's invoice; once one is cancelled, the job can have a new one.
+     *
+     * @return HasOne<Invoice, $this>
+     */
     public function invoice(): HasOne
     {
-        return $this->hasOne(Invoice::class);
+        return $this->hasOne(Invoice::class)->where('status', '!=', InvoiceStatus::Cancelled);
+    }
+
+    /**
+     * Every invoice of the job, cancelled ones included: they keep the job and its customer.
+     *
+     * @return HasMany<Invoice, $this>
+     */
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class);
     }
 
     /** @return HasOne<Quote, $this> */

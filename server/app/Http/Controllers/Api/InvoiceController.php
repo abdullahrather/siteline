@@ -10,6 +10,7 @@ use App\Models\Invoice;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\CurrentUser;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
@@ -25,7 +26,7 @@ use Illuminate\Validation\ValidationException;
 class InvoiceController extends Controller
 {
     /** The relations the invoice resource shows. */
-    public const DETAILS = ['company', 'customer', 'workOrder', 'lines'];
+    public const DETAILS = ['company', 'customer', 'workOrder', 'lines', 'credits', 'creditNote'];
 
     /** Newest first, 50 a page. `status` shows only drafts, issued (unpaid) or paid ones. */
     public function index(Request $request, #[CurrentUser] User $user): AnonymousResourceCollection
@@ -113,11 +114,28 @@ class InvoiceController extends Controller
         return new InvoiceResource($invoice);
     }
 
+    /**
+     * Cancels an issued or paid invoice with a credit note (Stornorechnung), which is returned:
+     * the next number, today's date, the same lines, and the cancelled invoice's number. The job
+     * can then have a new invoice.
+     */
+    public function cancel(Invoice $invoice): JsonResponse
+    {
+        Gate::authorize('update', $invoice);
+        $invoice->load(self::DETAILS);
+
+        $credit = $invoice->cancel(CarbonImmutable::now($invoice->company->timezone)->startOfDay());
+        abort_if($credit === null, 409, 'Only an issued or paid invoice can be cancelled, and only once.');
+
+        return (new InvoiceResource($credit->load(self::DETAILS)))->response()->setStatusCode(201);
+    }
+
     /** Records the day the invoice was paid, or, with `paid_on` empty, that it wasn't after all. */
     public function payment(Request $request, Invoice $invoice): InvoiceResource
     {
         Gate::authorize('update', $invoice);
         abort_if($invoice->status === InvoiceStatus::Draft, 409, 'A draft can\'t be paid yet.');
+        abort_if($invoice->status === InvoiceStatus::Cancelled || $invoice->credits_id !== null, 409, 'Cancelled invoices and credit notes aren\'t paid.');
         $request->validate([
             'paid_on' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:'.$invoice->issued_on?->toDateString()],
         ]);

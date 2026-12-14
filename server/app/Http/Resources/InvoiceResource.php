@@ -33,6 +33,14 @@ class InvoiceResource extends JsonResource
             'paid_on' => $this->paid_on?->toDateString(),
             'service_from' => $this->service_from?->toDateString(),
             'service_until' => $this->service_until?->toDateString(),
+            // A credit note: the invoice it cancels.
+            'credit_note_for' => $this->credits === null ? null : [
+                'id' => $this->credits->id,
+                'number' => (string) $this->credits->number,
+                'issued_on' => $this->credits->issued_on?->toDateString(),
+            ],
+            // A cancelled invoice: the credit note that cancelled it.
+            'cancelled_by' => $this->creditNote === null ? null : ['id' => $this->creditNote->id, 'number' => (string) $this->creditNote->number],
             'seller' => [
                 'name' => (string) $seller['name'],
                 'street' => $seller['street'] ?? null,

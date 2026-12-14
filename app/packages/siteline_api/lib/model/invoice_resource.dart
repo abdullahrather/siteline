@@ -26,6 +26,8 @@ class InvoiceResource {
     required this.paidOn,
     required this.serviceFrom,
     required this.serviceUntil,
+    required this.creditNoteFor,
+    required this.cancelledBy,
     required this.seller,
     required this.buyer,
     this.lines = const [],
@@ -62,6 +64,10 @@ class InvoiceResource {
 
   String? serviceUntil;
 
+  InvoiceResourceCreditNoteFor? creditNoteFor;
+
+  InvoiceResourceCancelledBy? cancelledBy;
+
   InvoiceResourceSeller seller;
 
   InvoiceResourceBuyer buyer;
@@ -91,6 +97,8 @@ class InvoiceResource {
     other.paidOn == paidOn &&
     other.serviceFrom == serviceFrom &&
     other.serviceUntil == serviceUntil &&
+    other.creditNoteFor == creditNoteFor &&
+    other.cancelledBy == cancelledBy &&
     other.seller == seller &&
     other.buyer == buyer &&
     _deepEquality.equals(other.lines, lines) &&
@@ -115,6 +123,8 @@ class InvoiceResource {
     (paidOn == null ? 0 : paidOn!.hashCode) +
     (serviceFrom == null ? 0 : serviceFrom!.hashCode) +
     (serviceUntil == null ? 0 : serviceUntil!.hashCode) +
+    (creditNoteFor == null ? 0 : creditNoteFor!.hashCode) +
+    (cancelledBy == null ? 0 : cancelledBy!.hashCode) +
     (seller.hashCode) +
     (buyer.hashCode) +
     (lines.hashCode) +
@@ -124,7 +134,7 @@ class InvoiceResource {
     (vatRates.hashCode);
 
   @override
-  String toString() => 'InvoiceResource[id=$id, status=$status, overdue=$overdue, number=$number, title=$title, currency=$currency, customer=$customer, job=$job, issuedOn=$issuedOn, dueOn=$dueOn, paidOn=$paidOn, serviceFrom=$serviceFrom, serviceUntil=$serviceUntil, seller=$seller, buyer=$buyer, lines=$lines, net=$net, vat=$vat, gross=$gross, vatRates=$vatRates]';
+  String toString() => 'InvoiceResource[id=$id, status=$status, overdue=$overdue, number=$number, title=$title, currency=$currency, customer=$customer, job=$job, issuedOn=$issuedOn, dueOn=$dueOn, paidOn=$paidOn, serviceFrom=$serviceFrom, serviceUntil=$serviceUntil, creditNoteFor=$creditNoteFor, cancelledBy=$cancelledBy, seller=$seller, buyer=$buyer, lines=$lines, net=$net, vat=$vat, gross=$gross, vatRates=$vatRates]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -169,6 +179,16 @@ class InvoiceResource {
     } else {
       json[r'service_until'] = null;
     }
+    if (this.creditNoteFor != null) {
+      json[r'credit_note_for'] = this.creditNoteFor;
+    } else {
+      json[r'credit_note_for'] = null;
+    }
+    if (this.cancelledBy != null) {
+      json[r'cancelled_by'] = this.cancelledBy;
+    } else {
+      json[r'cancelled_by'] = null;
+    }
       json[r'seller'] = this.seller;
       json[r'buyer'] = this.buyer;
       json[r'lines'] = this.lines;
@@ -209,6 +229,8 @@ class InvoiceResource {
         assert(json.containsKey(r'paid_on'), 'Required key "InvoiceResource[paid_on]" is missing from JSON.');
         assert(json.containsKey(r'service_from'), 'Required key "InvoiceResource[service_from]" is missing from JSON.');
         assert(json.containsKey(r'service_until'), 'Required key "InvoiceResource[service_until]" is missing from JSON.');
+        assert(json.containsKey(r'credit_note_for'), 'Required key "InvoiceResource[credit_note_for]" is missing from JSON.');
+        assert(json.containsKey(r'cancelled_by'), 'Required key "InvoiceResource[cancelled_by]" is missing from JSON.');
         assert(json.containsKey(r'seller'), 'Required key "InvoiceResource[seller]" is missing from JSON.');
         assert(json[r'seller'] != null, 'Required key "InvoiceResource[seller]" has a null value in JSON.');
         assert(json.containsKey(r'buyer'), 'Required key "InvoiceResource[buyer]" is missing from JSON.');
@@ -240,6 +262,8 @@ class InvoiceResource {
         paidOn: mapValueOfType<String>(json, r'paid_on'),
         serviceFrom: mapValueOfType<String>(json, r'service_from'),
         serviceUntil: mapValueOfType<String>(json, r'service_until'),
+        creditNoteFor: InvoiceResourceCreditNoteFor.fromJson(json[r'credit_note_for']),
+        cancelledBy: InvoiceResourceCancelledBy.fromJson(json[r'cancelled_by']),
         seller: InvoiceResourceSeller.fromJson(json[r'seller'])!,
         buyer: InvoiceResourceBuyer.fromJson(json[r'buyer'])!,
         lines: InvoiceResourceLinesInner.listFromJson(json[r'lines']),
@@ -307,6 +331,8 @@ class InvoiceResource {
     'paid_on',
     'service_from',
     'service_until',
+    'credit_note_for',
+    'cancelled_by',
     'seller',
     'buyer',
     'lines',

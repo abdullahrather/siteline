@@ -89,7 +89,7 @@ class WorkOrderController extends Controller
         // The quote and invoice are the customer's; they can't move to another one with the job.
         abort_if(
             $request->string('customer_id')->value() !== $job->customer_id
-                && ($job->invoice()->exists() || $job->quote()->exists()),
+                && ($job->invoices()->exists() || $job->quote()->exists()),
             409,
             'This job has a quote or invoice, so its customer can\'t change.',
         );
@@ -120,7 +120,7 @@ class WorkOrderController extends Controller
     public function destroy(WorkOrder $job): Response
     {
         Gate::authorize('delete', $job);
-        abort_if($job->invoice()->exists(), 409, 'This job has an invoice, so it can\'t be deleted.');
+        abort_if($job->invoices()->exists(), 409, 'This job has an invoice, so it can\'t be deleted.');
         abort_if($job->quote()->exists(), 409, 'This job comes from a quote, so it can\'t be deleted.');
 
         $job->delete();

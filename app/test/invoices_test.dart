@@ -230,6 +230,47 @@ void main() {
     expect(find.text('Mark as paid'), findsOneWidget);
   });
 
+  appTest('cancels an issued invoice with a credit note, and links the two', (tester) async {
+    server.addInvoice('invoice-1', jobId: 'job-fuse', status: 'issued', number: '2026-0001');
+    await pumpSignedIn(tester, server);
+    await openInvoice(tester, 'invoice-1');
+
+    await tester.tap(find.byTooltip('Cancel invoice'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cancel invoice 2026-0001?'), findsOneWidget);
+    await tester.tap(find.text('Keep it'));
+    await tester.pumpAndSettle();
+    expect(server.invoices.single['status'], 'issued');
+
+    await tester.tap(find.byTooltip('Cancel invoice'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Cancel invoice'));
+    await tester.pumpAndSettle();
+    expect(server.invoices.first['status'], 'cancelled');
+
+    // The credit note opens: its amounts go the other way, and it can't be paid or cancelled.
+    expect(find.text('Credit note 2026-0002'), findsOneWidget);
+    expect(find.text('Cancels invoice 2026-0001'), findsOneWidget);
+    expect(find.text('-€161.84'), findsOneWidget);
+    expect(find.text('Mark as paid'), findsNothing);
+    expect(find.byTooltip('Cancel invoice'), findsNothing);
+
+    await tester.tap(find.text('Cancels invoice 2026-0001'));
+    await tester.pumpAndSettle();
+    expect(find.text('Invoice 2026-0001'), findsOneWidget);
+    expect(find.text('Cancelled'), findsOneWidget);
+    expect(find.text('Cancelled by credit note 2026-0002'), findsOneWidget);
+    expect(find.text('Mark as paid'), findsNothing);
+    expect(find.byTooltip('Cancel invoice'), findsNothing);
+
+    await tester.tap(find.text('Invoices'));
+    await tester.pumpAndSettle();
+    expect(find.text('Replace fuse board\nCancelled by credit note 2026-0002'), findsOneWidget);
+    expect(find.text('Replace fuse board\nCancels invoice 2026-0001'), findsOneWidget);
+    expect(find.text('-€161.84'), findsOneWidget);
+    expect(find.text('€161.84'), findsOneWidget);
+  });
+
   appTest('lists invoices by status, with overdue ones marked', (tester) async {
     server.addInvoice('draft', jobId: 'job-fuse');
     server.addInvoice(

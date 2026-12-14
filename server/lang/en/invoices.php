@@ -14,4 +14,8 @@ return [
     'job' => 'Job',
     'gross_total' => 'Total due',
     'pay_by' => 'Please pay :amount by :date to the account below, quoting :number.',
+    // A credit note cancels an issued invoice; its amounts are shown negative.
+    'credit_note' => 'Credit note',
+    'cancels' => 'Cancels invoice :number of :date.',
+    'credit_total' => 'Total credited',
 ];

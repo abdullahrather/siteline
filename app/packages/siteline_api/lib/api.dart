@@ -81,6 +81,8 @@ part 'model/invoice_request.dart';
 part 'model/invoice_request_lines_inner.dart';
 part 'model/invoice_resource.dart';
 part 'model/invoice_resource_buyer.dart';
+part 'model/invoice_resource_cancelled_by.dart';
+part 'model/invoice_resource_credit_note_for.dart';
 part 'model/invoice_resource_customer.dart';
 part 'model/invoice_resource_job.dart';
 part 'model/invoice_resource_lines_inner.dart';

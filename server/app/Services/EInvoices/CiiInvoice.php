@@ -34,7 +34,7 @@ final class CiiInvoice
         $buyer = $invoice->buyer;
 
         $document = ZugferdDocumentBuilder::createNew($profile)
-            ->setDocumentInformation($invoice->number, '380', $invoice->issuedOn, $invoice->currency)
+            ->setDocumentInformation($invoice->number, $invoice->typeCode, $invoice->issuedOn, $invoice->currency)
             ->setDocumentBuyerReference($invoice->buyerReference)
             ->setDocumentSeller((string) $seller['name'])
             ->setDocumentSellerAddress($seller['street'], null, null, $seller['postal_code'], $seller['city'], $seller['country'])
@@ -50,6 +50,9 @@ final class CiiInvoice
             $document->setDocumentBillingPeriod($invoice->serviceFrom, $invoice->serviceUntil, null);
         } elseif ($invoice->serviceFrom !== null) {
             $document->setDocumentSupplyChainEvent($invoice->serviceFrom);
+        }
+        if ($invoice->precedingNumber !== null) {
+            $document->addDocumentInvoiceReferencedDocument($invoice->precedingNumber, null, $invoice->precedingIssuedOn);
         }
         if ($seller['vat_id'] !== null) {
             $document->addDocumentSellerVATRegistrationNumber($seller['vat_id']);

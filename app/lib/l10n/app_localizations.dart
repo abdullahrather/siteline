@@ -1263,6 +1263,54 @@ abstract class AppLocalizations {
   /// **'It gets the next number and today\'s date. After that, it can\'t be changed or deleted.'**
   String get issueConfirmBody;
 
+  /// No description provided for @cancelInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel invoice'**
+  String get cancelInvoice;
+
+  /// No description provided for @cancelInvoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel invoice {number}?'**
+  String cancelInvoiceTitle(String number);
+
+  /// No description provided for @cancelInvoiceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This makes a credit note with the next number that cancels the whole invoice. It can\'t be undone. The job can then get a new invoice.'**
+  String get cancelInvoiceBody;
+
+  /// No description provided for @keepInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get keepInvoice;
+
+  /// No description provided for @creditNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit note'**
+  String get creditNote;
+
+  /// No description provided for @invoiceCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get invoiceCancelled;
+
+  /// No description provided for @cancelsInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancels invoice {number}'**
+  String cancelsInvoice(String number);
+
+  /// No description provided for @cancelledBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled by credit note {number}'**
+  String cancelledBy(String number);
+
   /// No description provided for @issue.
   ///
   /// In en, this message translates to:

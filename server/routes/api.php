@@ -68,6 +68,7 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::apiResource('invoices', InvoiceController::class)->only(['index', 'show', 'update', 'destroy']);
     Route::post('/invoices/{invoice}/issue', [InvoiceController::class, 'issue']);
     Route::put('/invoices/{invoice}/payment', [InvoiceController::class, 'payment']);
+    Route::post('/invoices/{invoice}/cancel', [InvoiceController::class, 'cancel']);
     Route::get('/invoices/{invoice}/pdf', InvoicePdfController::class);
     Route::get('/invoices/{invoice}/e-invoice', InvoiceEInvoiceController::class);
 
