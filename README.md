@@ -58,7 +58,7 @@ It does all it set out to do: planning, offline work on site, quotes, invoices a
 | Maps | flutter_map with OpenStreetMap tiles, Nominatim for addresses |
 | Operations | pg_dump backups in encrypted ZIPs, Laravel's scheduler, a `/up` health endpoint, email alerts |
 | Quality | Pest, Larastan (max level), Pint, `flutter analyze`, `flutter test`, KoSIT validator and Mustang for e-invoices |
-| CI | GitHub Actions: server and app checks, plus a build for all six platforms on every change |
+| CI | GitHub Actions: server and app checks, and a build for all six platforms alongside them; changes to only the server or the docs skip the builds |
 
 ## Download
 
@@ -264,6 +264,14 @@ CI fails if `server/openapi.json` or `app/packages/siteline_api` is out of date.
 | `scripts/` | `generate-api.sh`, `validate-einvoices.sh` |
 | `docker/` | The PHP development image and the test database setup |
 | `docs/screenshots/` | The screenshots above, from the demo data |
+
+## Releases
+
+Every pull request merged into `main` is released automatically: the version goes up by a patch, or by a minor or major version with the `release:minor` or `release:major` label, and `skip-release` releases nothing. The release then builds the app for every platform from the merged code and attaches the files (see [Download](#download)), signed as described in [Signing](#signing).
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md). Report security problems privately, as [SECURITY.md](SECURITY.md) describes.
 
 ## License
 
