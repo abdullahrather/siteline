@@ -1,5 +1,17 @@
 # <img src="app/assets/icon/siteline.svg" width="40" alt=""> Siteline
 
+[![CI](https://github.com/abdullahrather/siteline/actions/workflows/ci.yml/badge.svg)](https://github.com/abdullahrather/siteline/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/abdullahrather/siteline)](https://github.com/abdullahrather/siteline/releases)
+[![License: MIT](https://img.shields.io/github/license/abdullahrather/siteline)](./LICENSE)
+[![Last commit](https://img.shields.io/github/last-commit/abdullahrather/siteline)](https://github.com/abdullahrather/siteline/commits/main)
+
+![Flutter 3.50](https://img.shields.io/badge/Flutter-3.50-02569B?logo=flutter&logoColor=white)
+![Dart 3.14](https://img.shields.io/badge/Dart-3.14-0175C2?logo=dart&logoColor=white)
+![Laravel 13](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
+![PHP 8.5](https://img.shields.io/badge/PHP-8.5-777BB4?logo=php&logoColor=white)
+![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white)
+![Platforms: Android, iOS, Web, Windows, macOS, Linux](https://img.shields.io/badge/Platforms-Android_%7C_iOS_%7C_Web_%7C_Windows_%7C_macOS_%7C_Linux-555555)
+
 Siteline is a job-site app for trade and field-service businesses. The office plans the work, the team does it on site, and the finished job becomes the invoice.
 
 It's one Flutter codebase for Android, iOS, web, Windows, macOS and Linux, with a Laravel API behind it.
