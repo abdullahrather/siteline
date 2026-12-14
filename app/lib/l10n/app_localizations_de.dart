@@ -760,6 +760,35 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get quoteExpired => 'Abgelaufen';
+
+  @override
+  String expiredOn(String date) {
+    return 'Abgelaufen am $date';
+  }
+
+  @override
+  String acceptExpiredQuote(String date) {
+    return 'Dieses Angebot ist am $date abgelaufen. Trotzdem annehmen?';
+  }
+
+  @override
+  String get acceptAnyway => 'Trotzdem annehmen';
+
+  @override
+  String get declineQuoteConfirmTitle => 'Dieses Angebot als abgelehnt markieren?';
+
+  @override
+  String get declineQuoteConfirmBody =>
+      'Wenn der Kunde es sich anders überlegt, können Sie es wieder öffnen.';
+
+  @override
+  String get markDeclined => 'Als abgelehnt markieren';
+
+  @override
+  String get reopenQuote => 'Wieder öffnen';
+
+  @override
   String sentOn(String date) {
     return 'Versendet am $date';
   }

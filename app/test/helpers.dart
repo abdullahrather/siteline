@@ -721,7 +721,11 @@ class FakeServer {
   /// Sends, accepts or declines like the server; accepting makes the job.
   http.Response _quoteAction(String id, String action) {
     final quote = quotes.firstWhere((each) => each['id'] == id);
-    final from = action == 'send' ? 'draft' : 'sent';
+    final from = switch (action) {
+      'send' => 'draft',
+      'reopen' => 'declined',
+      _ => 'sent',
+    };
     if (quote['status'] != from) return _json({'message': 'Wrong state.'}, 409);
     switch (action) {
       case 'send':
@@ -754,6 +758,8 @@ class FakeServer {
           'status': 'accepted',
           'job': {'id': jobId, 'title': quote['title']},
         });
+      case 'reopen':
+        quote['status'] = 'sent';
       default:
         quote['status'] = 'declined';
     }

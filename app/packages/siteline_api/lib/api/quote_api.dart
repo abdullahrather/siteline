@@ -128,6 +128,62 @@ class QuoteApi {
     return null;
   }
 
+  /// The customer changed their mind: a declined quote waits for their answer again
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] quote (required):
+  ///   The quote ID
+  Future<Response> quoteReopenWithHttpInfo(String quote, { Future<void>? abortTrigger, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/quotes/{quote}/reopen'
+      .replaceAll('{quote}', quote);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+      abortTrigger: abortTrigger,
+    );
+  }
+
+  /// The customer changed their mind: a declined quote waits for their answer again
+  ///
+  /// Parameters:
+  ///
+  /// * [String] quote (required):
+  ///   The quote ID
+  Future<QuotesStore201Response?> quoteReopen(String quote, { Future<void>? abortTrigger, }) async {
+    final response = await quoteReopenWithHttpInfo(quote, abortTrigger: abortTrigger,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'QuotesStore201Response',) as QuotesStore201Response;
+    
+    }
+    return null;
+  }
+
   /// Gives a draft the next quote number of the year and today's date, in the company's time zone
   ///
   /// Note: This method returns the HTTP [Response].

@@ -126,6 +126,16 @@ class QuoteController extends Controller
         return new QuoteResource($quote->load(self::DETAILS));
     }
 
+    /** The customer changed their mind: a declined quote waits for their answer again. */
+    public function reopen(Quote $quote): QuoteResource
+    {
+        Gate::authorize('update', $quote);
+
+        abort_unless($quote->reopen(), 409, 'Only a declined quote can be reopened.');
+
+        return new QuoteResource($quote->load(self::DETAILS));
+    }
+
     /** Saves the request's fields and lines on [quote]. Call it inside a transaction. */
     private function fill(Quote $quote, QuoteRequest $request): void
     {

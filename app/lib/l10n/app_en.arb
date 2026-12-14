@@ -372,6 +372,28 @@
       }
     }
   },
+  "quoteExpired": "Expired",
+  "expiredOn": "Expired {date}",
+  "@expiredOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "acceptExpiredQuote": "This quote expired on {date}. Accept it anyway?",
+  "@acceptExpiredQuote": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "acceptAnyway": "Accept anyway",
+  "declineQuoteConfirmTitle": "Mark this quote as declined?",
+  "declineQuoteConfirmBody": "If the customer changes their mind, you can reopen it.",
+  "markDeclined": "Mark declined",
+  "reopenQuote": "Reopen",
   "sentOn": "Sent {date}",
   "@sentOn": {
     "placeholders": {
