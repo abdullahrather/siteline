@@ -20,8 +20,9 @@ it('lists the company\'s customers by name, with their site count', function () 
 
 it('searches customers by name, email or phone', function () {
     $office = member(Role::Office);
-    Customer::factory()->for($office->company)->create(['name' => 'Hoffmann Bakery', 'email' => 'a@example.com']);
-    Customer::factory()->for($office->company)->create(['name' => 'Greta', 'email' => 'greta@hoffmann.example']);
+    // Fixed phone numbers: a random one can contain the 555 searched for below.
+    Customer::factory()->for($office->company)->create(['name' => 'Hoffmann Bakery', 'email' => 'a@example.com', 'phone' => '+49 30 1234']);
+    Customer::factory()->for($office->company)->create(['name' => 'Greta', 'email' => 'greta@hoffmann.example', 'phone' => '+49 30 6789']);
     Customer::factory()->for($office->company)->create(['name' => 'Wolf', 'phone' => '+49 30 555']);
 
     $this->getJson('/api/customers?q=hoffmann')->assertJsonCount(2, 'data');
