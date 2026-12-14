@@ -34,6 +34,7 @@
   "previousWeek": "Vorherige Woche",
   "nextWeek": "Nächste Woche",
   "noJobsThisWeek": "Keine Aufträge in dieser Woche.",
+  "notScheduledYet": "Noch ohne Termin",
   "newJob": "Neuer Auftrag",
   "editJob": "Auftrag bearbeiten",
   "deleteJob": "Auftrag löschen",

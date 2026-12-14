@@ -19,7 +19,10 @@ void main() {
     expect(find.text('Hoffmann Bakery · Berlin\nLeo Brandt'), findsOneWidget);
     expect(find.text('Outdoor lights'), findsOneWidget);
     expect(find.text('Socket check'), findsNothing);
-    final query = server.requests.lastWhere((r) => r.url.path == '/api/jobs').url.queryParameters;
+    final query = server.requests
+        .lastWhere((r) => r.url.path == '/api/jobs' && r.url.queryParameters.containsKey('from'))
+        .url
+        .queryParameters;
     expect(DateTime.parse(query['from']!).toLocal(), DateTime(2026, 12, 14));
     expect(DateTime.parse(query['to']!).toLocal(), DateTime(2026, 12, 21));
   });
@@ -39,6 +42,35 @@ void main() {
     await tester.tap(find.text('This week'));
     await tester.pumpAndSettle();
     expect(find.text('Replace fuse board'), findsOneWidget);
+  });
+
+  appTest('shows the office open jobs without a date above every week', (tester) async {
+    server.jobs.first
+      ..['starts_at'] = null
+      ..['ends_at'] = null;
+    await pumpSignedIn(tester, server);
+
+    expect(find.text('Not scheduled yet'), findsOneWidget);
+    expect(find.text('Replace fuse board'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Not scheduled yet')).dy,
+      lessThan(tester.getTopLeft(find.text('Outdoor lights')).dy),
+    );
+
+    await tester.tap(find.byTooltip('Next week'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Next week'));
+    await tester.pumpAndSettle();
+    expect(find.text('Replace fuse board'), findsOneWidget);
+    expect(find.text('No jobs this week.'), findsOneWidget);
+
+    await tester.tap(find.text('This week'));
+    await tester.pumpAndSettle();
+    server.jobs.first['status'] = 'done';
+    await tester.fling(find.text('Outdoor lights'), const Offset(0, 400), 1000);
+    await tester.pumpAndSettle();
+    expect(find.text('Not scheduled yet'), findsNothing);
+    expect(find.text('Replace fuse board'), findsNothing);
   });
 
   appTest('shows workers only their jobs, without office screens', (tester) async {

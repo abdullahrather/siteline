@@ -66,6 +66,7 @@ class QuoteScreen extends ConsumerWidget {
     final quote = await _change(context, ref, (api) => api.quotes.quoteAccept(id));
     if (quote?.job == null) return;
     ref.invalidate(weekJobsProvider);
+    ref.invalidate(unscheduledJobsProvider);
     if (context.mounted) await context.push('/jobs/${quote!.job!.id}');
   }
 

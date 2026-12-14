@@ -182,6 +182,8 @@ it('makes the PDF of an issued invoice a ZUGFeRD e-invoice, with the XML inside'
     keepForValidation($pdf, 'zugferd.pdf');
     $content = (string) $pdf->getContent();
     expect($content)->toStartWith('%PDF-')->toContain('/F (factur-x.xml)', '/AFRelationship /Data');
+    // Only the letters used are embedded, not the whole font (that was 880 KB).
+    expect(strlen($content))->toBeLessThan(150_000);
     // The XML inside is the invoice in the EN 16931 profile.
     $xml = new DOMDocument;
     $xml->loadXML(ZugferdDocumentPdfReader::getXmlFromContent($content));

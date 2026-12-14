@@ -877,15 +877,22 @@ class FakeServer {
   }
 
   http.Response _jobs(Map<String, String> query, Map<String, Object?> user) {
-    final from = DateTime.parse(query['from']!);
-    final to = DateTime.parse(query['to']!);
-    final found = jobs.where((job) {
-      final start = DateTime.parse(job['starts_at']! as String);
-      final assigned = (job['assignees']! as List).any(
-        (person) => (person as Map)['id'] == user['id'],
-      );
-      return !start.isBefore(from) && start.isBefore(to) && (user['role'] != 'worker' || assigned);
-    }).toList()..sort((a, b) => (a['starts_at']! as String).compareTo(b['starts_at']! as String));
+    final unscheduled = query['unscheduled'] != null;
+    final from = unscheduled ? null : DateTime.parse(query['from']!);
+    final to = unscheduled ? null : DateTime.parse(query['to']!);
+    final found =
+        jobs.where((job) {
+          final assigned = (job['assignees']! as List).any(
+            (person) => (person as Map)['id'] == user['id'],
+          );
+          if (user['role'] == 'worker' && !assigned) return false;
+          final startsAt = job['starts_at'] as String?;
+          if (unscheduled || startsAt == null) return unscheduled && startsAt == null;
+          final start = DateTime.parse(startsAt);
+          return !start.isBefore(from!) && start.isBefore(to!);
+        }).toList()..sort(
+          (a, b) => '${a['starts_at']}${a['title']}'.compareTo('${b['starts_at']}${b['title']}'),
+        );
     return _json(_page(found, 1, 100));
   }
 

@@ -116,6 +116,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get noJobsThisWeek => 'Keine Aufträge in dieser Woche.';
 
   @override
+  String get notScheduledYet => 'Noch ohne Termin';
+
+  @override
   String get newJob => 'Neuer Auftrag';
 
   @override

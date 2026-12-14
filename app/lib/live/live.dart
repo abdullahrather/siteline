@@ -32,6 +32,7 @@ final liveProvider = Provider.autoDispose<void>((ref) {
     if (session.managesWork) {
       ref
         ..invalidate(weekJobsProvider)
+        ..invalidate(unscheduledJobsProvider)
         ..invalidate(jobProvider);
     } else {
       unawaited(ref.read(syncProvider.notifier).sync());

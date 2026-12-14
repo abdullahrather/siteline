@@ -33,6 +33,7 @@ class JobScreen extends ConsumerWidget {
       return;
     }
     ref.invalidate(weekJobsProvider);
+    ref.invalidate(unscheduledJobsProvider);
     if (context.mounted) context.pop();
   }
 

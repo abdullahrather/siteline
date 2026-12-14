@@ -33,6 +33,8 @@ class WorkOrderController extends Controller
             'status' => ['nullable', Rule::enum(JobStatus::class)],
             'customer_id' => ['nullable', 'uuid'],
             'assignee_id' => ['nullable', 'integer'],
+            // Only jobs without a start time, such as those made from accepted quotes.
+            'unscheduled' => ['sometimes', 'accepted'],
             'page' => ['nullable', 'integer', 'min:1'],
         ]);
 
@@ -41,6 +43,7 @@ class WorkOrderController extends Controller
             ->when(! $user->role->managesWork(), fn (Builder $query) => $query->assignedTo($user))
             ->when($filters['from'] ?? null, fn (Builder $query, $from) => $query->where('starts_at', '>=', $from))
             ->when($filters['to'] ?? null, fn (Builder $query, $to) => $query->where('starts_at', '<', $to))
+            ->when($filters['unscheduled'] ?? null, fn (Builder $query) => $query->whereNull('starts_at'))
             ->when($filters['status'] ?? null, fn (Builder $query, $status) => $query->where('status', $status))
             ->when($filters['customer_id'] ?? null, fn (Builder $query, $id) => $query->where('customer_id', $id))
             ->when($filters['assignee_id'] ?? null, fn (Builder $query, $id) => $query
