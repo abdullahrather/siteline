@@ -1,10 +1,15 @@
 <?php
 
+use Anthropic\Client;
 use App\Enums\Role;
 use App\Models\Customer;
 use App\Models\Site;
 use App\Models\User;
 use App\Models\WorkOrder;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Middleware;
+use GuzzleHttp\Psr7\Response;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
@@ -232,4 +237,105 @@ it('needs a recording and one of the app\'s languages', function () {
     $this->postJson("/api/jobs/{$job->id}/dictation", ['language' => 'fr'])
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['audio', 'language']);
+});
+
+/**
+ * Claude, answering [responses] in order (a number is that HTTP status), through the real SDK.
+ * Returns the requests it received.
+ */
+function fakeClaude(array $responses): ArrayObject
+{
+    $sent = new ArrayObject;
+    $stack = HandlerStack::create(new MockHandler(array_map(
+        fn ($response) => is_int($response)
+            ? new Response($response, ['content-type' => 'application/json'], json_encode(['type' => 'error', 'error' => ['type' => 'invalid_request_error', 'message' => 'Scripted failure.']]))
+            : new Response(200, ['content-type' => 'application/json'], json_encode($response)),
+        $responses,
+    )));
+    $stack->push(Middleware::history($sent));
+    app()->instance(Client::class, new Client(apiKey: 'test-key', requestOptions: [
+        'transporter' => new GuzzleHttp\Client(['handler' => $stack]),
+        'maxRetries' => 0,
+    ]));
+
+    return $sent;
+}
+
+function claudeAnswer(array $answer, string $stopReason = 'end_turn'): array
+{
+    return [
+        'id' => 'msg_test', 'type' => 'message', 'role' => 'assistant', 'model' => 'claude-opus-5-5',
+        'content' => $stopReason === 'refusal' ? [] : [['type' => 'text', 'text' => json_encode($answer)]],
+        'stop_reason' => $stopReason, 'stop_sequence' => null,
+        'usage' => ['input_tokens' => 120, 'output_tokens' => 40],
+    ];
+}
+
+describe('with Claude', function () {
+    beforeEach(fn () => config([
+        'services.dictation.provider' => 'anthropic',
+        'services.dictation.ollama_url' => null,
+        'services.dictation.anthropic_key' => 'test-key',
+    ]));
+
+    it('has Claude write the notes, held to the schema, with a fallback model', function () {
+        $worker = member(Role::Worker);
+        $job = dictationJob($worker, [$worker->id]);
+        Http::fake(['whisper.test/*' => Http::response(['text' => 'Ich habe zwei Leuchten montiert.'])]);
+        $sent = fakeClaude([claudeAnswer([
+            'work_done' => ['Wir haben zwei Leuchten montiert.'],
+            'still_open' => [],
+            'materials' => [['description' => 'Leuchte', 'quantity' => 2, 'unit' => 'piece']],
+        ])]);
+
+        $this->post("/api/jobs/{$job->id}/dictation", ['audio' => recording(), 'language' => 'de'])
+            ->assertOk()
+            ->assertJsonPath('data.work_notes', 'Wir haben zwei Leuchten montiert.')
+            ->assertJsonPath('data.materials.0.description', 'Leuchte');
+
+        $request = $sent[0]['request'];
+        $body = json_decode((string) $request->getBody(), true);
+        expect($request->getHeaderLine('Authorization'))->toBe('Bearer test-key')
+            ->and($request->getHeaderLine('anthropic-beta'))->toContain('server-side-fallback-2026-07-01')
+            ->and($body['model'])->toBe('claude-opus-5-5')
+            ->and($body['fallbacks'])->toBe('default')
+            ->and($body['messages'][0]['content'])->toBe('Ich habe zwei Leuchten montiert.')
+            ->and($body['system'])->toContain('Write in German.')
+            ->and($body['output_config']['format']['schema']['additionalProperties'])->toBeFalse();
+        Http::assertNotSent(fn (Request $request) => str_contains($request->url(), 'ollama'));
+    });
+
+    it('answers 503 when Claude declines or fails', function (array $responses) {
+        $worker = member(Role::Worker);
+        $job = dictationJob($worker, [$worker->id]);
+        Http::fake(['whisper.test/*' => Http::response(['text' => 'Done.'])]);
+        fakeClaude($responses);
+
+        $this->post("/api/jobs/{$job->id}/dictation", ['audio' => recording(), 'language' => 'en'])
+            ->assertServiceUnavailable()
+            ->assertJsonPath('message', 'Dictation is not available right now.');
+    })->with([
+        'declined' => [fn () => [claudeAnswer([], 'refusal')]],
+        'error' => [fn () => [400]],
+    ]);
+
+    it('is on with a Claude key and no Ollama, and off without the key', function () {
+        member(Role::Office);
+        $this->getJson('/api/me')->assertJsonPath('user.can_dictate', true);
+
+        config(['services.dictation.anthropic_key' => null]);
+        $this->getJson('/api/me')->assertJsonPath('user.can_dictate', false);
+    });
+});
+
+it('sends the speech-to-text key to a hosted server', function () {
+    config(['services.dictation.whisper_key' => 'stt-key']);
+    $worker = member(Role::Worker);
+    $job = dictationJob($worker, [$worker->id]);
+    fakeDictation('Done.', ['work_done' => ['We are done.'], 'still_open' => [], 'materials' => []]);
+
+    $this->post("/api/jobs/{$job->id}/dictation", ['audio' => recording(), 'language' => 'en'])->assertOk();
+
+    Http::assertSent(fn (Request $request) => str_contains($request->url(), '/v1/audio/transcriptions')
+        && $request->hasHeader('Authorization', 'Bearer stt-key'));
 });

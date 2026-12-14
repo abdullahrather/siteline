@@ -26,7 +26,7 @@ Follow [Run it locally](README.md#run-it-locally) in the README. The server runs
 8. Run the checks before pushing (see [Tests](README.md#tests)):
 
    ```bash
-   docker compose run --rm server sh -c "vendor/bin/pint --test && vendor/bin/phpstan analyse && vendor/bin/pest"
+   docker compose run --rm server sh -c "vendor/bin/pint --test && vendor/bin/phpstan analyse --memory-limit=1G && vendor/bin/pest"
    cd app && dart format --set-exit-if-changed $(find lib test -name '*.dart' ! -name '*.g.dart') && flutter analyze && flutter test
    ```
 

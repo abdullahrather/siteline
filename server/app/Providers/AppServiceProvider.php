@@ -2,9 +2,11 @@
 
 namespace App\Providers;
 
+use Anthropic\Client;
 use Dedoc\Scramble\Scramble;
 use Dedoc\Scramble\Support\Generator\OpenApi;
 use Dedoc\Scramble\Support\Generator\SecuritySchemes\HttpSecurityScheme;
+use GuzzleHttp\Client as GuzzleClient;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Events\DiagnosingHealth;
@@ -24,7 +26,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Claude, for dictation when DICTATION_PROVIDER is anthropic, with the runner's own key.
+        $this->app->bind(Client::class, function () {
+            $key = config('services.dictation.anthropic_key');
+
+            return new Client(
+                apiKey: is_string($key) ? $key : null,
+                requestOptions: ['transporter' => new GuzzleClient(['timeout' => config()->integer('services.dictation.timeout')])],
+            );
+        });
     }
 
     /**

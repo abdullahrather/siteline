@@ -51,14 +51,18 @@ return [
         'email' => env('OPERATIONS_EMAIL'),
     ],
 
-    // Dictation: a Whisper server with an OpenAI-style API, such as a local speaches, turns speech
-    // into text, and Ollama writes the work notes and materials from it. Without both URLs,
-    // dictation is off.
+    // Dictation: a speech-to-text server with an OpenAI-style API (a local speaches, or a hosted
+    // one with its key) turns speech into text, and a model writes the work notes and materials
+    // from it: a local Ollama, or Claude with your own API key. Without both, dictation is off.
     'dictation' => [
         'whisper_url' => env('DICTATION_WHISPER_URL'),
         'whisper_model' => env('DICTATION_WHISPER_MODEL', 'Systran/faster-whisper-small'),
+        'whisper_key' => env('DICTATION_WHISPER_KEY'),
+        'provider' => env('DICTATION_PROVIDER', 'ollama'),
         'ollama_url' => env('DICTATION_OLLAMA_URL'),
         'ollama_model' => env('DICTATION_OLLAMA_MODEL', 'qwen3.5:9b'),
+        'anthropic_key' => env('DICTATION_ANTHROPIC_KEY'),
+        'anthropic_model' => env('DICTATION_ANTHROPIC_MODEL', 'claude-opus-5-5'),
         'timeout' => (int) env('DICTATION_TIMEOUT', 120),
     ],
 
