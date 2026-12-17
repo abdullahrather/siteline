@@ -1964,6 +1964,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{kind, select, status{Status} check{Checklist} timeEntry{Time} deleteTime{Time removed} photo{Photo} deletePhoto{Photo removed} signature{Signature} material{Material} deleteMaterial{Material removed} workNotes{Work notes} other{Change}}'**
   String changeKind(String kind);
+
+  /// No description provided for @loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get loading;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

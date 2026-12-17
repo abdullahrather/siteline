@@ -532,5 +532,6 @@
   "@lastSynced": {"placeholders": {"time": {"type": "String"}}},
   "nothingToSend": "Everything is sent. Nothing is waiting on this device.",
   "changeKind": "{kind, select, status{Status} check{Checklist} timeEntry{Time} deleteTime{Time removed} photo{Photo} deletePhoto{Photo removed} signature{Signature} material{Material} deleteMaterial{Material removed} workNotes{Work notes} other{Change}}",
-  "@changeKind": {"placeholders": {"kind": {"type": "String"}}}
+  "@changeKind": {"placeholders": {"kind": {"type": "String"}}},
+  "loading": "Loading"
 }

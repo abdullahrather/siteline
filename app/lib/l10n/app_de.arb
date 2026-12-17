@@ -347,5 +347,6 @@
   "neverSynced": "Noch nicht mit dem Server synchronisiert.",
   "lastSynced": "Zuletzt synchronisiert {time}",
   "nothingToSend": "Alles gesendet. Auf diesem Gerät wartet nichts.",
-  "changeKind": "{kind, select, status{Status} check{Checkliste} timeEntry{Zeit} deleteTime{Zeit gelöscht} photo{Foto} deletePhoto{Foto gelöscht} signature{Unterschrift} material{Material} deleteMaterial{Material gelöscht} workNotes{Arbeitsbericht} other{Änderung}}"
+  "changeKind": "{kind, select, status{Status} check{Checkliste} timeEntry{Zeit} deleteTime{Zeit gelöscht} photo{Foto} deletePhoto{Foto gelöscht} signature{Unterschrift} material{Material} deleteMaterial{Material gelöscht} workNotes{Arbeitsbericht} other{Änderung}}",
+  "loading": "Wird geladen"
 }

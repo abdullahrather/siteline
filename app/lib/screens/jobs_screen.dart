@@ -15,6 +15,7 @@ import '../theme.dart';
 import '../widgets/async_view.dart';
 import '../widgets/messages.dart';
 import '../widgets/shell.dart';
+import '../widgets/skeleton.dart';
 import '../widgets/status_pill.dart';
 import '../widgets/sync_indicator.dart';
 import 'notifications_screen.dart';
@@ -125,7 +126,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                 builder: (jobs) => switch (jobs) {
                   // A worker's first sync on this device is still on its way.
                   [] when sync?.lastSynced == null && sync?.status == SyncStatus.syncing =>
-                    const Center(child: CircularProgressIndicator()),
+                    const Skeleton(),
                   [] when unscheduled.isEmpty => Center(child: Text(t.noJobsThisWeek)),
                   _ => RefreshIndicator(
                     onRefresh: refresh,
