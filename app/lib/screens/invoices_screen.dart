@@ -6,8 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import '../api/api.dart';
 import '../data/providers.dart';
 import '../l10n/app_localizations.dart';
+import '../theme.dart';
 import '../widgets/async_view.dart';
 import '../widgets/shell.dart';
+import '../widgets/status_pill.dart';
 import 'notifications_screen.dart';
 
 /// [amount] in [currency], as the app's language writes it: "€1,234.50" or "1.234,50 €".
@@ -46,34 +48,15 @@ class InvoiceStatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final colors = Theme.of(context).colorScheme;
-    final (label, background, foreground) = switch (invoice.status) {
-      InvoiceStatus.draft => (
-        t.invoiceDraft,
-        colors.surfaceContainerHighest,
-        colors.onSurfaceVariant,
-      ),
-      InvoiceStatus.paid => (t.invoicePaid, colors.tertiaryContainer, colors.onTertiaryContainer),
-      InvoiceStatus.cancelled => (
-        t.invoiceCancelled,
-        colors.surfaceContainerHighest,
-        colors.onSurfaceVariant,
-      ),
-      _ when invoice.creditNoteFor != null => (
-        t.creditNote,
-        colors.surfaceContainerHighest,
-        colors.onSurfaceVariant,
-      ),
-      _ when invoice.overdue => (t.invoiceOverdue, colors.errorContainer, colors.onErrorContainer),
-      _ => (t.invoiceUnpaid, colors.secondaryContainer, colors.onSecondaryContainer),
+    final (label, tone) = switch (invoice.status) {
+      InvoiceStatus.draft => (t.invoiceDraft, StatusTone.neutral),
+      InvoiceStatus.paid => (t.invoicePaid, StatusTone.success),
+      InvoiceStatus.cancelled => (t.invoiceCancelled, StatusTone.neutral),
+      _ when invoice.creditNoteFor != null => (t.creditNote, StatusTone.neutral),
+      _ when invoice.overdue => (t.invoiceOverdue, StatusTone.danger),
+      _ => (t.invoiceUnpaid, StatusTone.open),
     };
-    return DecoratedBox(
-      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(8)),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        child: Text(label, style: TextStyle(color: foreground, fontSize: 12)),
-      ),
-    );
+    return StatusPill(label: label, tone: tone);
   }
 }
 

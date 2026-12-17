@@ -5,8 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import '../api/api.dart';
 import '../data/providers.dart';
 import '../l10n/app_localizations.dart';
+import '../theme.dart';
 import '../widgets/async_view.dart';
 import '../widgets/shell.dart';
+import '../widgets/status_pill.dart';
 import 'invoices_screen.dart';
 import 'notifications_screen.dart';
 
@@ -44,29 +46,14 @@ class QuoteStatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final colors = Theme.of(context).colorScheme;
-    final (label, background, foreground) = switch (status) {
-      QuoteStatus.draft => (t.quoteDraft, colors.surfaceContainerHighest, colors.onSurfaceVariant),
-      QuoteStatus.sent when expired => (
-        t.quoteExpired,
-        colors.errorContainer,
-        colors.onErrorContainer,
-      ),
-      QuoteStatus.sent => (t.quoteSent, colors.secondaryContainer, colors.onSecondaryContainer),
-      QuoteStatus.accepted => (
-        t.quoteAccepted,
-        colors.tertiaryContainer,
-        colors.onTertiaryContainer,
-      ),
-      _ => (t.quoteDeclined, colors.errorContainer, colors.onErrorContainer),
+    final (label, tone) = switch (status) {
+      QuoteStatus.draft => (t.quoteDraft, StatusTone.neutral),
+      QuoteStatus.sent when expired => (t.quoteExpired, StatusTone.danger),
+      QuoteStatus.sent => (t.quoteSent, StatusTone.open),
+      QuoteStatus.accepted => (t.quoteAccepted, StatusTone.success),
+      _ => (t.quoteDeclined, StatusTone.danger),
     };
-    return DecoratedBox(
-      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(8)),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        child: Text(label, style: TextStyle(color: foreground, fontSize: 12)),
-      ),
-    );
+    return StatusPill(label: label, tone: tone);
   }
 }
 
