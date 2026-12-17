@@ -15,13 +15,6 @@ on:
         description: Report each platform as passed without building, for changes that can't affect the apps.
         type: boolean
         default: false
-      dart-only:
-        description: >-
-          Only Dart code changed: build Android, web and Linux, and report the slow iOS, macOS and
-          Windows builds as passed. They compile the same Dart; main builds every platform after
-          the merge.
-        type: boolean
-        default: false
     # Made once by scripts/create-signing-keys.sh. Without them (Dependabot's pull requests), the
     # APK gets the debug key and the MSIX isn't signed; a release fails without them.
     secrets:
@@ -39,21 +32,20 @@ jobs:
   build:
     name: ${{ matrix.platform }}
     # A skipped build needs no macOS or Windows machine.
-    runs-on: ${{ (inputs.skip || (inputs.dart-only && matrix.slow)) && 'ubuntu-latest' || matrix.os }}
+    runs-on: ${{ inputs.skip && 'ubuntu-latest' || matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        # slow: left out of pull requests that only change Dart code (see dart-only).
         # budget: the most each download may weigh, in MB (10^6 bytes), about 10 % above its size
         # when the budget was set. A bigger one fails the build; raise it on purpose, not by accident.
         include:
           - { platform: android, os: ubuntu-latest, command: flutter build apk --release, budget: 75 }
           - { platform: web, os: ubuntu-latest, command: flutter build web --release, budget: 17 }
           - { platform: linux, os: ubuntu-latest, command: flutter build linux --release, budget: 17 }
-          - { platform: windows, os: windows-latest, slow: true, command: flutter build windows --release, budget: 22 }
-          - { platform: macos, os: macos-latest, slow: true, command: flutter build macos --release, budget: 31 }
+          - { platform: windows, os: windows-latest, command: flutter build windows --release, budget: 22 }
+          - { platform: macos, os: macos-latest, command: flutter build macos --release, budget: 31 }
           # Without Apple signing, iOS builds for the simulator only, so there's nothing to package.
-          - { platform: ios, os: macos-latest, slow: true, command: flutter build ios --simulator }
+          - { platform: ios, os: macos-latest, command: flutter build ios --simulator }
     defaults:
       run:
         working-directory: app
@@ -62,41 +54,41 @@ jobs:
       VERSION: ${{ inputs.release-tag != '' && inputs.release-tag || 'dev' }}
       SIGNED: ${{ secrets.SIGNING_PASSWORD != '' }}
     steps:
-      - if: (inputs.skip || (inputs.dart-only && matrix.slow))
+      - if: inputs.skip
         # Nothing is checked out, so there's no app folder to run in.
         working-directory: .
-        run: echo "Nothing to build here. Only the server or docs changed, or only Dart code (main builds this platform after the merge)."
-      - if: (!(inputs.skip || (inputs.dart-only && matrix.slow)))
+        run: echo "Only Dart code, the server or the docs changed, so nothing to build here. main builds every platform after the merge."
+      - if: (!inputs.skip)
         uses: actions/checkout@v7
-      - if: (!(inputs.skip || (inputs.dart-only && matrix.slow))) && inputs.release-tag != '' && env.SIGNED != 'true' && (matrix.platform == 'android' || matrix.platform == 'windows')
+      - if: (!inputs.skip) && inputs.release-tag != '' && env.SIGNED != 'true' && (matrix.platform == 'android' || matrix.platform == 'windows')
         name: Releases are signed
         run: |
           echo "The signing secrets are missing; run scripts/create-signing-keys.sh."
           exit 1
-      - if: (!(inputs.skip || (inputs.dart-only && matrix.slow))) && matrix.platform == 'android'
+      - if: (!inputs.skip) && matrix.platform == 'android'
         uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
           # Maven Central rate-limits shared runners, so downloads are kept between runs.
           cache: gradle
-      - if: (!(inputs.skip || (inputs.dart-only && matrix.slow))) && matrix.platform == 'linux'
+      - if: (!inputs.skip) && matrix.platform == 'linux'
         name: Install the Linux desktop toolchain
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends clang cmake ninja-build pkg-config libgtk-3-dev libsecret-1-dev
-      - if: (!(inputs.skip || (inputs.dart-only && matrix.slow))) && runner.os == 'Windows'
+      - if: (!inputs.skip) && runner.os == 'Windows'
         name: Install unzip, which the Flutter setup needs
         run: choco install unzip --no-progress -y
-      - if: (!(inputs.skip || (inputs.dart-only && matrix.slow)))
+      - if: (!inputs.skip)
         uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
-      - if: (!(inputs.skip || (inputs.dart-only && matrix.slow)))
+      - if: (!inputs.skip)
         run: flutter pub get
 
-      - if: (!(inputs.skip || (inputs.dart-only && matrix.slow))) && matrix.platform == 'android' && env.SIGNED == 'true'
+      - if: (!inputs.skip) && matrix.platform == 'android' && env.SIGNED == 'true'
         name: Get the Android signing key
         env:
           ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
@@ -104,7 +96,7 @@ jobs:
           echo "$ANDROID_KEYSTORE" | base64 -d > "$RUNNER_TEMP/android.jks"
           echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/android.jks" >> "$GITHUB_ENV"
 
-      - if: (!(inputs.skip || (inputs.dart-only && matrix.slow)))
+      - if: (!inputs.skip)
         name: Build
         env:
           SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
@@ -115,7 +107,7 @@ jobs:
             ${{ matrix.command }}
           fi
 
-      - if: (!(inputs.skip || (inputs.dart-only && matrix.slow))) && matrix.platform != 'ios'
+      - if: (!inputs.skip) && matrix.platform != 'ios'
         name: Package
         env:
           WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
@@ -180,14 +172,14 @@ jobs:
             fi
           done
 
-      - if: (!(inputs.skip || (inputs.dart-only && matrix.slow))) && matrix.platform != 'ios' && inputs.release-tag == ''
+      - if: (!inputs.skip) && matrix.platform != 'ios' && inputs.release-tag == ''
         uses: actions/upload-artifact@v7
         with:
           name: siteline-${{ matrix.platform }}
           path: dist/*
           retention-days: 3
 
-      - if: (!(inputs.skip || (inputs.dart-only && matrix.slow))) && matrix.platform != 'ios' && inputs.release-tag != ''
+      - if: (!inputs.skip) && matrix.platform != 'ios' && inputs.release-tag != ''
         name: Attach to the release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
