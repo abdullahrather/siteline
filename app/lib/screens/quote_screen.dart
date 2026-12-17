@@ -268,7 +268,7 @@ class _Details extends StatelessWidget {
               '${quantity.format(line.quantity)} ${unitLabel(t, line.unit)}'
               ' × ${money(line.unitPrice)} · ${t.vat} ${rate.format(line.vatRate)} %',
             ),
-            trailing: LineAmount(money(line.net)),
+            trailing: Text(money(line.net)),
           ),
         const Divider(),
         TotalRow(label: t.netTotal, amount: money(quote.net)),

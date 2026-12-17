@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
@@ -73,7 +74,7 @@ void main() {
     expect(find.text('Issue invoice'), findsOneWidget);
     // A line's amount is as large as its description, in figures of equal width.
     final line = find.descendant(of: find.byType(ListTile), matching: find.text('€102.00'));
-    final amount = tester.widget<Text>(line).style;
+    final amount = tester.renderObject<RenderParagraph>(line).text.style;
     expect(amount?.fontSize, Theme.of(tester.element(line)).textTheme.bodyLarge?.fontSize);
     expect(amount?.fontFeatures, contains(const FontFeature.tabularFigures()));
 
