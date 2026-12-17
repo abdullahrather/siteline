@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show DraggableScrollableSheet, Material;
 import 'package:siteline/screens/map_screen.dart';
 
 import 'helpers.dart';
@@ -26,6 +27,22 @@ void main() {
     expect(find.text('Replace fuse board'), findsOneWidget); // the list below
     expect(find.text('Socket check'), findsNothing); // next week
     expect(find.byType(PolylineLayer), findsNothing); // one stop: no route line
+    // The map's credit stays clear of the stops sheet, as the licence asks.
+    expect(
+      tester.getBottomLeft(find.text('© OpenStreetMap contributors')).dy,
+      lessThan(
+        tester
+            .getTopLeft(
+              find
+                  .descendant(
+                    of: find.byType(DraggableScrollableSheet),
+                    matching: find.byType(Material),
+                  )
+                  .first,
+            )
+            .dy,
+      ),
+    );
 
     await tester.tap(find.bySemanticsLabel('Replace fuse board'));
     await tester.pumpAndSettle();

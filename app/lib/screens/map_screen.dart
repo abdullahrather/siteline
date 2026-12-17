@@ -147,7 +147,11 @@ class _DayMap extends ConsumerWidget {
                     ),
               ],
             ),
-            SimpleAttributionLayer.singleLink(text: '© OpenStreetMap contributors'),
+            // At the top, as the stops sheet covers the bottom; the licence needs it seen.
+            SimpleAttributionLayer.singleLink(
+              text: '© OpenStreetMap contributors',
+              alignment: Alignment.topRight,
+            ),
           ],
         ),
         // The day's stops, in a sheet that pulls up over the map.
