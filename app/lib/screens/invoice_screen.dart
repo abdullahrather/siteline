@@ -400,9 +400,10 @@ class _Details extends StatelessWidget {
   }
 }
 
-/// One amount under the lines: net, VAT or the total.
+/// Digits of equal width, so amounts line up.
 const _figures = [FontFeature.tabularFigures()];
 
+/// One amount under the lines: net, VAT or the total.
 class TotalRow extends StatelessWidget {
   const TotalRow({super.key, required this.label, required this.amount, this.style});
 
