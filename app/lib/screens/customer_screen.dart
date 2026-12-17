@@ -7,6 +7,7 @@ import '../auth/auth_controller.dart';
 import '../data/providers.dart';
 import '../l10n/app_localizations.dart';
 import '../widgets/async_view.dart';
+import '../widgets/avatar.dart';
 import '../widgets/messages.dart';
 import 'site_dialog.dart';
 
@@ -101,10 +102,7 @@ class CustomerScreen extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.only(bottom: 88),
             children: [
-              if (customer.email case final email?)
-                ListTile(leading: const Icon(Icons.email_outlined), title: Text(email)),
-              if (customer.phone case final phone?)
-                ListTile(leading: const Icon(Icons.phone_outlined), title: Text(phone)),
+              _Contact(name: customer.name, email: customer.email, phone: customer.phone),
               if (customer.street case final street?)
                 ListTile(
                   leading: const Icon(Icons.receipt_long_outlined),
@@ -154,6 +152,63 @@ class CustomerScreen extends ConsumerWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The customer's initials, how to reach them, and buttons that call or email them.
+class _Contact extends ConsumerWidget {
+  const _Contact({required this.name, this.email, this.phone});
+
+  final String name;
+  final String? email;
+  final String? phone;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    Future<void> open(Uri link) async {
+      if (!await ref.read(openLinkProvider)(link) && context.mounted) {
+        showMessage(context, t.cantOpenLink);
+      }
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      child: Row(
+        children: [
+          Avatar(name: name, size: 56),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (phone != null) SelectableText(phone!, style: theme.textTheme.bodyLarge),
+                if (email != null)
+                  SelectableText(
+                    email!,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          if (phone != null)
+            IconButton.filledTonal(
+              tooltip: t.call,
+              icon: const Icon(Icons.phone_outlined),
+              onPressed: () => open(Uri(scheme: 'tel', path: phone!.replaceAll(' ', ''))),
+            ),
+          if (email != null)
+            IconButton.filledTonal(
+              tooltip: t.sendEmail,
+              icon: const Icon(Icons.email_outlined),
+              onPressed: () => open(Uri(scheme: 'mailto', path: email)),
+            ),
+        ],
       ),
     );
   }

@@ -105,6 +105,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get thisWeek => 'This week';
 
   @override
+  String get call => 'Call';
+
+  @override
+  String get sendEmail => 'Send an email';
+
+  @override
+  String get cantOpenLink => 'No app on this device can open that.';
+
+  @override
   String get today => 'Today';
 
   @override

@@ -881,6 +881,10 @@ class FakeServer {
   /// The PDFs the app handed to the platform to share or save, with their file names.
   final sharedPdfs = <(Uint8List, String)>[];
 
+  /// Phone numbers and email addresses the app opened, and whether the device could.
+  final openedLinks = <Uri>[];
+  bool canOpenLinks = true;
+
   /// XML files the app saved, such as e-invoices, with their names.
   final savedXml = <(String, String)>[];
 
@@ -1273,6 +1277,10 @@ Future<void> pumpApp(
         mapTilesProvider.overrideWithValue(() => const SizedBox.shrink()),
         liveSocketProvider.overrideWithValue(server.live.connect),
         pushMessagingProvider.overrideWithValue(push),
+        openLinkProvider.overrideWithValue((link) async {
+          server.openedLinks.add(link);
+          return server.canOpenLinks;
+        }),
         sharePdfProvider.overrideWithValue(
           (pdf, fileName) async => server.sharedPdfs.add((pdf, fileName)),
         ),

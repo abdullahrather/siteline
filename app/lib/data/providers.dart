@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:printing/printing.dart';
 import 'package:siteline_api/api.dart' as sl;
+import 'package:url_launcher/url_launcher.dart';
 
 import '../api/api.dart';
 import '../auth/auth_controller.dart';
@@ -82,6 +83,9 @@ final sharePdfProvider = Provider<Future<void> Function(Uint8List pdf, String fi
   (ref) =>
       (pdf, fileName) => Printing.sharePdf(bytes: pdf, filename: fileName),
 );
+
+/// Opens a phone number or an email address in the phone or mail app. Tests replace it.
+final openLinkProvider = Provider<Future<bool> Function(Uri link)>((ref) => launchUrl);
 
 /// Saves an XML file, such as an e-invoice: a download on the web, the Downloads folder
 /// elsewhere. Tests replace it.

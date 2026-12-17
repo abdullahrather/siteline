@@ -38,6 +38,9 @@
   "forbidden": "You don't have access to this.",
   "checkFields": "Some fields need another look.",
   "thisWeek": "This week",
+  "call": "Call",
+  "sendEmail": "Send an email",
+  "cantOpenLink": "No app on this device can open that.",
   "today": "Today",
   "jobCount": "{count, plural, =1{1 job} other{{count} jobs}}",
   "@jobCount": {

@@ -8,6 +8,7 @@ import '../api/api.dart';
 import '../data/providers.dart';
 import '../l10n/app_localizations.dart';
 import '../widgets/async_view.dart';
+import '../widgets/avatar.dart';
 import '../widgets/shell.dart';
 import 'notifications_screen.dart';
 
@@ -104,6 +105,7 @@ class _CustomerSearchState extends ConsumerState<CustomerSearch> {
                     children: [
                       for (final customer in page.customers)
                         ListTile(
+                          leading: Avatar(name: customer.name),
                           title: Text(customer.name),
                           subtitle: Text(
                             [

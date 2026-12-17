@@ -3,9 +3,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/providers.dart';
 import '../l10n/app_localizations.dart';
+import '../theme.dart';
 import '../widgets/async_view.dart';
+import '../widgets/avatar.dart';
 import '../widgets/messages.dart';
 import '../widgets/shell.dart';
+import '../widgets/status_pill.dart';
 import 'notifications_screen.dart';
 
 /// Everyone in the company and their role.
@@ -25,10 +28,10 @@ class TeamScreen extends ConsumerWidget {
             children: [
               for (final member in team)
                 ListTile(
-                  leading: CircleAvatar(child: Text(member.name.characters.first)),
+                  leading: Avatar(name: member.name),
                   title: Text(member.name),
                   subtitle: Text(member.email),
-                  trailing: Text(roleLabel(t, member.role)),
+                  trailing: StatusPill(label: roleLabel(t, member.role), tone: StatusTone.neutral),
                 ),
             ],
           ),
