@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +12,7 @@ import '../auth/auth_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../local/sync.dart';
 import '../widgets/async_view.dart';
+import '../widgets/shell.dart';
 import 'job_materials.dart';
 
 typedef DictatedMaterial = sl.JobDictation200ResponseDataMaterialsInner;
@@ -24,6 +26,9 @@ abstract class Recorder {
   Future<Uint8List> stop();
 
   Future<void> cancel();
+
+  /// How loud the microphone is while recording, from 0 (silence) to 1, several times a second.
+  Stream<double> get levels;
 }
 
 /// Makes a new [Recorder] for each dictation.
@@ -35,7 +40,11 @@ class MicRecorder implements Recorder {
 
   final _recorder = AudioRecorder();
   final _pcm = BytesBuilder(copy: false);
+  final _levels = StreamController<double>.broadcast();
   Future<void>? _done;
+
+  @override
+  Stream<double> get levels => _levels.stream;
 
   @override
   Future<bool> start() async {
@@ -46,7 +55,10 @@ class MicRecorder implements Recorder {
     final stream = await _recorder.startStream(
       const RecordConfig(encoder: AudioEncoder.pcm16bits, sampleRate: _sampleRate, numChannels: 1),
     );
-    _done = stream.forEach(_pcm.add);
+    _done = stream.forEach((chunk) {
+      _pcm.add(chunk);
+      _levels.add(loudness(chunk));
+    });
     return true;
   }
 
@@ -55,6 +67,7 @@ class MicRecorder implements Recorder {
     await _recorder.stop();
     await _done;
     await _recorder.dispose();
+    await _levels.close();
     return wav(_pcm.takeBytes(), sampleRate: _sampleRate);
   }
 
@@ -62,7 +75,22 @@ class MicRecorder implements Recorder {
   Future<void> cancel() async {
     await _recorder.cancel();
     await _recorder.dispose();
+    await _levels.close();
   }
+}
+
+/// How loud [pcm] (16-bit little-endian samples) is, from 0 to 1: its root mean square, scaled
+/// so that speech fills most of the range.
+double loudness(Uint8List pcm) {
+  final samples = ByteData.sublistView(pcm);
+  final count = pcm.length ~/ 2;
+  if (count == 0) return 0;
+  var sum = 0.0;
+  for (var i = 0; i < count; i++) {
+    final sample = samples.getInt16(i * 2, Endian.little) / 32768;
+    sum += sample * sample;
+  }
+  return math.min(1, math.sqrt(math.sqrt(sum / count)) * 1.6);
 }
 
 /// [pcm] (16-bit little-endian mono samples) as a WAV file.
@@ -96,11 +124,21 @@ Uint8List wav(Uint8List pcm, {required int sampleRate}) {
 /// Lets a worker say what they did on [job]; the server writes it up as work notes and the
 /// materials they mentioned. They check both, then the ones they keep are saved like typed ones.
 Future<void> dictate(BuildContext context, WidgetRef ref, Job job) async {
-  final result = await showDialog<_Dictated>(
-    context: context,
-    barrierDismissible: false,
-    builder: (_) => DictationDialog(job: job),
-  );
+  // A sheet from the bottom on phones, in reach of the thumb; a dialog on wide screens.
+  final result = MediaQuery.sizeOf(context).width < wideLayout
+      ? await showModalBottomSheet<_Dictated>(
+          context: context,
+          isDismissible: false,
+          enableDrag: false,
+          isScrollControlled: true,
+          useSafeArea: true,
+          builder: (_) => DictationDialog(job: job, sheet: true),
+        )
+      : await showDialog<_Dictated>(
+          context: context,
+          barrierDismissible: false,
+          builder: (_) => DictationDialog(job: job),
+        );
   if (result == null) return;
   final sync = ref.read(syncProvider.notifier);
   if (result.notes != (job.workNotes ?? '')) await sync.writeWorkNotes(job, result.notes);
@@ -125,9 +163,12 @@ enum _Step { listening, writing, checking }
 
 /// Records, sends the recording, and shows what came back to check.
 class DictationDialog extends ConsumerStatefulWidget {
-  const DictationDialog({super.key, required this.job});
+  const DictationDialog({super.key, required this.job, this.sheet = false});
 
   final Job job;
+
+  /// Shown as a bottom sheet rather than a dialog.
+  final bool sheet;
 
   @override
   ConsumerState<DictationDialog> createState() => _DictationDialogState();
@@ -194,69 +235,178 @@ class _DictationDialogState extends ConsumerState<DictationDialog> {
     final t = AppLocalizations.of(context);
     final number = quantityFormat(context);
 
-    return AlertDialog(
-      title: Text(t.dictate),
-      content: SizedBox(
-        width: 500,
-        child: switch (_step) {
-          _Step.listening => ListTile(
-            leading: Icon(Icons.mic, color: Theme.of(context).colorScheme.error),
-            title: Text(t.listening),
-            subtitle: Text(t.dictationHint),
-          ),
-          _Step.writing => ListTile(
-            leading: const SizedBox.square(dimension: 24, child: CircularProgressIndicator()),
-            title: Text(t.writingUp),
-          ),
-          _Step.checking => SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                TextField(
-                  controller: _notes,
-                  minLines: 4,
-                  maxLines: 10,
-                  maxLength: 10000,
-                  decoration: InputDecoration(labelText: t.workDone),
+    final content = switch (_step) {
+      _Step.listening => _Listening(levels: _recorder.levels),
+      _Step.writing => ListTile(
+        leading: const SizedBox.square(dimension: 24, child: CircularProgressIndicator()),
+        title: Text(t.writingUp),
+      ),
+      _Step.checking => SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              controller: _notes,
+              minLines: 4,
+              maxLines: 10,
+              maxLength: 10000,
+              decoration: InputDecoration(labelText: t.workDone),
+            ),
+            if (_materials.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(t.materials, style: Theme.of(context).textTheme.titleSmall),
+              for (final (i, material) in _materials.indexed)
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: _kept.contains(i),
+                  onChanged: (keep) => setState(() => keep! ? _kept.add(i) : _kept.remove(i)),
+                  title: Text(material.description),
+                  subtitle: Text(
+                    '${number.format(material.quantity)} ${unitLabel(t, material.unit)}',
+                  ),
                 ),
-                if (_materials.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Text(t.materials, style: Theme.of(context).textTheme.titleSmall),
-                  for (final (i, material) in _materials.indexed)
-                    CheckboxListTile(
-                      contentPadding: EdgeInsets.zero,
-                      value: _kept.contains(i),
-                      onChanged: (keep) => setState(() => keep! ? _kept.add(i) : _kept.remove(i)),
-                      title: Text(material.description),
-                      subtitle: Text(
-                        '${number.format(material.quantity)} ${unitLabel(t, material.unit)}',
+            ],
+          ],
+        ),
+      ),
+    };
+    final actions = <Widget>[
+      TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(t.cancel)),
+      if (_step == _Step.listening)
+        FilledButton.icon(
+          onPressed: _send,
+          icon: const Icon(Icons.stop),
+          label: Text(t.stopDictating),
+        ),
+      if (_step == _Step.checking)
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(
+            _Dictated(_notes.text, [
+              for (final (i, material) in _materials.indexed)
+                if (_kept.contains(i)) material,
+            ]),
+          ),
+          child: Text(t.addToJob),
+        ),
+    ];
+
+    if (!widget.sheet) {
+      return AlertDialog(
+        title: Text(t.dictate),
+        content: SizedBox(width: 500, child: content),
+        actions: actions,
+      );
+    }
+    return Padding(
+      // Above the keyboard while the notes are edited.
+      padding: EdgeInsets.fromLTRB(24, 0, 24, 16 + MediaQuery.viewInsetsOf(context).bottom),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(t.dictate, style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 16),
+          Flexible(child: content),
+          const SizedBox(height: 16),
+          Wrap(alignment: WrapAlignment.end, spacing: 8, runSpacing: 8, children: actions),
+        ],
+      ),
+    );
+  }
+}
+
+/// While recording: a live waveform of the microphone's loudness, the time so far, and a hint.
+class _Listening extends StatefulWidget {
+  const _Listening({required this.levels});
+
+  final Stream<double> levels;
+
+  @override
+  State<_Listening> createState() => _ListeningState();
+}
+
+class _ListeningState extends State<_Listening> {
+  static const _bars = 32;
+
+  final _heard = List<double>.filled(_bars, 0, growable: true);
+  final _since = Stopwatch()..start();
+  late final StreamSubscription<double> _levels;
+  late final Timer _tick;
+
+  @override
+  void initState() {
+    super.initState();
+    _levels = widget.levels.listen(
+      (level) => setState(
+        () => _heard
+          ..removeAt(0)
+          ..add(level),
+      ),
+    );
+    _tick = Timer.periodic(const Duration(seconds: 1), (_) => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _levels.cancel();
+    _tick.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final elapsed = _since.elapsed;
+    final smooth = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 120);
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            Icon(Icons.mic, color: colors.error),
+            const SizedBox(width: 8),
+            Expanded(child: Text(t.listening, style: theme.textTheme.titleMedium)),
+            Text(
+              '${elapsed.inMinutes}:${'${elapsed.inSeconds % 60}'.padLeft(2, '0')}',
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        ExcludeSemantics(
+          child: SizedBox(
+            height: 56,
+            child: Row(
+              children: [
+                for (final (i, level) in _heard.indexed)
+                  Expanded(
+                    child: Center(
+                      child: AnimatedContainer(
+                        key: ValueKey('level-$i'),
+                        duration: smooth,
+                        width: 4,
+                        height: 4 + level * 52,
+                        decoration: BoxDecoration(
+                          color: Color.lerp(colors.outlineVariant, colors.primary, level),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
                       ),
                     ),
-                ],
+                  ),
               ],
             ),
           ),
-        },
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(t.cancel)),
-        if (_step == _Step.listening)
-          FilledButton.icon(
-            onPressed: _send,
-            icon: const Icon(Icons.stop),
-            label: Text(t.stopDictating),
-          ),
-        if (_step == _Step.checking)
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(
-              _Dictated(_notes.text, [
-                for (final (i, material) in _materials.indexed)
-                  if (_kept.contains(i)) material,
-              ]),
-            ),
-            child: Text(t.addToJob),
-          ),
+        ),
+        const SizedBox(height: 16),
+        Text(t.dictationHint, style: theme.textTheme.bodyMedium),
       ],
     );
   }
