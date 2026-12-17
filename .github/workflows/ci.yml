@@ -2,6 +2,8 @@ name: CI
 
 on:
   pull_request:
+    # labeled and unlabeled: adding or removing build-all runs CI again with or without the builds.
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [main]
   # Started by the Format workflow after it commits a style fix to a pull request's branch.
@@ -117,6 +119,9 @@ jobs:
   changes:
     name: Changes
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read # the build-all label, on runs the Format workflow starts
     outputs:
       build: ${{ steps.diff.outputs.build }}
     steps:
@@ -128,7 +133,13 @@ jobs:
         name: Does this change need the platform builds?
         env:
           BUILD_ALL: ${{ contains(github.event.pull_request.labels.*.name, 'build-all') }}
+          GH_TOKEN: ${{ github.token }}
         run: |
+          if [ "${{ github.event_name }}" = workflow_dispatch ]; then
+            # A dispatched run has no pull request in its event, so ask for the branch's labels.
+            BUILD_ALL=$(gh pr view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json labels \
+              --jq 'any(.labels[]; .name == "build-all")' 2>/dev/null || echo false)
+          fi
           # main, and a pull request labelled build-all (the last one of a plan), build everything.
           if [ "${{ github.event_name }}" = push ] || [ "$BUILD_ALL" = true ]; then
             echo "build=true" >> "$GITHUB_OUTPUT"
