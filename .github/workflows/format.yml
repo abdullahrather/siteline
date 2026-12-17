@@ -1,0 +1,65 @@
+name: Format
+
+# Fixes code style on a pull request instead of failing it: Pint (server) and dart format (app) run
+# in fix mode, the fix is committed to the pull request's branch, and CI is started again for that
+# commit. A push made with the workflow's own token starts no workflows, so this never runs on its
+# own commit.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: format-${{ github.head_ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: '3.50.3'
+
+jobs:
+  format:
+    name: Fix code style
+    # Only branches of this repository: the token can't push to a fork.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref }}
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: pdo_pgsql, intl, zip, bcmath, pcntl, gd
+          coverage: none
+      - name: Install Composer packages
+        working-directory: server
+        run: composer install --no-interaction --prefer-dist --no-progress --no-scripts --ignore-platform-reqs
+      - name: Fix server code style
+        working-directory: server
+        run: vendor/bin/pint
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - name: Fix app formatting
+        working-directory: app
+        run: |
+          flutter pub get
+          dart format $(find lib test -name '*.dart' ! -name '*.g.dart')
+      - name: Commit the fix and run CI again
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          if git diff --quiet; then
+            echo "Code style is fine."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "style: fix code style with Pint and dart format"
+          git push origin "HEAD:$BRANCH"
+          gh workflow run ci.yml --ref "$BRANCH"
