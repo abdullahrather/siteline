@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:siteline/theme.dart';
+import 'package:siteline/widgets/avatar.dart';
 import 'package:siteline/widgets/status_pill.dart';
 
 /// The WCAG contrast ratio of two colours.
@@ -22,6 +23,22 @@ void main() {
           reason: '$tone in $brightness',
         );
       }
+    }
+  });
+
+  test('avatars show up to two initials, readable on their colour', () {
+    expect(Avatar.initials('Hoffmann Bakery'), 'HB');
+    expect(Avatar.initials('Leo'), 'L');
+    expect(Avatar.initials('  greta   maria wolf '), 'GM');
+    for (final brightness in Brightness.values) {
+      for (final name in ['Hoffmann Bakery', 'Greta Wolf', 'Leo Brandt', 'Mara', 'Jonas', 'Kaya']) {
+        final (background, foreground) = Avatar.colorsFor(name, brightness);
+        expect(contrast(foreground, background), greaterThanOrEqualTo(4.5), reason: name);
+      }
+      expect(
+        Avatar.colorsFor('Greta Wolf', brightness),
+        Avatar.colorsFor('Greta Wolf', brightness),
+      );
     }
   });
 

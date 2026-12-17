@@ -273,6 +273,24 @@ abstract class AppLocalizations {
   /// **'This week'**
   String get thisWeek;
 
+  /// No description provided for @call.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get call;
+
+  /// No description provided for @sendEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Send an email'**
+  String get sendEmail;
+
+  /// No description provided for @cantOpenLink.
+  ///
+  /// In en, this message translates to:
+  /// **'No app on this device can open that.'**
+  String get cantOpenLink;
+
   /// No description provided for @today.
   ///
   /// In en, this message translates to:

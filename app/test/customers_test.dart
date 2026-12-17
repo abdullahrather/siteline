@@ -33,6 +33,27 @@ void main() {
     expect(find.text('No customers match.'), findsOneWidget);
   });
 
+  appTest('calls or emails a customer from their page', (tester) async {
+    server.customers.first['phone'] = '030 1234 567';
+    await openCustomers(tester, server);
+    await tester.tap(find.text('Hoffmann Bakery'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('HB'), findsWidgets); // Their initials.
+    await tester.tap(find.byTooltip('Call'));
+    await tester.tap(find.byTooltip('Send an email'));
+    await tester.pumpAndSettle();
+    expect(server.openedLinks, [
+      Uri(scheme: 'tel', path: '0301234567'),
+      Uri(scheme: 'mailto', path: 'hallo@hoffmann.example'),
+    ]);
+
+    server.canOpenLinks = false;
+    await tester.tap(find.byTooltip('Call'));
+    await tester.pumpAndSettle();
+    expect(find.text('No app on this device can open that.'), findsOneWidget);
+  });
+
   appTest('loads more customers a page at a time', (tester) async {
     server.customersPerPage = 1;
     await openCustomers(tester, server);
