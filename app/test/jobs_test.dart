@@ -13,10 +13,13 @@ void main() {
     await pumpSignedIn(tester, server);
 
     expect(find.text('Dec 14 – Dec 20, 2026'), findsOneWidget);
-    expect(find.text('Monday, December 14'), findsOneWidget);
-    expect(find.text('Wednesday, December 16'), findsOneWidget);
+    expect(find.text('Monday'), findsOneWidget);
+    expect(find.text('December 14'), findsOneWidget);
+    expect(find.text('Wednesday'), findsOneWidget);
+    expect(find.text('December 16'), findsOneWidget);
     expect(find.text('Replace fuse board'), findsOneWidget);
-    expect(find.text('Hoffmann Bakery · Berlin\nLeo Brandt'), findsOneWidget);
+    expect(find.text('Hoffmann Bakery · Berlin'), findsOneWidget);
+    expect(find.text('Leo Brandt'), findsOneWidget);
     expect(find.text('Outdoor lights'), findsOneWidget);
     expect(find.text('Socket check'), findsNothing);
     final query = server.requests
@@ -25,6 +28,19 @@ void main() {
         .queryParameters;
     expect(DateTime.parse(query['from']!).toLocal(), DateTime(2026, 12, 14));
     expect(DateTime.parse(query['to']!).toLocal(), DateTime(2026, 12, 21));
+  });
+
+  appTest('marks today and counts each day\'s jobs', (tester) async {
+    await pumpSignedIn(tester, server);
+
+    // Today is Monday 14 December in every test.
+    expect(find.text('Today'), findsOneWidget);
+    // On the same line as the weekday.
+    expect(
+      (tester.getCenter(find.text('Today')).dy - tester.getCenter(find.text('Monday')).dy).abs(),
+      lessThan(4),
+    );
+    expect(find.text('1 job'), findsWidgets);
   });
 
   appTest('moves between weeks and back to this one', (tester) async {

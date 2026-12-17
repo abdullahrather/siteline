@@ -107,6 +107,20 @@ class AppLocalizationsDe extends AppLocalizations {
   String get thisWeek => 'Diese Woche';
 
   @override
+  String get today => 'Heute';
+
+  @override
+  String jobCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Aufträge',
+      one: '1 Auftrag',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get previousWeek => 'Vorherige Woche';
 
   @override
