@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Started by the Format workflow after it commits a style fix to a pull request's branch.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -120,16 +122,22 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 2
+          # A run the Format workflow starts compares the branch with main, so it needs the history.
+          fetch-depth: ${{ github.event_name == 'workflow_dispatch' && '0' || '2' }}
       - id: diff
         name: Does this change affect the apps?
         run: |
-          if [ "${{ github.event_name }}" != pull_request ]; then
+          if [ "${{ github.event_name }}" = push ]; then
             echo "app=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          # A pull request is checked out as its merge commit, so its first parent is the base branch.
-          files=$(git diff --name-only HEAD^1 HEAD)
+          if [ "${{ github.event_name }}" = workflow_dispatch ]; then
+            # The branch itself is checked out: compare it with where it left main.
+            files=$(git diff --name-only origin/main...HEAD)
+          else
+            # A pull request is checked out as its merge commit, so its first parent is the base branch.
+            files=$(git diff --name-only HEAD^1 HEAD)
+          fi
           echo "$files"
           if echo "$files" | grep -qvE '^(server/|docs/)|^[^/]+\.md$'; then
             echo "app=true" >> "$GITHUB_OUTPUT"
