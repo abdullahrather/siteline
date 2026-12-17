@@ -71,6 +71,11 @@ void main() {
     expect(find.text('4 pcs × €0.00 · VAT 19 %'), findsOneWidget);
     expect(find.text('€121.38'), findsOneWidget); // 102.00 + 19 % VAT
     expect(find.text('Issue invoice'), findsOneWidget);
+    // A line's amount is as large as its description, in figures of equal width.
+    final line = find.descendant(of: find.byType(ListTile), matching: find.text('€102.00'));
+    final amount = tester.widget<Text>(line).style;
+    expect(amount?.fontSize, Theme.of(tester.element(line)).textTheme.bodyLarge?.fontSize);
+    expect(amount?.fontFeatures, contains(const FontFeature.tabularFigures()));
 
     // Asked again, it's the same invoice.
     await tester.pageBack();
