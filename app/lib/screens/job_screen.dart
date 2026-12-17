@@ -15,6 +15,7 @@ import '../local/database.dart';
 import '../local/sync.dart';
 import '../widgets/async_view.dart';
 import '../widgets/messages.dart';
+import '../widgets/sync_indicator.dart';
 import 'job_materials.dart';
 import 'job_media.dart';
 import 'job_work_notes.dart';
@@ -100,6 +101,7 @@ class JobScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         actions: [
+          if (!managesWork) const SyncIndicator(),
           if (job.value != null)
             IconButton(
               tooltip: t.jobReport,

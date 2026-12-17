@@ -520,5 +520,17 @@
   "nothingHeard": "Nothing could be heard. Try again closer to the microphone.",
   "dictationUnavailable": "Dictation isn't available right now. Try again later, or type the notes.",
   "microphoneNeeded": "Siteline needs the microphone to dictate. Allow it in your settings.",
-  "addToJob": "Add to job"
+  "addToJob": "Add to job",
+  "syncTitle": "Sync",
+  "syncStateSynced": "Synced",
+  "syncStateSyncing": "Syncing",
+  "syncStateOffline": "Offline",
+  "syncStateFailed": "Sync failed",
+  "syncNow": "Sync now",
+  "neverSynced": "Not synced with the server yet.",
+  "lastSynced": "Last synced {time}",
+  "@lastSynced": {"placeholders": {"time": {"type": "String"}}},
+  "nothingToSend": "Everything is sent. Nothing is waiting on this device.",
+  "changeKind": "{kind, select, status{Status} check{Checklist} timeEntry{Time} deleteTime{Time removed} photo{Photo} deletePhoto{Photo removed} signature{Signature} material{Material} deleteMaterial{Material removed} workNotes{Work notes} other{Change}}",
+  "@changeKind": {"placeholders": {"kind": {"type": "String"}}}
 }

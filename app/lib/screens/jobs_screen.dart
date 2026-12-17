@@ -16,6 +16,7 @@ import '../widgets/async_view.dart';
 import '../widgets/messages.dart';
 import '../widgets/shell.dart';
 import '../widgets/status_pill.dart';
+import '../widgets/sync_indicator.dart';
 import 'notifications_screen.dart';
 
 /// A week of jobs, by day. The office sees everyone's; workers see their own.
@@ -68,6 +69,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
             icon: const Icon(Icons.map_outlined),
             onPressed: () => context.push('/map'),
           ),
+          if (!managesWork) const SyncIndicator(),
           const NotificationsButton(),
           const AccountButton(),
         ],

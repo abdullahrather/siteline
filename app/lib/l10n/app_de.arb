@@ -337,5 +337,15 @@
   "nothingHeard": "Es war nichts zu hören. Versuchen Sie es näher am Mikrofon noch einmal.",
   "dictationUnavailable": "Diktieren geht gerade nicht. Versuchen Sie es später oder tippen Sie die Notizen.",
   "microphoneNeeded": "Siteline braucht zum Diktieren das Mikrofon. Erlauben Sie es in den Einstellungen.",
-  "addToJob": "Zum Auftrag hinzufügen"
+  "addToJob": "Zum Auftrag hinzufügen",
+  "syncTitle": "Synchronisierung",
+  "syncStateSynced": "Synchronisiert",
+  "syncStateSyncing": "Synchronisiert gerade",
+  "syncStateOffline": "Offline",
+  "syncStateFailed": "Fehlgeschlagen",
+  "syncNow": "Jetzt synchronisieren",
+  "neverSynced": "Noch nicht mit dem Server synchronisiert.",
+  "lastSynced": "Zuletzt synchronisiert {time}",
+  "nothingToSend": "Alles gesendet. Auf diesem Gerät wartet nichts.",
+  "changeKind": "{kind, select, status{Status} check{Checkliste} timeEntry{Zeit} deleteTime{Zeit gelöscht} photo{Foto} deletePhoto{Foto gelöscht} signature{Unterschrift} material{Material} deleteMaterial{Material gelöscht} workNotes{Arbeitsbericht} other{Änderung}}"
 }

@@ -1026,4 +1026,51 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get addToJob => 'Zum Auftrag hinzufügen';
+
+  @override
+  String get syncTitle => 'Synchronisierung';
+
+  @override
+  String get syncStateSynced => 'Synchronisiert';
+
+  @override
+  String get syncStateSyncing => 'Synchronisiert gerade';
+
+  @override
+  String get syncStateOffline => 'Offline';
+
+  @override
+  String get syncStateFailed => 'Fehlgeschlagen';
+
+  @override
+  String get syncNow => 'Jetzt synchronisieren';
+
+  @override
+  String get neverSynced => 'Noch nicht mit dem Server synchronisiert.';
+
+  @override
+  String lastSynced(String time) {
+    return 'Zuletzt synchronisiert $time';
+  }
+
+  @override
+  String get nothingToSend => 'Alles gesendet. Auf diesem Gerät wartet nichts.';
+
+  @override
+  String changeKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'status': 'Status',
+      'check': 'Checkliste',
+      'timeEntry': 'Zeit',
+      'deleteTime': 'Zeit gelöscht',
+      'photo': 'Foto',
+      'deletePhoto': 'Foto gelöscht',
+      'signature': 'Unterschrift',
+      'material': 'Material',
+      'deleteMaterial': 'Material gelöscht',
+      'workNotes': 'Arbeitsbericht',
+      'other': 'Änderung',
+    });
+    return '$_temp0';
+  }
 }
