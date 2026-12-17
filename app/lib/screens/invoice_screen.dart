@@ -374,7 +374,7 @@ class _Details extends StatelessWidget {
               '${quantity.format(line.quantity)} ${unitLabel(t, line.unit)}'
               ' × ${money(line.unitPrice)} · ${t.vat} ${rate.format(line.vatRate)} %',
             ),
-            trailing: Text(money(line.net)),
+            trailing: LineAmount(money(line.net)),
           ),
         const Divider(),
         TotalRow(label: t.netTotal, amount: money(invoice.net)),
@@ -402,6 +402,18 @@ class _Details extends StatelessWidget {
 
 /// Digits of equal width, so amounts line up.
 const _figures = [FontFeature.tabularFigures()];
+
+/// A line's amount, as large as its description and in figures that line up.
+/// (A list tile's trailing text would otherwise be its smallest label.)
+class LineAmount extends StatelessWidget {
+  const LineAmount(this.amount, {super.key});
+
+  final String amount;
+
+  @override
+  Widget build(BuildContext context) =>
+      Text(amount, style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontFeatures: _figures));
+}
 
 /// One amount under the lines: net, VAT or the total.
 class TotalRow extends StatelessWidget {
