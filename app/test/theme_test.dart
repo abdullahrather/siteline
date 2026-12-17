@@ -26,6 +26,38 @@ void main() {
     }
   });
 
+  testWidgets('page transitions stay still when the device asks for less motion', (tester) async {
+    final route = MaterialPageRoute<void>(builder: (_) => const SizedBox());
+    const page = SizedBox(key: Key('page'));
+    for (final reduce in [false, true]) {
+      late Widget built;
+      await tester.pumpWidget(
+        MediaQuery(
+          data: MediaQueryData(disableAnimations: reduce),
+          child: Builder(
+            builder: (context) {
+              built = const CalmTransitions(FadeForwardsPageTransitionsBuilder()).buildTransitions(
+                route,
+                context,
+                kAlwaysDismissedAnimation,
+                kAlwaysDismissedAnimation,
+                page,
+              );
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      expect(identical(built, page), reduce);
+    }
+    for (final platform in TargetPlatform.values) {
+      expect(
+        sitelineTheme(Brightness.light).pageTransitionsTheme.builders[platform],
+        isA<CalmTransitions>(),
+      );
+    }
+  });
+
   test('avatars show up to two initials, readable on their colour', () {
     expect(Avatar.initials('Hoffmann Bakery'), 'HB');
     expect(Avatar.initials('Leo'), 'L');

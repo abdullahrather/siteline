@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransitionsBuilder;
 import 'package:material_ui/material_ui.dart';
 
 /// Safety orange on a calm neutral base, readable outdoors in light and dark.
@@ -151,6 +152,18 @@ ThemeData sitelineTheme(Brightness brightness, {bool highContrast = false}) {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
     dividerTheme: DividerThemeData(color: scheme.outlineVariant, space: 1),
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        // Phones keep their own back gestures; desktop and web fade forwards along the axis
+        // instead of zooming.
+        TargetPlatform.android: CalmTransitions(PredictiveBackPageTransitionsBuilder()),
+        TargetPlatform.iOS: CalmTransitions(CupertinoPageTransitionsBuilder()),
+        TargetPlatform.macOS: CalmTransitions(CupertinoPageTransitionsBuilder()),
+        TargetPlatform.windows: CalmTransitions(FadeForwardsPageTransitionsBuilder()),
+        TargetPlatform.linux: CalmTransitions(FadeForwardsPageTransitionsBuilder()),
+        TargetPlatform.fuchsia: CalmTransitions(FadeForwardsPageTransitionsBuilder()),
+      },
+    ),
   );
 }
 
@@ -212,4 +225,22 @@ class StatusColors extends ThemeExtension<StatusColors> {
         ),
     });
   }
+}
+
+/// [builder]'s page transition, or none when the device asks for less motion.
+class CalmTransitions extends PageTransitionsBuilder {
+  const CalmTransitions(this.builder);
+
+  final PageTransitionsBuilder builder;
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => MediaQuery.disableAnimationsOf(context)
+      ? child
+      : builder.buildTransitions(route, context, animation, secondaryAnimation, child);
 }
