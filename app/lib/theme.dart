@@ -102,7 +102,15 @@ ThemeData sitelineTheme(Brightness brightness, {bool highContrast = false}) {
         side: BorderSide(color: scheme.outlineVariant),
       ),
     ),
-    listTileTheme: const ListTileThemeData(minTileHeight: 56),
+    listTileTheme: ListTileThemeData(
+      minTileHeight: 56,
+      // Trailing amounts, durations and quantities: as large as the title (Material's default is
+      // its smallest label), in figures that line up.
+      leadingAndTrailingTextStyle: textTheme.bodyLarge?.copyWith(
+        color: scheme.onSurfaceVariant,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      ),
+    ),
     chipTheme: ChipThemeData(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       side: BorderSide(color: scheme.outlineVariant),
