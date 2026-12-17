@@ -21,6 +21,8 @@ class SitelineApp extends ConsumerWidget {
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       theme: sitelineTheme(Brightness.light),
       darkTheme: sitelineTheme(Brightness.dark),
+      highContrastTheme: sitelineTheme(Brightness.light, highContrast: true),
+      highContrastDarkTheme: sitelineTheme(Brightness.dark, highContrast: true),
       localizationsDelegates: const [
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,

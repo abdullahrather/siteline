@@ -13,6 +13,8 @@ import '../widgets/async_view.dart';
 import '../widgets/messages.dart';
 import '../widgets/shell.dart';
 import 'notifications_screen.dart';
+import '../theme.dart';
+import '../widgets/status_pill.dart';
 
 /// A week of jobs, by day. The office sees everyone's; workers see their own.
 class JobsScreen extends ConsumerStatefulWidget {
@@ -247,20 +249,13 @@ class StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final (background, foreground) = switch (status) {
-      JobStatus.planned => (colors.secondaryContainer, colors.onSecondaryContainer),
-      JobStatus.inProgress => (colors.primaryContainer, colors.onPrimaryContainer),
-      JobStatus.done => (colors.tertiaryContainer, colors.onTertiaryContainer),
-      JobStatus.cancelled => (colors.surfaceContainerHighest, colors.onSurfaceVariant),
+    final tone = switch (status) {
+      JobStatus.planned => StatusTone.open,
+      JobStatus.inProgress => StatusTone.active,
+      JobStatus.done => StatusTone.success,
+      JobStatus.cancelled => StatusTone.neutral,
     };
-    return DecoratedBox(
-      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(8)),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        child: Text(label, style: TextStyle(color: foreground, fontSize: 12)),
-      ),
-    );
+    return StatusPill(label: label, tone: tone);
   }
 }
 

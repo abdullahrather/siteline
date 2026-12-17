@@ -1,0 +1,88 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:siteline/theme.dart';
+import 'package:siteline/widgets/status_pill.dart';
+
+/// The WCAG contrast ratio of two colours.
+double contrast(Color a, Color b) {
+  final (light, dark) = a.computeLuminance() > b.computeLuminance()
+      ? (a.computeLuminance(), b.computeLuminance())
+      : (b.computeLuminance(), a.computeLuminance());
+  return (light + 0.05) / (dark + 0.05);
+}
+
+void main() {
+  test('every status is readable on its pill, in light and dark', () {
+    for (final brightness in Brightness.values) {
+      final colors = sitelineTheme(brightness).extension<StatusColors>()!;
+      for (final tone in StatusTone.values) {
+        expect(
+          contrast(colors.foreground(tone), colors.background(tone)),
+          greaterThanOrEqualTo(4.5),
+          reason: '$tone in $brightness',
+        );
+      }
+    }
+  });
+
+  test('the high-contrast theme raises the contrast of secondary text', () {
+    for (final brightness in Brightness.values) {
+      ColorScheme scheme(bool highContrast) =>
+          sitelineTheme(brightness, highContrast: highContrast).colorScheme;
+      expect(
+        contrast(scheme(true).onSurfaceVariant, scheme(true).surface),
+        greaterThan(contrast(scheme(false).onSurfaceVariant, scheme(false).surface)),
+        reason: '$brightness',
+      );
+    }
+  });
+
+  test('text is set in Inter', () {
+    expect(sitelineTheme(Brightness.light).textTheme.bodyLarge?.fontFamily, 'Inter');
+  });
+
+  testWidgets('a status pill shows its label in its tone\'s colours', (tester) async {
+    final theme = sitelineTheme(Brightness.light);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: const Scaffold(
+          body: StatusPill(label: 'Overdue', tone: StatusTone.danger),
+        ),
+      ),
+    );
+
+    final colors = theme.extension<StatusColors>()!;
+    expect(
+      tester.widget<Text>(find.text('Overdue')).style?.color,
+      colors.foreground(StatusTone.danger),
+    );
+    final pill = tester.widget<DecoratedBox>(
+      find.ancestor(of: find.text('Overdue'), matching: find.byType(DecoratedBox)).last,
+    );
+    expect((pill.decoration as BoxDecoration).color, colors.background(StatusTone.danger));
+  });
+
+  testWidgets('field actions are at least 56 px tall, other buttons at least 48 px', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: sitelineTheme(Brightness.light),
+        home: Scaffold(
+          body: Column(
+            children: [
+              FilledButton(onPressed: () {}, child: const Text('Start job')),
+              OutlinedButton(onPressed: () {}, child: const Text('Edit')),
+              TextButton(onPressed: () {}, child: const Text('Cancel')),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.getSize(find.byType(FilledButton)).height, greaterThanOrEqualTo(56));
+    expect(tester.getSize(find.byType(OutlinedButton)).height, greaterThanOrEqualTo(48));
+    expect(tester.getSize(find.byType(TextButton)).height, greaterThanOrEqualTo(48));
+  });
+}
