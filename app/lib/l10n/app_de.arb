@@ -31,6 +31,8 @@
   "forbidden": "Sie haben keinen Zugriff darauf.",
   "checkFields": "Einige Felder müssen noch korrigiert werden.",
   "thisWeek": "Diese Woche",
+  "today": "Heute",
+  "jobCount": "{count, plural, =1{1 Auftrag} other{{count} Aufträge}}",
   "previousWeek": "Vorherige Woche",
   "nextWeek": "Nächste Woche",
   "noJobsThisWeek": "Keine Aufträge in dieser Woche.",

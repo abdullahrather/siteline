@@ -53,6 +53,20 @@ void main() {
     expect(find.text('Lindenstraße 12\n10969 Berlin'), findsOneWidget);
   });
 
+  appTest('starts a job with a swipe on the list, offline too', (tester) async {
+    await pumpSignedIn(tester, server, worker: true, database: database);
+    server.offline = true;
+
+    await tester.drag(find.text('Replace fuse board'), const Offset(500, 0));
+    await tester.pumpAndSettle();
+
+    // The card stays in the list, with its new status, waiting to be sent.
+    expect(find.text('Replace fuse board'), findsOneWidget);
+    expect(find.text('In progress'), findsOneWidget);
+    expect(find.byIcon(Icons.cloud_upload_outlined), findsOneWidget); // Waiting to send.
+    expect(server.jobs.first['status'], 'planned');
+  });
+
   appTest('starts a job offline and sends the change once back online', (tester) async {
     await pumpSignedIn(tester, server, worker: true, database: database);
     server.offline = true;

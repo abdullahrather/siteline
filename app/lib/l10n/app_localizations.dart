@@ -273,6 +273,18 @@ abstract class AppLocalizations {
   /// **'This week'**
   String get thisWeek;
 
+  /// No description provided for @today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
+
+  /// No description provided for @jobCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 job} other{{count} jobs}}'**
+  String jobCount(int count);
+
   /// No description provided for @previousWeek.
   ///
   /// In en, this message translates to:

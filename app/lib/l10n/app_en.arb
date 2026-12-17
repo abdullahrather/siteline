@@ -38,6 +38,15 @@
   "forbidden": "You don't have access to this.",
   "checkFields": "Some fields need another look.",
   "thisWeek": "This week",
+  "today": "Today",
+  "jobCount": "{count, plural, =1{1 job} other{{count} jobs}}",
+  "@jobCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "previousWeek": "Previous week",
   "nextWeek": "Next week",
   "noJobsThisWeek": "No jobs this week.",

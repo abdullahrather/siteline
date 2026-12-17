@@ -327,12 +327,11 @@ class _StatusAction extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
-    final (next, label, icon) = switch (job.status) {
-      JobStatus.planned => (JobStatus.inProgress, t.startJob, Icons.play_arrow),
-      JobStatus.inProgress => (JobStatus.done, t.finishJob, Icons.check),
-      _ => (null, '', null),
-    };
+    final next = nextStatus(job.status);
     if (next == null) return const SizedBox.shrink();
+    final (label, icon) = next == JobStatus.inProgress
+        ? (t.startJob, Icons.play_arrow)
+        : (t.finishJob, Icons.check);
 
     return SafeArea(
       child: Padding(

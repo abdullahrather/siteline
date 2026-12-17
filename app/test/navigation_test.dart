@@ -20,10 +20,27 @@ void main() {
 
   appTest('shows the open item beside its list on large screens', (tester) async {
     await pumpSignedIn(tester, server, size: const Size(1280, 800));
-    bool open(String title) => tester
-        .widgetList<ListTile>(find.ancestor(of: find.text(title), matching: find.byType(ListTile)))
-        .single
-        .selected;
+    // Lists of ListTiles mark the open item as selected; job cards do so for screen readers.
+    bool open(String title) {
+      final tiles = tester.widgetList<ListTile>(
+        find.ancestor(of: find.text(title), matching: find.byType(ListTile)),
+      );
+      if (tiles.isNotEmpty) return tiles.single.selected;
+      return tester
+          .widget<Semantics>(
+            find
+                .ancestor(
+                  of: find.text(title),
+                  matching: find.byWidgetPredicate(
+                    (widget) => widget is Semantics && widget.properties.selected != null,
+                  ),
+                )
+                .first,
+          )
+          .properties
+          .selected!;
+    }
+
     expect(find.text('Pick one from the list to see it here.'), findsOneWidget);
 
     await tester.tap(find.text('Replace fuse board'));
@@ -78,7 +95,8 @@ void main() {
     );
 
     expect(find.text('Aufträge'), findsWidgets);
-    expect(find.text('Montag, 14. Dezember'), findsOneWidget);
+    expect(find.text('Montag'), findsOneWidget);
+    expect(find.text('14. Dezember'), findsOneWidget);
     expect(find.text('Geplant'), findsWidgets);
   });
 }
