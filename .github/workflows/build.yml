@@ -57,7 +57,7 @@ jobs:
       - if: inputs.skip
         # Nothing is checked out, so there's no app folder to run in.
         working-directory: .
-        run: echo "Only the server or the docs changed, so there's nothing to build."
+        run: echo "Only Dart code, the server or the docs changed, so nothing to build here. main builds every platform after the merge."
       - if: (!inputs.skip)
         uses: actions/checkout@v7
       - if: (!inputs.skip) && inputs.release-tag != '' && env.SIGNED != 'true' && (matrix.platform == 'android' || matrix.platform == 'windows')
