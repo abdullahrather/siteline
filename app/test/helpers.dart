@@ -1347,6 +1347,10 @@ class FakeRecorder implements Recorder {
   bool recording = false;
   bool cancelled = false;
   final audio = Uint8List.fromList(utf8.encode('RIFF-fake-recording'));
+  final loudness = StreamController<double>.broadcast();
+
+  @override
+  Stream<double> get levels => loudness.stream;
 
   @override
   Future<bool> start() async => recording = allowed;

@@ -148,6 +148,49 @@ void main() {
     expect(put('/api/materials/'), isEmpty);
   });
 
+  test('measures how loud the microphone is, from 0 to 1', () {
+    Uint8List samples(int value) {
+      final data = ByteData(200);
+      for (var i = 0; i < 100; i++) {
+        data.setInt16(i * 2, i.isEven ? value : -value, Endian.little);
+      }
+      return data.buffer.asUint8List();
+    }
+
+    expect(loudness(samples(0)), 0);
+    expect(loudness(samples(32767)), 1);
+    final speech = loudness(samples(3000));
+    expect(speech, greaterThan(0.4));
+    expect(speech, lessThan(1));
+    expect(loudness(Uint8List(0)), 0);
+  });
+
+  appTest('listens in a sheet on phones, with a waveform that follows the voice', (tester) async {
+    await pumpSignedIn(
+      tester,
+      server,
+      worker: true,
+      database: database,
+      size: const Size(400, 800),
+    );
+    await openFuseJob(tester);
+    await tapDictate(tester);
+
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('0:00'), findsOneWidget);
+    final newest = find.byKey(const ValueKey('level-31'));
+    expect(tester.getSize(newest).height, 4);
+
+    server.recorder.loudness.add(1);
+    await tester.pumpAndSettle();
+    expect(tester.getSize(newest).height, 56);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Done'));
+    await tester.pumpAndSettle();
+    expect(find.text('Add to job'), findsOneWidget);
+  });
+
   appTest('says when the microphone may not be used', (tester) async {
     server.recorder.allowed = false;
     await pumpSignedIn(tester, server, worker: true, database: database);
