@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
+import 'package:siteline/widgets/status_pill.dart';
 
 import 'helpers.dart';
 
@@ -269,8 +270,9 @@ void main() {
 
     await tester.tap(find.text('Invoices'));
     await tester.pumpAndSettle();
-    expect(find.text('Replace fuse board\nCancelled by credit note 2026-0002'), findsOneWidget);
-    expect(find.text('Replace fuse board\nCancels invoice 2026-0001'), findsOneWidget);
+    expect(find.text('Replace fuse board'), findsNWidgets(2));
+    expect(find.text('Cancelled by credit note 2026-0002'), findsOneWidget);
+    expect(find.text('Cancels invoice 2026-0001'), findsOneWidget);
     expect(find.text('-€161.84'), findsOneWidget);
     expect(find.text('€161.84'), findsOneWidget);
   });
@@ -369,11 +371,28 @@ void main() {
 
     expect(find.text('Draft · Hoffmann Bakery'), findsOneWidget);
     expect(find.text('2026-0001 · Greta Wolf'), findsOneWidget);
-    expect(find.text('Outdoor lights\nOverdue · Due 12/24/2026'), findsOneWidget);
-    expect(find.text('Socket check\nPaid 12/12/2026'), findsOneWidget);
+    expect(find.text('Outdoor lights'), findsOneWidget);
+    expect(find.text('Overdue · Due 12/24/2026'), findsOneWidget);
+    expect(find.text('Socket check'), findsOneWidget);
+    expect(find.text('Paid 12/12/2026'), findsOneWidget);
     expect(find.text('€161.84'), findsNWidgets(3)); // 2 h at €68 + 19 % VAT
+    // Each card shows its status as a pill, and amounts in figures of equal width.
+    expect(
+      find.descendant(of: find.byType(StatusPill), matching: find.text('Overdue')),
+      findsOneWidget,
+    );
+    expect(
+      tester.widget<Text>(find.text('€161.84').first).style?.fontFeatures,
+      contains(const FontFeature.tabularFigures()),
+    );
 
-    await tester.tap(find.text('Unpaid'));
+    // The filter, not an invoice's status.
+    await tester.tap(
+      find.descendant(
+        of: find.byWidgetPredicate((widget) => widget is SegmentedButton),
+        matching: find.text('Unpaid'),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('2026-0001 · Greta Wolf'), findsOneWidget);
     expect(find.text('Draft · Hoffmann Bakery'), findsNothing);
