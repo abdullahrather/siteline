@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read WorkOrder $workOrder
  */
 #[Fillable(['position', 'label'])]
-class ChecklistItem extends Model   
+class ChecklistItem extends Model
 {
     use HasUuids;
 
