@@ -7,6 +7,7 @@ import '../data/providers.dart';
 import '../l10n/app_localizations.dart';
 import '../theme.dart';
 import '../widgets/async_view.dart';
+import '../widgets/document_card.dart';
 import '../widgets/shell.dart';
 import '../widgets/status_pill.dart';
 import 'invoices_screen.dart';
@@ -113,18 +114,15 @@ class _QuotesScreenState extends ConsumerState<QuotesScreen> {
                           padding: const EdgeInsets.only(bottom: 88), // Clear of the button.
                           children: [
                             for (final quote in page.quotes)
-                              ListTile(
-                                title: Text(
-                                  '${quote.number ?? t.quoteDraft} · ${quote.customer.name}',
+                              DocumentCard(
+                                heading: '${quote.number ?? t.quoteDraft} · ${quote.customer.name}',
+                                amount: formatMoney(context, quote.gross, quote.currency),
+                                title: quote.title,
+                                status: QuoteStatusChip(
+                                  status: quote.status,
+                                  expired: quoteExpired(quote, today),
                                 ),
-                                subtitle: Text(
-                                  '${quote.title}\n${quoteState(context, quote, today)}',
-                                ),
-                                isThreeLine: true,
-                                trailing: Text(
-                                  formatMoney(context, quote.gross, quote.currency),
-                                  style: Theme.of(context).textTheme.titleSmall,
-                                ),
+                                state: quoteState(context, quote, today),
                                 selected: OpenItem.idOf(context) == quote.id,
                                 onTap: () => context.go('/quotes/${quote.id}'),
                               ),

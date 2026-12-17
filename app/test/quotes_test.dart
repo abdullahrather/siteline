@@ -217,10 +217,17 @@ void main() {
 
     expect(find.text('Draft · Hoffmann Bakery'), findsOneWidget);
     expect(find.text('2026-0001 · Greta Wolf'), findsOneWidget);
-    expect(find.text('Garden lighting\nSent 12/10/2026 · Valid until 1/9/2027'), findsOneWidget);
+    expect(find.text('Garden lighting'), findsOneWidget);
+    expect(find.text('Sent 12/10/2026 · Valid until 1/9/2027'), findsOneWidget);
     expect(find.text('€571.20'), findsNWidgets(2)); // 2 × 240 + 19 % VAT
 
-    await tester.tap(find.text('Sent'));
+    // The filter, not a quote's status.
+    await tester.tap(
+      find.descendant(
+        of: find.byWidgetPredicate((widget) => widget is SegmentedButton),
+        matching: find.text('Sent'),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Draft · Hoffmann Bakery'), findsNothing);
     expect(server.requests.last.url.queryParameters['status'], 'sent');

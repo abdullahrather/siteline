@@ -401,6 +401,8 @@ class _Details extends StatelessWidget {
 }
 
 /// One amount under the lines: net, VAT or the total.
+const _figures = [FontFeature.tabularFigures()];
+
 class TotalRow extends StatelessWidget {
   const TotalRow({super.key, required this.label, required this.amount, this.style});
 
@@ -414,7 +416,8 @@ class TotalRow extends StatelessWidget {
     child: Row(
       children: [
         Expanded(child: Text(label, style: style)),
-        Text(amount, style: style),
+        // Figures of equal width, so the amounts line up.
+        Text(amount, style: (style ?? const TextStyle()).copyWith(fontFeatures: _figures)),
       ],
     ),
   );

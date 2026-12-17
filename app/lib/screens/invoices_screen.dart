@@ -8,6 +8,7 @@ import '../data/providers.dart';
 import '../l10n/app_localizations.dart';
 import '../theme.dart';
 import '../widgets/async_view.dart';
+import '../widgets/document_card.dart';
 import '../widgets/shell.dart';
 import '../widgets/status_pill.dart';
 import 'notifications_screen.dart';
@@ -109,22 +110,17 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
                         child: ListView(
                           children: [
                             for (final invoice in page.invoices)
-                              ListTile(
-                                title: Text(
-                                  '${invoice.number ?? t.invoiceDraft} · ${invoice.customer.name}',
+                              DocumentCard(
+                                heading:
+                                    '${invoice.number ?? t.invoiceDraft} · ${invoice.customer.name}',
+                                amount: formatMoney(
+                                  context,
+                                  invoiceSign(invoice) * invoice.gross,
+                                  invoice.currency,
                                 ),
-                                subtitle: Text(
-                                  '${invoice.title}\n${invoiceState(context, invoice)}',
-                                ),
-                                isThreeLine: true,
-                                trailing: Text(
-                                  formatMoney(
-                                    context,
-                                    invoiceSign(invoice) * invoice.gross,
-                                    invoice.currency,
-                                  ),
-                                  style: Theme.of(context).textTheme.titleSmall,
-                                ),
+                                title: invoice.title,
+                                status: InvoiceStatusChip(invoice: invoice),
+                                state: invoiceState(context, invoice),
                                 selected: OpenItem.idOf(context) == invoice.id,
                                 onTap: () => context.go('/invoices/${invoice.id}'),
                               ),
