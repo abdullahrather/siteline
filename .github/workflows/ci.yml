@@ -127,8 +127,11 @@ jobs:
           fetch-depth: ${{ github.event_name == 'workflow_dispatch' && '0' || '2' }}
       - id: diff
         name: Does this change affect the apps?
+        env:
+          BUILD_ALL: ${{ contains(github.event.pull_request.labels.*.name, 'build-all') }}
         run: |
-          if [ "${{ github.event_name }}" = push ]; then
+          # main, and a pull request labelled build-all (the last one of a plan), build everything.
+          if [ "${{ github.event_name }}" = push ] || [ "$BUILD_ALL" = true ]; then
             echo "app=true" >> "$GITHUB_OUTPUT"
             echo "native=true" >> "$GITHUB_OUTPUT"
             exit 0
@@ -155,7 +158,7 @@ jobs:
 
   # Every platform builds and packages alongside the tests, so a platform can't break unnoticed.
   # A pull request that only changes Dart code skips the slow iOS, macOS and Windows builds;
-  # main builds them all after the merge.
+  # main builds them all after the merge, and so does a pull request labelled build-all.
   build:
     name: Build
     needs: changes
