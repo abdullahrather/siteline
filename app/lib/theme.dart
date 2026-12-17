@@ -46,7 +46,9 @@ ThemeData sitelineTheme(Brightness brightness, {bool highContrast = false}) {
   );
 
   final base = ThemeData(colorScheme: scheme, fontFamily: 'Inter');
-  final text = base.textTheme;
+  // ThemeData's own text theme has no sizes yet (Theme.of adds them later), so styles built
+  // from it here, such as the app bar's title, would fall back to 14 px.
+  final text = Typography.material2021().englishLike.merge(base.textTheme);
   final textTheme = text.copyWith(
     headlineSmall: text.headlineSmall?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.5),
     titleLarge: text.titleLarge?.copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.3),

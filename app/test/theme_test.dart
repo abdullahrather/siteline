@@ -41,6 +41,30 @@ void main() {
     expect(sitelineTheme(Brightness.light).textTheme.bodyLarge?.fontFamily, 'Inter');
   });
 
+  testWidgets('the app bar title and navigation labels have their own sizes', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: sitelineTheme(Brightness.light),
+        home: Scaffold(
+          appBar: AppBar(title: const Text('Jobs')),
+          bottomNavigationBar: NavigationBar(
+            destinations: const [
+              NavigationDestination(icon: Icon(Icons.work), label: 'Work'),
+              NavigationDestination(icon: Icon(Icons.people), label: 'People'),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    TextStyle style(String text) => tester
+        .widget<RichText>(find.descendant(of: find.text(text), matching: find.byType(RichText)))
+        .text
+        .style!;
+    expect(style('Jobs').fontSize, 22);
+    expect(style('Work').fontSize, 12);
+  });
+
   testWidgets('a status pill shows its label in its tone\'s colours', (tester) async {
     final theme = sitelineTheme(Brightness.light);
     await tester.pumpWidget(
