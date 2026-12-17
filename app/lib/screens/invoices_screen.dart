@@ -6,11 +6,11 @@ import 'package:material_ui/material_ui.dart';
 import '../api/api.dart';
 import '../data/providers.dart';
 import '../l10n/app_localizations.dart';
+import '../theme.dart';
 import '../widgets/async_view.dart';
 import '../widgets/shell.dart';
-import 'notifications_screen.dart';
-import '../theme.dart';
 import '../widgets/status_pill.dart';
+import 'notifications_screen.dart';
 
 /// [amount] in [currency], as the app's language writes it: "€1,234.50" or "1.234,50 €".
 String formatMoney(BuildContext context, num amount, String currency) =>

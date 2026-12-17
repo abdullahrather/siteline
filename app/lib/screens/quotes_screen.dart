@@ -5,12 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import '../api/api.dart';
 import '../data/providers.dart';
 import '../l10n/app_localizations.dart';
+import '../theme.dart';
 import '../widgets/async_view.dart';
 import '../widgets/shell.dart';
+import '../widgets/status_pill.dart';
 import 'invoices_screen.dart';
 import 'notifications_screen.dart';
-import '../theme.dart';
-import '../widgets/status_pill.dart';
 
 /// Draft, sent (until when it's valid), accepted or declined.
 String quoteState(BuildContext context, Quote quote, DateTime today) {
