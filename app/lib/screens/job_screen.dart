@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -183,56 +186,163 @@ class _Details extends ConsumerWidget {
             ],
           ],
         ),
-        const SizedBox(height: 8),
-        ListTile(leading: const Icon(Icons.schedule), title: Text(when)),
-        ListTile(
-          leading: const Icon(Icons.person_outline),
-          title: Text(job.customer.name),
-          onTap: worker ? null : () => context.push('/customers/${job.customer.id}'),
-        ),
-        ListTile(
-          leading: const Icon(Icons.place_outlined),
-          title: Text(site.name ?? site.street),
-          subtitle: Text(
-            [if (site.name != null) site.street, '${site.postalCode} ${site.city}'].join('\n'),
-          ),
-        ),
-        ListTile(
-          leading: const Icon(Icons.group_outlined),
-          title: Text(t.assignees),
-          subtitle: Text(
-            job.assignees.isEmpty
-                ? t.nobodyAssigned
-                : job.assignees.map((person) => person.name).join(', '),
+        const SizedBox(height: 16),
+        // When, for whom, where and who: the facts a worker checks before setting off.
+        Card(
+          margin: EdgeInsets.zero,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Column(
+              children: [
+                ListTile(leading: const Icon(Icons.schedule), title: Text(when)),
+                ListTile(
+                  leading: const Icon(Icons.person_outline),
+                  title: Text(job.customer.name),
+                  onTap: worker ? null : () => context.push('/customers/${job.customer.id}'),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.place_outlined),
+                  title: Text(site.name ?? site.street),
+                  subtitle: Text(
+                    [
+                      if (site.name != null) site.street,
+                      '${site.postalCode} ${site.city}',
+                    ].join('\n'),
+                  ),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.group_outlined),
+                  title: Text(t.assignees),
+                  subtitle: Text(
+                    job.assignees.isEmpty
+                        ? t.nobodyAssigned
+                        : job.assignees.map((person) => person.name).join(', '),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
         if (job.description case final description? when description.isNotEmpty)
           Padding(padding: const EdgeInsets.all(16), child: Text(description)),
-        JobWorkNotes(job: job, worker: worker),
-        if (job.checklist.isNotEmpty) ...[
-          SectionHeading(
-            title: t.checklist,
-            trailing: t.checklistProgress(
-              job.checklist.where((item) => item.done).length,
-              job.checklist.length,
+        _Section(
+          child: JobWorkNotes(job: job, worker: worker),
+        ),
+        if (job.checklist.isNotEmpty)
+          _Section(
+            child: Column(
+              children: [
+                SectionHeading(
+                  title: t.checklist,
+                  trailing: t.checklistProgress(
+                    job.checklist.where((item) => item.done).length,
+                    job.checklist.length,
+                  ),
+                ),
+                for (final item in job.checklist)
+                  CheckboxListTile(
+                    value: item.done,
+                    title: Text(item.label),
+                    controlAffinity: ListTileControlAffinity.leading,
+                    onChanged: worker
+                        ? (done) {
+                            HapticFeedback.selectionClick();
+                            ref.read(syncProvider.notifier).check(job, item, done!);
+                          }
+                        : null,
+                  ),
+              ],
             ),
           ),
-          for (final item in job.checklist)
-            CheckboxListTile(
-              value: item.done,
-              title: Text(item.label),
-              controlAffinity: ListTileControlAffinity.leading,
-              onChanged: worker
-                  ? (done) => ref.read(syncProvider.notifier).check(job, item, done!)
-                  : null,
-            ),
-        ],
-        _TimeEntries(job: job, worker: worker),
-        JobMaterials(job: job, worker: worker),
-        JobPhotos(job: job, worker: worker),
-        JobSignature(job: job, worker: worker),
+        _Section(
+          child: _TimeEntries(job: job, worker: worker),
+        ),
+        _Section(
+          child: JobMaterials(job: job, worker: worker),
+        ),
+        _Section(
+          child: JobPhotos(job: job, worker: worker),
+        ),
+        _Section(
+          child: JobSignature(job: job, worker: worker),
+        ),
         const SizedBox(height: 16),
       ],
+    );
+  }
+}
+
+/// One part of the job (notes, checklist, time, materials, photos, signature) as a card.
+class _Section extends StatelessWidget {
+  const _Section({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    margin: const EdgeInsets.only(top: 12),
+    child: Padding(padding: const EdgeInsets.only(bottom: 8), child: child),
+  );
+}
+
+/// A running timer as a large clock, counting up every second.
+class _LiveClock extends ConsumerStatefulWidget {
+  const _LiveClock({required this.since});
+
+  final DateTime since;
+
+  @override
+  ConsumerState<_LiveClock> createState() => _LiveClockState();
+}
+
+class _LiveClockState extends ConsumerState<_LiveClock> {
+  late final Timer _tick;
+
+  @override
+  void initState() {
+    super.initState();
+    _tick = Timer.periodic(const Duration(seconds: 1), (_) => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _tick.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    var elapsed = ref.read(clockProvider)().difference(widget.since);
+    if (elapsed.isNegative) elapsed = Duration.zero;
+    String two(int value) => '$value'.padLeft(2, '0');
+    final clock =
+        '${two(elapsed.inHours)}:${two(elapsed.inMinutes % 60)}:${two(elapsed.inSeconds % 60)}';
+
+    return Semantics(
+      label: t.timerRunning,
+      value: duration(t, elapsed),
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+        child: Column(
+          children: [
+            Text(
+              clock,
+              style: theme.textTheme.displaySmall?.copyWith(
+                fontWeight: FontWeight.w600,
+                fontFeatures: const [FontFeature.tabularFigures()],
+                color: theme.colorScheme.primary,
+              ),
+            ),
+            Text(
+              t.timerRunning,
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -294,6 +404,8 @@ class _TimeEntries extends ConsumerWidget {
               ],
             ),
           ),
+        if (worker && me != null)
+          if (runningEntry(job, me) case final running?) _LiveClock(since: running.startedAt),
         if (worker && me != null)
           Padding(
             padding: const EdgeInsets.all(16),

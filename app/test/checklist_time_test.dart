@@ -81,7 +81,9 @@ void main() {
     expect(find.text('No time recorded yet.'), findsOneWidget);
 
     await tapVisible(tester, find.text('Start timer'));
-    expect(find.textContaining('running'), findsOneWidget);
+    // The running entry, and the large clock counting up from the start.
+    expect(find.textContaining('running'), findsWidgets);
+    expect(find.text('00:00:00'), findsOneWidget);
 
     await tapVisible(tester, find.text('Stop timer'));
     await tester.ensureVisible(find.text('Start timer'));
@@ -133,6 +135,24 @@ void main() {
     expect(server.jobs.first['time_entries'], isEmpty);
   });
 
+  appTest('shows a running timer as a large clock, counting from when it started', (tester) async {
+    (server.jobs.first['time_entries']! as List).add({
+      'id': 'entry-1',
+      'user': {'id': 3, 'name': 'Leo Brandt'},
+      // 1 h 02 min 03 s before 09:00, the time in every test.
+      'started_at': today
+          .subtract(const Duration(hours: 1, minutes: 2, seconds: 3))
+          .toUtc()
+          .toIso8601String(),
+      'ended_at': null,
+    });
+    await pumpSignedIn(tester, server, worker: true, database: database);
+    await openJob(tester, 'Replace fuse board');
+    await scrollTo(tester, find.text('Stop timer'));
+
+    expect(find.text('01:02:03'), findsOneWidget);
+  });
+
   appTest('shows the office the ticks and everyone\'s time, without changing them', (tester) async {
     final job = server.jobs.first;
     ((job['checklist']! as List).first as Map)['done'] = true;
@@ -157,6 +177,7 @@ void main() {
     final tick = tester.widget<CheckboxListTile>(find.byType(CheckboxListTile).first);
     expect(tick.value, true);
     expect(tick.onChanged, isNull);
+    await scrollTo(tester, find.text('1 h 35 min'));
     expect(find.text('1 h 05 min'), findsOneWidget);
     expect(find.text('0 h 30 min'), findsOneWidget);
     expect(find.text('1 h 35 min'), findsOneWidget); // the total
