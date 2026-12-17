@@ -1017,4 +1017,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addToJob => 'Add to job';
+
+  @override
+  String get syncTitle => 'Sync';
+
+  @override
+  String get syncStateSynced => 'Synced';
+
+  @override
+  String get syncStateSyncing => 'Syncing';
+
+  @override
+  String get syncStateOffline => 'Offline';
+
+  @override
+  String get syncStateFailed => 'Sync failed';
+
+  @override
+  String get syncNow => 'Sync now';
+
+  @override
+  String get neverSynced => 'Not synced with the server yet.';
+
+  @override
+  String lastSynced(String time) {
+    return 'Last synced $time';
+  }
+
+  @override
+  String get nothingToSend => 'Everything is sent. Nothing is waiting on this device.';
+
+  @override
+  String changeKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'status': 'Status',
+      'check': 'Checklist',
+      'timeEntry': 'Time',
+      'deleteTime': 'Time removed',
+      'photo': 'Photo',
+      'deletePhoto': 'Photo removed',
+      'signature': 'Signature',
+      'material': 'Material',
+      'deleteMaterial': 'Material removed',
+      'workNotes': 'Work notes',
+      'other': 'Change',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get loading => 'Loading';
 }

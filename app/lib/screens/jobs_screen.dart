@@ -15,7 +15,9 @@ import '../theme.dart';
 import '../widgets/async_view.dart';
 import '../widgets/messages.dart';
 import '../widgets/shell.dart';
+import '../widgets/skeleton.dart';
 import '../widgets/status_pill.dart';
+import '../widgets/sync_indicator.dart';
 import 'notifications_screen.dart';
 
 /// A week of jobs, by day. The office sees everyone's; workers see their own.
@@ -68,6 +70,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
             icon: const Icon(Icons.map_outlined),
             onPressed: () => context.push('/map'),
           ),
+          if (!managesWork) const SyncIndicator(),
           const NotificationsButton(),
           const AccountButton(),
         ],
@@ -123,7 +126,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                 builder: (jobs) => switch (jobs) {
                   // A worker's first sync on this device is still on its way.
                   [] when sync?.lastSynced == null && sync?.status == SyncStatus.syncing =>
-                    const Center(child: CircularProgressIndicator()),
+                    const Skeleton(),
                   [] when unscheduled.isEmpty => Center(child: Text(t.noJobsThisWeek)),
                   _ => RefreshIndicator(
                     onRefresh: refresh,

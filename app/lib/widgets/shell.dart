@@ -68,17 +68,45 @@ class _TwoPanes extends StatelessWidget {
                 offstage: !open,
                 child: ExcludeFocus(excluding: !open, child: child),
               ),
-              if (!open)
-                Center(
-                  child: Text(
-                    AppLocalizations.of(context).nothingOpen,
-                    style: Theme.of(context).textTheme.bodyLarge,
-                  ),
-                ),
+              if (!open) const _NothingOpen(),
             ],
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The empty side of two panes, until something is picked from the list.
+class _NothingOpen extends StatelessWidget {
+  const _NothingOpen();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            DecoratedBox(
+              decoration: BoxDecoration(color: colors.primaryContainer, shape: BoxShape.circle),
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Icon(Icons.west_rounded, size: 32, color: colors.onPrimaryContainer),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              AppLocalizations.of(context).nothingOpen,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyLarge
+                  ?.copyWith(color: colors.onSurfaceVariant),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

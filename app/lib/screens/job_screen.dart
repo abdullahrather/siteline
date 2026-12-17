@@ -15,6 +15,7 @@ import '../local/database.dart';
 import '../local/sync.dart';
 import '../widgets/async_view.dart';
 import '../widgets/messages.dart';
+import '../widgets/sync_indicator.dart';
 import 'job_materials.dart';
 import 'job_media.dart';
 import 'job_work_notes.dart';
@@ -100,6 +101,7 @@ class JobScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         actions: [
+          if (!managesWork) const SyncIndicator(),
           if (job.value != null)
             IconButton(
               tooltip: t.jobReport,
@@ -411,12 +413,18 @@ class _TimeEntries extends ConsumerWidget {
             padding: const EdgeInsets.all(16),
             child: runningEntry(job, me) == null
                 ? OutlinedButton.icon(
-                    onPressed: () => sync.startOrStopTimer(job),
+                    onPressed: () {
+                      HapticFeedback.lightImpact();
+                      sync.startOrStopTimer(job);
+                    },
                     icon: const Icon(Icons.timer_outlined),
                     label: Text(t.startTimer),
                   )
                 : FilledButton.tonalIcon(
-                    onPressed: () => sync.startOrStopTimer(job),
+                    onPressed: () {
+                      HapticFeedback.lightImpact();
+                      sync.startOrStopTimer(job);
+                    },
                     icon: const Icon(Icons.stop),
                     label: Text(t.stopTimer),
                   ),
@@ -449,7 +457,10 @@ class _StatusAction extends ConsumerWidget {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: FilledButton.icon(
-          onPressed: () => ref.read(syncProvider.notifier).changeStatus(job, next),
+          onPressed: () {
+            HapticFeedback.mediumImpact();
+            ref.read(syncProvider.notifier).changeStatus(job, next);
+          },
           icon: Icon(icon),
           label: Text(label),
         ),

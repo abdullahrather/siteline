@@ -1904,6 +1904,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add to job'**
   String get addToJob;
+
+  /// No description provided for @syncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get syncTitle;
+
+  /// No description provided for @syncStateSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced'**
+  String get syncStateSynced;
+
+  /// No description provided for @syncStateSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing'**
+  String get syncStateSyncing;
+
+  /// No description provided for @syncStateOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get syncStateOffline;
+
+  /// No description provided for @syncStateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync failed'**
+  String get syncStateFailed;
+
+  /// No description provided for @syncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get syncNow;
+
+  /// No description provided for @neverSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced with the server yet.'**
+  String get neverSynced;
+
+  /// No description provided for @lastSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Last synced {time}'**
+  String lastSynced(String time);
+
+  /// No description provided for @nothingToSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is sent. Nothing is waiting on this device.'**
+  String get nothingToSend;
+
+  /// No description provided for @changeKind.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind, select, status{Status} check{Checklist} timeEntry{Time} deleteTime{Time removed} photo{Photo} deletePhoto{Photo removed} signature{Signature} material{Material} deleteMaterial{Material removed} workNotes{Work notes} other{Change}}'**
+  String changeKind(String kind);
+
+  /// No description provided for @loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get loading;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

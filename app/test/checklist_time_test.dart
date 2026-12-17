@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart' show SystemChannels;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:siteline/local/database.dart';
@@ -107,6 +108,36 @@ void main() {
     expect(DateTime.parse(stop['ended_at'] as String).toLocal(), today);
     final entries = server.jobs.first['time_entries']! as List;
     expect(entries.single, containsPair('user', {'id': 3, 'name': 'Leo Brandt'}));
+  });
+
+  appTest('gives a haptic on ticking, the timer and starting the job', (tester) async {
+    final haptics = <Object?>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (
+      call,
+    ) async {
+      if (call.method == 'HapticFeedback.vibrate') haptics.add(call.arguments);
+      return null;
+    });
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await pumpSignedIn(tester, server, worker: true, database: database);
+    await openJob(tester, 'Replace fuse board');
+
+    await tester.tap(find.text('Switch off mains'));
+    await tester.pumpAndSettle();
+    await scrollTo(tester, find.text('Start timer'));
+    await tapVisible(tester, find.text('Start timer'));
+    await tapVisible(tester, find.text('Start job'));
+
+    expect(haptics, [
+      'HapticFeedbackType.selectionClick',
+      'HapticFeedbackType.lightImpact',
+      'HapticFeedbackType.mediumImpact',
+    ]);
   });
 
   appTest('deletes an own time entry', (tester) async {

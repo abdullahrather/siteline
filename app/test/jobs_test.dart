@@ -241,6 +241,10 @@ void main() {
   appTest('says when the jobs can not be loaded, and tries again', (tester) async {
     server.answers['GET /api/jobs'] = FakeServer.serverError();
     await pumpSignedIn(tester, server);
+    // A failed load is retried a few times, with placeholder cards showing, before it gives up.
+    expect(find.bySemanticsLabel('Loading'), findsOneWidget);
+    await tester.pump(const Duration(minutes: 1));
+    await tester.pumpAndSettle();
 
     expect(find.text('Something went wrong on the server. Try again in a moment.'), findsOneWidget);
 

@@ -35,6 +35,11 @@ final pendingJobIdsProvider = StreamProvider.autoDispose<List<String>>(
   (ref) => ref.watch(databaseProvider).watchPendingJobIds(),
 );
 
+/// The changes still waiting to be sent, oldest first.
+final pendingChangesProvider = StreamProvider.autoDispose<List<OutboxData>>(
+  (ref) => ref.watch(databaseProvider).watchPendingChanges(),
+);
+
 /// Jobs kept on the device, as the server describes them.
 class LocalJobs extends Table {
   TextColumn get id => text()();
@@ -161,6 +166,9 @@ class AppDatabase extends _$AppDatabase {
   /// The job of each change still waiting to be sent.
   Stream<List<String>> watchPendingJobIds() =>
       select(outbox).watch().map((rows) => [for (final change in rows) change.jobId]);
+
+  Stream<List<OutboxData>> watchPendingChanges() =>
+      (select(outbox)..orderBy([(change) => OrderingTerm(expression: change.id)])).watch();
 
   Future<List<OutboxData>> pendingChanges() =>
       (select(outbox)..orderBy([(change) => OrderingTerm(expression: change.id)])).get();

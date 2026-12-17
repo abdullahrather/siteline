@@ -201,8 +201,9 @@ void main() {
     server.holdSync = Completer();
     await tester.pump(SyncController.interval); // A sync starts and waits for the server.
 
+    // The sync indicator pulses while the sync waits, so the menu gets a fixed time to open.
     await tester.tap(find.byTooltip('Account'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
     await tester.tap(find.text('Sign out'));
     await tester.pumpAndSettle();
     server.holdSync!.complete(); // Its answer arrives after signing out.
@@ -214,5 +215,73 @@ void main() {
       isEmpty,
     );
     expect(await tester.runAsync(database.cursor), isNull);
+  });
+
+  appTest('shows the sync state in the app bar and what is still to send in a sheet', (
+    tester,
+  ) async {
+    await pumpSignedIn(tester, server, worker: true, database: database);
+    expect(find.byTooltip('Synced'), findsOneWidget);
+
+    server.offline = true;
+    await tester.drag(find.text('Replace fuse board'), const Offset(500, 0));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Offline'), findsOneWidget);
+    expect(find.descendant(of: find.byType(Badge), matching: find.text('1')), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Offline'));
+    await tester.pumpAndSettle();
+    final sheet = find.byType(BottomSheet);
+    expect(find.descendant(of: sheet, matching: find.text('Offline')), findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.textContaining('Last synced')), findsOne);
+    expect(find.text('1 change waiting to be sent'), findsWidgets);
+    expect(find.descendant(of: sheet, matching: find.text('Status')), findsOneWidget);
+    expect(
+      find.descendant(of: sheet, matching: find.textContaining('Replace fuse board · ')),
+      findsOneWidget,
+    );
+
+    server.offline = false;
+    await tester.tap(find.text('Sync now'));
+    await tester.pumpAndSettle();
+    expect(find.text('Everything is sent. Nothing is waiting on this device.'), findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.text('Synced')), findsOneWidget);
+    expect(server.jobs.first['status'], 'in_progress');
+  });
+
+  appTest('pulses the sync indicator while syncing, unless motion is reduced', (tester) async {
+    await pumpSignedIn(tester, server, worker: true, database: database);
+    double opacity() => tester
+        .widget<FadeTransition>(
+          find
+              .ancestor(
+                of: find.byIcon(Icons.cloud_sync_outlined),
+                matching: find.byType(FadeTransition),
+              )
+              .first,
+        )
+        .opacity
+        .value;
+
+    server.holdSync = Completer();
+    await tester.pump(SyncController.interval);
+    await tester.pump();
+    expect(find.byTooltip('Syncing'), findsOneWidget);
+    final first = opacity();
+    await tester.pump(const Duration(milliseconds: 450));
+    expect(opacity(), isNot(first));
+
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+      disableAnimations: true,
+    );
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pump();
+    expect(opacity(), 1);
+    await tester.pump(const Duration(milliseconds: 450));
+    expect(opacity(), 1);
+
+    server.holdSync!.complete();
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Synced'), findsOneWidget);
   });
 }

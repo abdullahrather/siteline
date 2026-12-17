@@ -3,8 +3,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import 'messages.dart';
+import 'skeleton.dart';
 
-/// Shows [value]'s data, a spinner while it loads, or what went wrong with a retry button.
+/// Shows [value]'s data, placeholder cards (or a spinner, inline) while it loads, or what went wrong with a retry button.
 class AsyncView<T> extends StatelessWidget {
   const AsyncView({super.key, required this.value, required this.onRetry, required this.builder});
 
@@ -19,7 +20,12 @@ class AsyncView<T> extends StatelessWidget {
       message: failureMessage(AppLocalizations.of(context), error),
       onRetry: onRetry,
     ),
-    _ => const Center(child: CircularProgressIndicator()),
+    // Inside a scrolling form there's no height to fill, so a small spinner instead.
+    _ => LayoutBuilder(
+      builder: (context, constraints) => constraints.hasBoundedHeight
+          ? const Skeleton()
+          : const Center(child: CircularProgressIndicator()),
+    ),
   };
 }
 
