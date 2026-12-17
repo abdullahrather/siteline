@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:siteline/screens/map_screen.dart';
@@ -24,10 +25,34 @@ void main() {
     expect(find.bySemanticsLabel('Replace fuse board'), findsOneWidget); // the pin
     expect(find.text('Replace fuse board'), findsOneWidget); // the list below
     expect(find.text('Socket check'), findsNothing); // next week
+    expect(find.byType(PolylineLayer), findsNothing); // one stop: no route line
 
     await tester.tap(find.bySemanticsLabel('Replace fuse board'));
     await tester.pumpAndSettle();
     expect(find.text('Lindenstraße 12\n10969 Berlin'), findsOneWidget);
+  });
+
+  appTest('joins the day\'s stops with a route line, in the order they start', (tester) async {
+    server
+      ..addSite(
+        'cust-hoffmann',
+        id: 'site-bakery',
+        street: 'Bergmannstraße 3',
+        city: 'Berlin',
+        latitude: 52.49,
+        longitude: 13.39,
+      )
+      ..addJob('job-oven', 'Oven socket', site: 'site-bakery', start: DateTime(2026, 12, 14, 11));
+    await pumpSignedIn(tester, server);
+    await openMap(tester);
+
+    final line = tester.widget<PolylineLayer>(find.byType(PolylineLayer)).polylines.single;
+    expect(line.points, hasLength(2));
+    expect(find.bySemanticsLabel('Oven socket'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Replace fuse board')).dy,
+      lessThan(tester.getTopLeft(find.text('Oven socket')).dy),
+    );
   });
 
   appTest('moves through the days, and lists jobs without a location under the map', (
