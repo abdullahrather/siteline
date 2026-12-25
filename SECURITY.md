@@ -25,4 +25,4 @@ The report is confirmed, then investigated. If it's a real problem, a fix is pre
 
 In scope: the Laravel server, the Flutter apps for every platform, and the Docker set-up in this repository.
 
-Out of scope: problems in third-party services or dependencies (report those upstream), such as Firebase, OpenStreetMap or Nominatim, and set-ups changed from the documented one, such as a server exposed to the internet without HTTPS or with `APP_DEBUG=true` (see [Security](README.md#security)).
+Out of scope: problems in third-party services or dependencies (report those upstream), such as Firebase, OpenStreetMap or Nominatim, and set-ups changed from the documented one, such as a server exposed to the internet without HTTPS or with `APP_DEBUG=true` (see [Security](docs/operations.md#security)).

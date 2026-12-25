@@ -12,7 +12,7 @@ Never paste real data, such as customers, invoices, addresses or keys, into an i
 
 ## Running it
 
-Follow [Run it locally](README.md#run-it-locally) in the README. The server runs in Docker; the app needs the Flutter SDK. Dictation works with free local models, and push with a free Firebase project, so no paid service is needed.
+Follow [Run it locally](docs/run-locally.md). The server runs in Docker; the app needs the Flutter SDK. Dictation works with free local models, and push with a free Firebase project, so no paid service is needed.
 
 ## Pull requests
 
@@ -21,9 +21,9 @@ Follow [Run it locally](README.md#run-it-locally) in the README. The server runs
 3. Keep the change to one thing. Unrelated tidying belongs in its own pull request.
 4. Add or update tests. A fix comes with a test that fails without it.
 5. Every text in the app is in English and German: add it to `app/lib/l10n/app_en.arb` and `app_de.arb`, then run `flutter gen-l10n`. Server texts (PDFs, push notifications) go in `server/lang/en` and `server/lang/de`.
-6. After changing the API, run `scripts/generate-api.sh` and commit the spec and the client (see [Changing the API](README.md#changing-the-api)).
+6. After changing the API, run `scripts/generate-api.sh` and commit the spec and the client (see [Changing the API](docs/development.md#changing-the-api)).
 7. Use made-up names, companies and addresses in tests, examples and screenshots.
-8. Run the checks before pushing (see [Tests](README.md#tests)):
+8. Run the checks before pushing (see [Tests](docs/development.md#tests)):
 
    ```bash
    docker compose run --rm server sh -c "vendor/bin/pint --test && vendor/bin/phpstan analyse --memory-limit=1G && vendor/bin/pest"
@@ -44,7 +44,7 @@ Common types are `feat`, `fix`, `docs`, `test`, `refactor`, `ci` and `chore`. Th
 
 ## Releases
 
-Every merged pull request is released automatically, with the app for every platform attached (see [Releases](README.md#releases)). The maintainer adds the `release:minor`, `release:major` or `skip-release` label where needed.
+Every merged pull request is released automatically, with the app for every platform attached (see [Releases](docs/development.md#releases)). The maintainer adds the `release:minor`, `release:major` or `skip-release` label where needed.
 
 ## Code of conduct
 
