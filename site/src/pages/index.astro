@@ -1,0 +1,71 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const parts = [
+  { title: "In the office", text: "Jobs, quotes, invoices and e-invoices, from the first call to the payment.", page: "features/#in-the-office" },
+  { title: "On site", text: "Checklists, time, materials, photos and the signature, with or without a signal.", page: "features/#on-site" },
+  { title: "Dictation", text: "Say what was done, and check the notes and materials. Everything runs on your own machine.", page: "dictation/" },
+  { title: "Download", text: "For Android, Windows, macOS, Linux and the web.", page: "download/" },
+  { title: "Offline and sync", text: "How changes wait on the phone, and what happens when two people change the same thing.", page: "offline/" },
+  { title: "Backups, monitoring and security", text: "What to set up before you rely on it.", page: "operations/" },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: "Documentation",
+    description: "Open-source app for trade and field-service businesses: the office plans the work, the team does it on site, even without a signal, and the finished job becomes the invoice. These are its guides and pictures.",
+    template: "splash",
+    hero: {},
+    editUrl: false,
+  }}
+>
+  <h2 id="office">The office plans the week</h2>
+  <img src={`${base}/screenshots/1-office.webp`} width="1200" height="750" alt="The office's week of jobs, with one job open beside the list" />
+
+  <h2 id="site">The team does it on site</h2>
+  <img src={`${base}/screenshots/2-on-site.webp`} width="1200" height="750" loading="lazy" alt="A finished job on a worker's phone: work done, checklist, time, materials and the customer's signature" />
+  <p>The people, companies and addresses are made up. The e-invoices go through the reference validators on every change, but no business has used Siteline for its real work yet.</p>
+
+  <h2 id="parts">Where to read on</h2>
+  <ul class="parts not-content">
+    {
+      parts.map(({ title, text, page }) => (
+        <li>
+          <a href={`${base}/${page}`}>{title}</a>
+          <p>{text}</p>
+        </li>
+      ))
+    }
+  </ul>
+</StarlightPage>
+
+<style>
+  img {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 0.9rem;
+  }
+  .parts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 2rem;
+    padding: 0;
+    list-style: none;
+  }
+  .parts a {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--sl-color-white);
+    text-decoration-color: var(--line);
+    text-underline-offset: 0.3em;
+  }
+  .parts a:hover {
+    text-decoration-color: currentColor;
+  }
+  .parts p {
+    margin-top: 0.5rem;
+    line-height: 1.6;
+  }
+</style>

@@ -1,0 +1,143 @@
+---
+import NotFound from "@astrojs/starlight/components/Hero.astro";
+const { id, data } = Astro.locals.starlightRoute.entry;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+// The office's week: a row for each worker, a bar for each job, and the one that is running.
+const jobs = [{"row": 0, "x": 20, "width": 150, "kind": "a"}, {"row": 0, "x": 250, "width": 210, "kind": "b"}, {"row": 0, "x": 540, "width": 120, "kind": "a"}, {"row": 0, "x": 720, "width": 230, "kind": "b"}, {"row": 1, "x": 90, "width": 240, "kind": "b"}, {"row": 1, "x": 390, "width": 130, "kind": "a"}, {"row": 1, "x": 600, "width": 250, "kind": "now"}, {"row": 2, "x": 20, "width": 110, "kind": "a"}, {"row": 2, "x": 190, "width": 280, "kind": "b"}, {"row": 2, "x": 560, "width": 140, "kind": "a"}, {"row": 2, "x": 760, "width": 200, "kind": "b"}, {"row": 3, "x": 120, "width": 190, "kind": "a"}, {"row": 3, "x": 370, "width": 250, "kind": "b"}, {"row": 3, "x": 700, "width": 120, "kind": "a"}, {"row": 4, "x": 40, "width": 260, "kind": "b"}, {"row": 4, "x": 360, "width": 140, "kind": "a"}, {"row": 4, "x": 580, "width": 190, "kind": "b"}, {"row": 4, "x": 830, "width": 140, "kind": "a"}];
+---
+
+{
+  id === "404" ? (
+    <NotFound />
+  ) : (
+    <div class="hero">
+      <svg class="art" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        {[200, 400, 600, 800].map((x) => <line x1={x} x2={x} y1="0" y2="560" />)}
+        {jobs.map(({ row, x, width, kind }) => <rect x={x} y={24 + row * 106} width={width} height="82" rx="14" class={kind} />)}
+      </svg>
+      <div class="copy">
+        <p class="kind">Documentation</p>
+        <h1 id="_top" data-page-title>How Siteline works, and how to run it</h1>
+        <p>{data.description}</p>
+        <p class="note">The app itself isn't online here. You download it, and it needs a server of your own.</p>
+        <div class="actions">
+          <a class="main" href={`${base}/run-locally/`}>Run it on your computer</a>
+          <a href={`${base}/features/`}>See what it does</a>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    min-height: min(34rem, 80vh);
+    margin-block: 1.5rem 3rem;
+    border-radius: 1.25rem;
+    background: #121110;
+    color: #edebe9;
+  }
+  .art {
+    position: absolute;
+    width: 60%;
+    height: 100%;
+    inset: 0 0 0 auto;
+    mask-image: linear-gradient(to right, transparent 8%, #000 65%);
+  }
+  .art line {
+    stroke: #292725;
+    stroke-width: 2;
+  }
+  .art .a {
+    fill: #292725;
+  }
+  .art .b {
+    fill: #4a2814;
+  }
+  .art .now {
+    fill: #e8590c;
+  }
+  .copy {
+    position: relative;
+    max-width: 36rem;
+    padding: clamp(1.5rem, 5vw, 4rem);
+  }
+  h1 {
+    font-size: clamp(2.25rem, 5vw, 3.75rem);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    color: inherit;
+    text-wrap: balance;
+  }
+  p {
+    margin-top: 1.25rem;
+    font-size: 1.125rem;
+    line-height: 1.6;
+    color: #b8b2ac;
+    text-wrap: pretty;
+  }
+  .kind {
+    width: fit-content;
+    margin: 0 0 1.25rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 99px;
+    background: #ff9a5c;
+    color: #121110;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  .note {
+    color: #edebe9;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+  .actions a {
+    padding: 0.7rem 1.1rem;
+    border: 1px solid #3a3734;
+    border-radius: 0.6rem;
+    background: #1f1d1c;
+    color: inherit;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 150ms;
+  }
+  .actions a:hover {
+    background: #292725;
+  }
+  .actions .main {
+    border-color: transparent;
+    background: #ff9a5c;
+    color: #121110;
+  }
+  .actions .main:hover {
+    background: #ffb285;
+  }
+  .actions a:focus-visible {
+    outline: 2px solid #ff9a5c;
+    outline-offset: 3px;
+  }
+  @media (max-width: 50rem) {
+    .hero {
+      min-height: 0;
+    }
+    .art {
+      inset: 0 0 auto;
+      width: 100%;
+      height: 12rem;
+      mask-image: linear-gradient(to top, transparent, #000 60%);
+    }
+    .copy {
+      padding-top: 11rem;
+    }
+  }
+</style>

@@ -18,4 +18,4 @@
 - [ ] `phpstan analyse`, `pint --test`, `flutter analyze` and `dart format` pass
 - [ ] New texts in English and German
 - [ ] API client regenerated, if the API changed
-- [ ] README updated, if the change is user-visible
+- [ ] README or `docs/` updated, if the change is user-visible
