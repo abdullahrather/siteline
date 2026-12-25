@@ -93,10 +93,10 @@ class _QuotesScreenState extends ConsumerState<QuotesScreen> {
               child: SegmentedButton<QuoteStatus?>(
                 showSelectedIcon: false,
                 segments: [
-                  ButtonSegment(value: null, label: Text(t.filterAll)),
-                  ButtonSegment(value: QuoteStatus.draft, label: Text(t.filterDrafts)),
-                  ButtonSegment(value: QuoteStatus.sent, label: Text(t.filterOpen)),
-                  ButtonSegment(value: QuoteStatus.accepted, label: Text(t.filterAccepted)),
+                  ButtonSegment(value: null, label: OneLine(t.filterAll)),
+                  ButtonSegment(value: QuoteStatus.draft, label: OneLine(t.filterDrafts)),
+                  ButtonSegment(value: QuoteStatus.sent, label: OneLine(t.filterOpen)),
+                  ButtonSegment(value: QuoteStatus.accepted, label: OneLine(t.filterAccepted)),
                 ],
                 selected: {_status},
                 onSelectionChanged: (selected) => setState(() => _status = selected.first),

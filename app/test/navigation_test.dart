@@ -1,4 +1,7 @@
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers.dart';
@@ -99,4 +102,46 @@ void main() {
     expect(find.text('14. Dezember'), findsOneWidget);
     expect(find.text('Geplant'), findsWidgets);
   });
+
+  // Phones, and the list beside an open quote or invoice on a wide screen.
+  for (final (language, size) in const [
+    ('en', Size(360, 800)),
+    ('de', Size(360, 800)),
+    ('en', Size(1280, 800)),
+    ('de', Size(1280, 800)),
+  ]) {
+    appTest('keeps each filter on one line: $language, ${size.width.toInt()} px', (tester) async {
+      // The app's own font: the one tests use by default is far wider.
+      final inter = FontLoader('Inter')
+        ..addFont(rootBundle.load('assets/fonts/Inter-Regular.ttf'))
+        ..addFont(rootBundle.load('assets/fonts/Inter-Medium.ttf'));
+      await tester.runAsync(inter.load);
+      await pumpApp(
+        tester,
+        server: server,
+        tokens: MemoryTokenStore()..token = 'token-1',
+        locale: Locale(language),
+        size: size,
+      );
+      for (final path in ['/quotes', '/invoices']) {
+        GoRouter.of(tester.element(find.byType(Scaffold).first)).go(path);
+        await tester.pumpAndSettle();
+        final labels = find.descendant(
+          of: find.byWidgetPredicate((widget) => widget is SegmentedButton),
+          matching: find.byType(RichText),
+        );
+        expect(labels, findsNWidgets(4), reason: path);
+        for (final label in tester.renderObjectList<RenderParagraph>(labels)) {
+          final text = label.text.toPlainText();
+          final boxes = label.getBoxesForSelection(
+            TextSelection(baseOffset: 0, extentOffset: text.length),
+          );
+          expect(boxes.map((box) => box.top).toSet(), hasLength(1), reason: '$path: $text');
+          // Shrunk a little at most, so it stays readable.
+          final scale = label.getTransformTo(null).entry(0, 0);
+          expect(scale, greaterThan(0.85), reason: '$path: $text');
+        }
+      }
+    });
+  }
 }

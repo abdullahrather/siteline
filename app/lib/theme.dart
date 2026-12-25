@@ -87,7 +87,12 @@ ThemeData sitelineTheme(Brightness brightness, {bool highContrast = false}) {
       style: TextButton.styleFrom(minimumSize: const Size(48, 48), shape: rounded),
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
-      style: SegmentedButton.styleFrom(minimumSize: const Size(48, 48)),
+      style: SegmentedButton.styleFrom(
+        minimumSize: const Size(48, 48),
+        // Room for four filters side by side on a phone.
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        textStyle: const TextStyle(fontFamily: 'Inter', fontSize: 13, fontWeight: FontWeight.w500),
+      ),
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
       backgroundColor: scheme.primary,
