@@ -19,6 +19,8 @@ It's one Flutter codebase for Android, iOS, web, Windows, macOS and Linux, with 
 
 **[Documentation](https://siteline.abdullahrather.com)** · [What it does](docs/features.md) · [Download](docs/download.md) · [Run it locally](#run-it-locally)
 
+**[Watch the video](https://siteline.abdullahrather.com/#video)** (two minutes): a quote becomes a job, the job is done without a signal, and the invoice follows.
+
 | | |
 |---|---|
 | ![The office's week of jobs, with one job open beside the list](docs/screenshots/1-office.webp) | ![A finished job on a worker's phone: work done, checklist, time, materials and the customer's signature](docs/screenshots/2-on-site.webp) |
