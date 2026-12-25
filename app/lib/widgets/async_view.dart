@@ -68,6 +68,18 @@ class Readable extends StatelessWidget {
   );
 }
 
+/// A short label that stays on one line, a little smaller where it doesn't fit, instead of breaking
+/// inside a word.
+class OneLine extends StatelessWidget {
+  const OneLine(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) =>
+      FittedBox(fit: BoxFit.scaleDown, child: Text(text, maxLines: 1, softWrap: false));
+}
+
 /// Asks before something is deleted. True means go ahead.
 Future<bool> confirmDelete(
   BuildContext context, {

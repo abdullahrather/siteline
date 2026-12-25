@@ -90,10 +90,10 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
               child: SegmentedButton<InvoiceStatus?>(
                 showSelectedIcon: false,
                 segments: [
-                  ButtonSegment(value: null, label: Text(t.filterAll)),
-                  ButtonSegment(value: InvoiceStatus.draft, label: Text(t.filterDrafts)),
-                  ButtonSegment(value: InvoiceStatus.issued, label: Text(t.filterUnpaid)),
-                  ButtonSegment(value: InvoiceStatus.paid, label: Text(t.filterPaid)),
+                  ButtonSegment(value: null, label: OneLine(t.filterAll)),
+                  ButtonSegment(value: InvoiceStatus.draft, label: OneLine(t.filterDrafts)),
+                  ButtonSegment(value: InvoiceStatus.issued, label: OneLine(t.filterUnpaid)),
+                  ButtonSegment(value: InvoiceStatus.paid, label: OneLine(t.filterPaid)),
                 ],
                 selected: {_status},
                 onSelectionChanged: (selected) => setState(() => _status = selected.first),
